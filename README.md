@@ -85,6 +85,8 @@ tools/
   check_lessons.py        تحقق من بنية الدروس
   check_manifest.py       تطابق levels.yaml مع ملفات المحتوى
   check_code_comments.py  منع أي تعليق جوه بلوكات الكود التعليمي
+  check_chars.py          منع الإيموجي والحروف الفارسية
+  check_links.py          كشف أي رابط داخلي مكسور بعد البناء
   make_og_image.py        توليد صورة المشاركة 1200x630
   fetch_font_licenses.py  تنزيل رخص الخطوط
 ```
@@ -168,7 +170,11 @@ $env:PYTHONIOENCODING="utf-8"
 python tools\check_lessons.py
 python tools\check_manifest.py
 python tools\check_code_comments.py
+python tools\check_chars.py
+python tools\check_links.py
 ```
+
+`check_links.py` بيتشغّل بعد `hugo`، لأنه بيقرا `public/`.
 
 ## قواعد المحتوى
 
