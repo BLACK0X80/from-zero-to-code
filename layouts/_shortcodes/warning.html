@@ -1,0 +1,5 @@
+{{- $title := .Get "title" | default (i18n "watchOut") -}}
+<div class="lesson-box lesson-box--warn">
+  <p class="lesson-box__title">{{ $title }}</p>
+  {{ .Inner | markdownify }}
+</div>

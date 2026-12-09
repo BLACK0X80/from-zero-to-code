@@ -1,0 +1,94 @@
+{{ define "main" }}
+  <header class="section-head">
+    <div>
+      <h1>{{ .Title }}</h1>
+      <p class="section-head__more">{{ i18n "gamesIntro" }}</p>
+    </div>
+  </header>
+
+  {{ with .Content }}<div class="post-content">{{ . }}</div>{{ end }}
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2>{{ i18n "gameBits" }} · Binary</h2>
+    </div>
+    {{ partial "game-block.html" (dict "name" "bits" "title" "قلب البتات") }}
+  </section>
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2>Logic Gates</h2>
+    </div>
+    {{ partial "game-block.html" (dict "name" "logic-gates" "title" "بوابات المنطق") }}
+  </section>
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2>{{ i18n "gameLinear" }} · {{ i18n "gameBinary" }}</h2>
+    </div>
+    {{ partial "game-block.html" (dict "name" "search-race" "title" "سباق البحث") }}
+  </section>
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2>{{ i18n "gameSort" }}</h2>
+    </div>
+    {{ partial "game-block.html" (dict "name" "sorting" "title" "خمس خوارزميات ترتيب") }}
+  </section>
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2>Stack · Queue</h2>
+    </div>
+    {{ partial "game-block.html" (dict "name" "stack-queue" "title" "Stack وQueue") }}
+  </section>
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2>Linked List</h2>
+    </div>
+    {{ partial "game-block.html" (dict "name" "linked-list" "title" "القائمة المترابطة") }}
+  </section>
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2>Hash Table</h2>
+    </div>
+    {{ partial "game-block.html" (dict "name" "hash-table" "title" "جدول التجزئة والتصادم") }}
+  </section>
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2>Binary Search Tree</h2>
+    </div>
+    {{ partial "game-block.html" (dict "name" "bst" "title" "الشجرة والمرور عليها") }}
+  </section>
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2>BFS · DFS · Dijkstra</h2>
+    </div>
+    {{ partial "game-block.html" (dict "name" "graph-search" "title" "المشي على الشبكة") }}
+  </section>
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2>Recursion</h2>
+    </div>
+    {{ partial "game-block.html" (dict "name" "recursion" "title" "الـ Call Stack") }}
+  </section>
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2>Dynamic Programming</h2>
+    </div>
+    {{ partial "game-block.html" (dict "name" "dp-table" "title" "جدول Fibonacci") }}
+  </section>
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2>Big O</h2>
+    </div>
+    {{ partial "game-block.html" (dict "name" "big-o" "title" "منحنيات النمو") }}
+  </section>
+{{ end }}

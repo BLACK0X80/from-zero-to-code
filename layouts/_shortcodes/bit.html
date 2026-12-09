@@ -1,0 +1,9 @@
+{{- $state := .Get "state" | default "normal" -}}
+{{- $say := .Get "say" -}}
+<div class="bit-speech">
+  <span class="bit-speech__avatar">{{ partial "bit.html" (dict "state" $state "size" 64 "decorative" true) }}</span>
+  <div class="bit-speech__bubble">
+    {{ with $say }}<p>{{ . }}</p>{{ end }}
+    <p>{{ .Inner | markdownify }}</p>
+  </div>
+</div>

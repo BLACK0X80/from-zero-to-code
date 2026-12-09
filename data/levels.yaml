@@ -1,0 +1,514 @@
+- id: L0
+  order: 0
+  name: "من تحت الصفر"
+  short: "الجهاز والبداية"
+  goal: "تفهم الكمبيوتر بيشتغل إزاي، وتسطّب الأدوات، وتشغّل أول برنامج، وتقرا رسالة الخطأ من غير ما تخاف."
+  icon: "level-0"
+  badge: "بداية الطريق"
+  hours: 12
+  project:
+    title: "آلة تخمين"
+    desc: "برنامج بيختار رقم سري، وإنت تخمّن لحد ما توصله، وبيقولك أكبر ولا أصغر."
+  boss:
+    title: "تحدي البايت"
+    desc: "حوّل أرقام بين Binary وDecimal وHex، وتتبع بايت في الذاكرة."
+  lessons:
+    - slug: "how-computers-work"
+      title: "الكمبيوتر بيشتغل إزاي"
+      minutes: 25
+      tags: ["fundamentals"]
+    - slug: "binary-and-hex"
+      title: "Binary وHex من غير رعب"
+      minutes: 35
+      tags: ["fundamentals", "math"]
+    - slug: "text-and-colors"
+      title: "النصوص والألوان: ASCII وUnicode وRGB"
+      minutes: 30
+      tags: ["fundamentals"]
+    - slug: "install-python-vscode"
+      title: "تسطيب Python وVS Code"
+      minutes: 30
+      tags: ["tools"]
+    - slug: "first-program"
+      title: "أول برنامج والـ Terminal"
+      minutes: 30
+      tags: ["tools", "python"]
+    - slug: "read-error-messages"
+      title: "قراءة رسالة الخطأ"
+      minutes: 25
+      tags: ["debug"]
+    - slug: "files-and-project-structure"
+      title: "الملفات وبنية المشروع"
+      minutes: 25
+      tags: ["tools"]
+    - slug: "boss-level-0"
+      title: "Boss Fight: تحدي البايت"
+      minutes: 40
+      boss: true
+      tags: ["fundamentals"]
+
+- id: L1
+  order: 1
+  name: "البرمجة"
+  short: "تكتب برامج بنفسك"
+  goal: "تكتب برنامج صغير كامل بنفسك: متغيرات، شروط، لفّات، دوال، وبعدها تفكير بالكائنات."
+  icon: "level-1"
+  badge: "أول كود"
+  hours: 24
+  project:
+    title: "إدارة مصاريف"
+    desc: "برنامج في الـ Terminal بيسجل مصاريفك، ويجمعها، ويطلع تقرير."
+  boss:
+    title: "برنامج مصاريف كامل"
+    desc: "تجمّع كل اللي اتعلمته في برنامج واحد بيقرا ويحسب ويكتب ملف."
+  lessons:
+    - slug: "variables-and-types"
+      title: "المتغيرات والأنواع"
+      minutes: 30
+      tags: ["python"]
+    - slug: "operators-and-input"
+      title: "العمليات والمدخلات"
+      minutes: 30
+      tags: ["python"]
+    - slug: "conditions"
+      title: "الشروط: خلي البرنامج يقرر"
+      minutes: 35
+      tags: ["python"]
+    - slug: "loops"
+      title: "اللفّات: كرّر من غير زهق"
+      minutes: 35
+      tags: ["python"]
+    - slug: "functions"
+      title: "الدوال: لمّ الكود في حتة"
+      minutes: 35
+      tags: ["python"]
+    - slug: "scope-and-mutability"
+      title: "Scope وتغيير القيم"
+      minutes: 30
+      tags: ["python"]
+    - slug: "lists-and-strings"
+      title: "القوائم والنصوص"
+      minutes: 40
+      tags: ["python"]
+    - slug: "dicts-and-sets"
+      title: "القواميس والمجموعات"
+      minutes: 35
+      tags: ["python"]
+    - slug: "files"
+      title: "الملفات: خزّن بياناتك"
+      minutes: 30
+      tags: ["python"]
+    - slug: "errors-and-exceptions"
+      title: "الأخطاء ومحاولة التعافي"
+      minutes: 30
+      tags: ["python", "debug"]
+    - slug: "recursion"
+      title: "الاستدعاء الذاتي: دالة بتنادي نفسها"
+      minutes: 40
+      tags: ["python"]
+    - slug: "oop"
+      title: "الكائنات: OOP من غير فلسفة"
+      minutes: 45
+      tags: ["python"]
+    - slug: "boss-level-1"
+      title: "Boss Fight: برنامج مصاريف كامل"
+      minutes: 60
+      boss: true
+      tags: ["python"]
+
+- id: L2
+  order: 2
+  name: "الرياضيات"
+  short: "اللي الكود محتاجه"
+  goal: "تفهم الرياضيات اللي بتقابلها في الكود: منطق، مجموعات، إثبات، عدّ، احتمالات، ومصفوفات."
+  icon: "level-2"
+  badge: "عقل رياضي"
+  hours: 40
+  project:
+    title: "حاسبة إحصاء"
+    desc: "برنامج بياخد أرقام ويطلع المتوسط والوسيط والانحراف والتوزيع."
+  boss:
+    title: "إثبات + Bayes + Gradient"
+    desc: "مسألة مركبة بتجمع منطق واحتمال وميل."
+  lessons:
+    - slug: "fractions-ratios-equations"
+      title: "الكسور والنسب والمعادلات"
+      minutes: 35
+      tags: ["math"]
+    - slug: "exponents-and-logarithms"
+      title: "الأسس واللوغاريتمات"
+      minutes: 35
+      tags: ["math"]
+    - slug: "logic-and-truth-tables"
+      title: "المنطق وجداول الصدق"
+      minutes: 40
+      tags: ["math", "logic"]
+    - slug: "sets"
+      title: "المجموعات"
+      minutes: 30
+      tags: ["math"]
+    - slug: "relations-and-functions"
+      title: "العلاقات والدوال"
+      minutes: 35
+      tags: ["math"]
+    - slug: "proofs"
+      title: "الإثبات: إزاي تتأكد إنك صح"
+      minutes: 45
+      tags: ["math", "proof"]
+    - slug: "induction"
+      title: "الاستقراء الرياضي"
+      minutes: 45
+      tags: ["math", "proof"]
+    - slug: "recurrences"
+      title: "المعادلات التكرارية"
+      minutes: 40
+      tags: ["math", "algorithms"]
+    - slug: "combinatorics"
+      title: "العدّ والتوافيق"
+      minutes: 40
+      tags: ["math"]
+    - slug: "probability"
+      title: "الاحتمال"
+      minutes: 40
+      tags: ["math", "probability"]
+    - slug: "conditional-and-bayes"
+      title: "الاحتمال الشرطي وBayes"
+      minutes: 45
+      tags: ["math", "probability"]
+    - slug: "statistics"
+      title: "الإحصاء اللي بتستخدمه فعلاً"
+      minutes: 40
+      tags: ["math", "statistics"]
+    - slug: "number-theory-modular"
+      title: "نظرية الأعداد والـ Modular"
+      minutes: 40
+      tags: ["math"]
+    - slug: "matrices"
+      title: "المصفوفات"
+      minutes: 40
+      tags: ["math", "linear-algebra"]
+    - slug: "vectors-and-transformations"
+      title: "المتجهات والتحويلات"
+      minutes: 40
+      tags: ["math", "linear-algebra"]
+    - slug: "graph-theory"
+      title: "نظرية الرسوم البيانية"
+      minutes: 45
+      tags: ["math", "graphs"]
+    - slug: "limits-and-derivatives"
+      title: "النهايات والمشتقات"
+      minutes: 40
+      tags: ["math", "calculus"]
+    - slug: "gradient-descent"
+      title: "Gradient Descent بالإيد"
+      minutes: 40
+      tags: ["math", "ai", "calculus"]
+    - slug: "boss-level-2"
+      title: "Boss Fight: إثبات + Bayes + Gradient"
+      minutes: 60
+      boss: true
+      tags: ["math"]
+
+- id: L3
+  order: 3
+  name: "هياكل البيانات"
+  short: "تخزّن صح"
+  goal: "تختار الهيكل الصح للمشكلة، وتفهم تكلفة كل اختيار في الوقت والذاكرة."
+  icon: "level-3"
+  badge: "باني الأدوات"
+  hours: 22
+  project:
+    title: "صندوق أدوات"
+    desc: "مكتبة صغيرة فيها Stack وQueue وHash Table مكتوبين بإيدك."
+  boss:
+    title: "قرار التصميم"
+    desc: "مشكلة واحدة، خمس حلول مختلفة، واختيار مبرر بالتعقيد."
+  lessons:
+    - slug: "arrays"
+      title: "المصفوفات والقوائم"
+      minutes: 35
+      tags: ["data-structures"]
+    - slug: "linked-list"
+      title: "Linked List"
+      minutes: 40
+      tags: ["data-structures"]
+    - slug: "stack"
+      title: "Stack"
+      minutes: 30
+      tags: ["data-structures"]
+    - slug: "queue"
+      title: "Queue"
+      minutes: 30
+      tags: ["data-structures"]
+    - slug: "hash-table"
+      title: "Hash Table"
+      minutes: 45
+      tags: ["data-structures"]
+    - slug: "trees-and-bst"
+      title: "الشجر وBinary Search Tree"
+      minutes: 45
+      tags: ["data-structures"]
+    - slug: "tree-traversals"
+      title: "المرور على الشجرة"
+      minutes: 35
+      tags: ["data-structures"]
+    - slug: "heap"
+      title: "Heap"
+      minutes: 40
+      tags: ["data-structures"]
+    - slug: "graph-representation"
+      title: "تمثيل الـ Graph"
+      minutes: 35
+      tags: ["data-structures", "graphs"]
+    - slug: "choosing-data-structure"
+      title: "تختار أنهي هيكل؟"
+      minutes: 30
+      tags: ["data-structures"]
+    - slug: "boss-level-3"
+      title: "Boss Fight: قرار التصميم"
+      minutes: 60
+      boss: true
+      tags: ["data-structures"]
+
+- id: L4
+  order: 4
+  name: "الخوارزميات"
+  short: "تحل بكفاءة"
+  goal: "تقيس التعقيد، وتختار الخوارزمية، وتعرف إمتى الحل السريع بيبقى غلط."
+  icon: "level-4"
+  badge: "صيّاد التعقيد"
+  hours: 60
+  project:
+    title: "محرك بحث وترتيب"
+    desc: "بيانات حقيقية، وترتيب وبحث، ومقارنة بالعداد."
+  boss:
+    title: "مسابقة داخلية"
+    desc: "خمس مسائل بمستويات مختلفة تحت وقت."
+  lessons:
+    - slug: "big-o"
+      title: "Big O: لغة التكلفة"
+      minutes: 40
+      tags: ["algorithms", "complexity"]
+    - slug: "linear-and-binary-search"
+      title: "البحث الخطي والثنائي"
+      minutes: 35
+      tags: ["algorithms", "search"]
+    - slug: "binary-search-on-answer"
+      title: "Binary Search on Answer"
+      minutes: 40
+      tags: ["algorithms", "search"]
+    - slug: "elementary-sorts"
+      title: "Bubble وSelection وInsertion"
+      minutes: 45
+      tags: ["algorithms", "sorting"]
+    - slug: "merge-and-quick-sort"
+      title: "Merge Sort وQuick Sort"
+      minutes: 50
+      tags: ["algorithms", "sorting"]
+    - slug: "two-pointers"
+      title: "Two Pointers"
+      minutes: 35
+      tags: ["algorithms"]
+    - slug: "sliding-window"
+      title: "Sliding Window"
+      minutes: 35
+      tags: ["algorithms"]
+    - slug: "prefix-sums"
+      title: "Prefix Sums"
+      minutes: 30
+      tags: ["algorithms"]
+    - slug: "divide-and-conquer"
+      title: "Divide and Conquer"
+      minutes: 40
+      tags: ["algorithms"]
+    - slug: "greedy"
+      title: "Greedy"
+      minutes: 40
+      tags: ["algorithms"]
+    - slug: "backtracking"
+      title: "Backtracking"
+      minutes: 45
+      tags: ["algorithms"]
+    - slug: "dp-1d"
+      title: "Dynamic Programming: بعد واحد"
+      minutes: 50
+      tags: ["algorithms", "dp"]
+    - slug: "dp-2d"
+      title: "Dynamic Programming: بعدين"
+      minutes: 50
+      tags: ["algorithms", "dp"]
+    - slug: "bfs-and-dfs"
+      title: "BFS وDFS"
+      minutes: 45
+      tags: ["algorithms", "graphs"]
+    - slug: "dijkstra"
+      title: "Dijkstra"
+      minutes: 45
+      tags: ["algorithms", "graphs"]
+    - slug: "bellman-ford-floyd"
+      title: "Bellman-Ford وFloyd-Warshall"
+      minutes: 45
+      tags: ["algorithms", "graphs"]
+    - slug: "minimum-spanning-tree"
+      title: "Minimum Spanning Tree"
+      minutes: 40
+      tags: ["algorithms", "graphs"]
+    - slug: "topological-sort"
+      title: "Topological Sort"
+      minutes: 35
+      tags: ["algorithms", "graphs"]
+    - slug: "union-find"
+      title: "Union Find"
+      minutes: 35
+      tags: ["algorithms"]
+    - slug: "trie-and-string-matching"
+      title: "Trie ومطابقة النصوص"
+      minutes: 45
+      tags: ["algorithms", "strings"]
+    - slug: "segment-tree"
+      title: "Segment Tree"
+      minutes: 50
+      tags: ["algorithms"]
+    - slug: "p-vs-np"
+      title: "P وNP بشكل مبسط"
+      minutes: 35
+      tags: ["algorithms", "theory"]
+    - slug: "boss-level-4"
+      title: "Boss Fight: مسابقة داخلية"
+      minutes: 75
+      boss: true
+      tags: ["algorithms"]
+
+- id: L5
+  order: 5
+  name: "علوم الكمبيوتر"
+  short: "تحت التطبيقات"
+  goal: "تفهم اللي بيحصل تحت: نظام التشغيل، الشبكات، قواعد البيانات، المعمارية، والأمان."
+  icon: "level-5"
+  badge: "فاهم الطبقات"
+  hours: 30
+  project:
+    title: "تصميم نظام صغير"
+    desc: "تصميم خدمة قصيرة الروابط، من الـ URL لحد التخزين."
+  boss:
+    title: "تحليل نظام كامل"
+    desc: "تحليل نظام موجود: نقاط الفشل، والتحسين."
+  lessons:
+    - slug: "operating-systems"
+      title: "نظام التشغيل والـ Kernel"
+      minutes: 40
+      tags: ["systems"]
+    - slug: "processes-and-threads"
+      title: "العمليات والـ Threads"
+      minutes: 35
+      tags: ["systems"]
+    - slug: "memory"
+      title: "الذاكرة"
+      minutes: 35
+      tags: ["systems"]
+    - slug: "networks"
+      title: "الشبكات"
+      minutes: 40
+      tags: ["networks"]
+    - slug: "http-and-dns"
+      title: "HTTP وDNS"
+      minutes: 35
+      tags: ["networks"]
+    - slug: "databases"
+      title: "قواعد البيانات"
+      minutes: 40
+      tags: ["databases"]
+    - slug: "sql"
+      title: "SQL عملي"
+      minutes: 45
+      tags: ["databases", "sql"]
+    - slug: "computer-architecture"
+      title: "معمارية الكمبيوتر"
+      minutes: 40
+      tags: ["systems"]
+    - slug: "software-engineering"
+      title: "هندسة البرمجيات"
+      minutes: 35
+      tags: ["engineering"]
+    - slug: "security-basics"
+      title: "أساسيات الأمان"
+      minutes: 40
+      tags: ["security"]
+    - slug: "ai-basics"
+      title: "أساسيات الـ AI"
+      minutes: 40
+      tags: ["ai"]
+    - slug: "terry-davis-templeos"
+      title: "درس خاص: Terry Davis وTempleOS"
+      minutes: 35
+      tags: ["systems", "history"]
+    - slug: "boss-level-5"
+      title: "Boss Fight: تحليل نظام كامل"
+      minutes: 60
+      boss: true
+      tags: ["systems"]
+
+- id: L6
+  order: 6
+  name: "المهارات والشغل"
+  short: "تطلع للسوق"
+  goal: "تشتغل بأدوات الفريق، وتجهّز ملفك، وتدخل انترفيو وإنت عارف إيه اللي بيحصل."
+  icon: "level-6"
+  badge: "جاهز للسوق"
+  hours: 28
+  project:
+    title: "Portfolio وCV"
+    desc: "صفحة شخصية، وريبو نضيف، وسيرة بتتكلم عن شغل حقيقي."
+  boss:
+    title: "مقابلة تجريبية"
+    desc: "خمس جولات: كود، تعقيد، تصميم، سلوكي، وأسئلة منك إنت."
+  lessons:
+    - slug: "git-basics"
+      title: "Git من غير خوف"
+      minutes: 40
+      tags: ["tools"]
+    - slug: "github-workflow"
+      title: "GitHub وشغل الفريق"
+      minutes: 35
+      tags: ["tools"]
+    - slug: "linux"
+      title: "Linux للطالب"
+      minutes: 35
+      tags: ["tools"]
+    - slug: "testing-and-debugging"
+      title: "الاختبار والتنقيح"
+      minutes: 40
+      tags: ["engineering"]
+    - slug: "capstone-project"
+      title: "مشروع من الأول للآخر"
+      minutes: 50
+      tags: ["project"]
+    - slug: "cv"
+      title: "CV بيعدّي الفلتر"
+      minutes: 35
+      tags: ["career"]
+    - slug: "linkedin"
+      title: "LinkedIn مش بروفايل فاضي"
+      minutes: 30
+      tags: ["career"]
+    - slug: "interviews"
+      title: "الانترفيو خطوة بخطوة"
+      minutes: 40
+      tags: ["career"]
+    - slug: "internships"
+      title: "التدريب الصيفي"
+      minutes: 30
+      tags: ["career"]
+    - slug: "ecpc-road"
+      title: "طريق ECPC"
+      minutes: 35
+      tags: ["career", "competitive"]
+    - slug: "time-and-burnout"
+      title: "تنظيم الوقت والـ Burnout"
+      minutes: 30
+      tags: ["career"]
+    - slug: "boss-level-6"
+      title: "Boss Fight: مقابلة تجريبية"
+      minutes: 60
+      boss: true
+      tags: ["career"]

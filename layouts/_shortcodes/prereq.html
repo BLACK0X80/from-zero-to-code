@@ -1,0 +1,5 @@
+{{- $title := .Get "title" | default (i18n "prereqs") -}}
+<div class="lesson-box lesson-box--prereq">
+  <p class="lesson-box__title">{{ $title }}</p>
+  {{ .Inner | markdownify }}
+</div>

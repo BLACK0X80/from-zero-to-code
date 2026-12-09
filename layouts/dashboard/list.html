@@ -1,0 +1,50 @@
+{{ define "main" }}
+  <header class="section-head">
+    <div>
+      <h1>{{ i18n "myProgress" }}</h1>
+      <p class="section-head__more">{{ i18n "progressSavedLocally" }}</p>
+    </div>
+  </header>
+
+  {{ with .Content }}<div class="post-content">{{ . }}</div>{{ end }}
+
+  {{ partial "xp-bar.html" . }}
+
+  <div class="dashboard-grid">
+    <div class="stat-tile">
+      <span class="stat-tile__value" data-stat="xp">0</span>
+      <span class="stat-tile__label">{{ i18n "xp" }}</span>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-tile__value" data-stat="done">0</span>
+      <span class="stat-tile__label">{{ i18n "completed" }}</span>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-tile__value" data-stat="level">1</span>
+      <span class="stat-tile__label">{{ i18n "level" }}</span>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-tile__value" data-stat="badges">0</span>
+      <span class="stat-tile__label">{{ i18n "badges" }}</span>
+    </div>
+  </div>
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2>{{ i18n "badges" }}</h2>
+    </div>
+    <ul class="badge-grid">
+      {{ range hugo.Data.levels }}
+        <li class="badge" data-badge-id="{{ .id }}">
+          {{ partial "level-icon.html" (dict "id" .id "size" 56) }}
+          <span class="badge__name">{{ .badge }}</span>
+          <span class="badge__desc">{{ printf (i18n "lessonCount") (len .lessons) }}</span>
+        </li>
+      {{ end }}
+    </ul>
+  </section>
+
+  <div class="complete-bar">
+    <button type="button" class="btn btn--small btn--ghost" data-reset-progress>{{ i18n "resetProgress" }}</button>
+  </div>
+{{ end }}

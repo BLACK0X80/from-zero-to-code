@@ -1,0 +1,91 @@
+{{ define "main" }}
+  {{- if .Params.level -}}
+    {{- $levelID := .Params.level -}}
+    {{- $level := partial "level-data.html" (dict "id" $levelID) -}}
+    {{- $all := where site.RegularPages "Section" "lessons" -}}
+    {{- $siblings := where $all "Params.level" $levelID -}}
+
+    <div class="level-banner">
+      {{ partial "level-icon.html" (dict "id" $levelID "size" 64) }}
+      <div>
+        <p class="chip chip--level">{{ $levelID }} · {{ $level.badge }}</p>
+        <h1 class="level-banner__title">{{ $level.name }}</h1>
+        <p class="level-banner__desc">{{ $level.goal }}</p>
+      </div>
+    </div>
+
+    <ul class="lesson-facts">
+      <li class="lesson-facts__item">
+        <span class="lesson-facts__label">{{ i18n "lessons" }}</span>
+        <span class="lesson-facts__value">{{ printf (i18n "lessonCount") (len $level.lessons) }}</span>
+      </li>
+      <li class="lesson-facts__item">
+        <span class="lesson-facts__label">{{ i18n "hours" }}</span>
+        <span class="lesson-facts__value">{{ $level.hours }}</span>
+      </li>
+      <li class="lesson-facts__item">
+        <span class="lesson-facts__label">{{ i18n "levelProject" }}</span>
+        <span class="lesson-facts__value">{{ $level.project.title }}</span>
+      </li>
+      <li class="lesson-facts__item">
+        <span class="lesson-facts__label">{{ i18n "bossFight" }}</span>
+        <span class="lesson-facts__value">{{ $level.boss.title }}</span>
+      </li>
+    </ul>
+
+    <div class="lesson-box lesson-box--summary">
+      <p class="lesson-box__title">{{ i18n "levelProject" }}: {{ $level.project.title }}</p>
+      <p>{{ $level.project.desc }}</p>
+    </div>
+
+    {{ with .Content }}<div class="post-content">{{ . }}</div>{{ end }}
+
+    <ul class="post-list">
+      {{ range $siblings.ByWeight }}
+        {{ partial "post-card.html" (dict "page" . "level" 3) }}
+      {{ else }}
+        <li class="empty-state">{{ i18n "noPostsDesc" }}</li>
+      {{ end }}
+    </ul>
+
+    {{ partial "xp-bar.html" . }}
+  {{- else -}}
+    {{- $levels := hugo.Data.levels -}}
+    {{- $all := where site.RegularPages "Section" "lessons" -}}
+    <header class="section-head">
+      <div>
+        <h1>{{ .Title }}</h1>
+        {{ with .Description }}<p class="section-head__more">{{ . }}</p>{{ end }}
+      </div>
+    </header>
+    {{ with .Content }}<div class="post-content">{{ . }}</div>{{ end }}
+
+    <ol class="level-map">
+      {{ range $levels }}
+        {{- $pages := where $all "Params.level" .id -}}
+        <li>
+          <a class="level-card" href="{{ printf "/lessons/%s/" (lower .id) | relLangURL }}">
+            <span class="level-card__badge">
+              {{ partial "level-icon.html" (dict "id" .id "size" 48) }}
+              <span class="level-card__num">{{ .id }}</span>
+            </span>
+            <span>
+              <span class="level-card__title">{{ .name }}</span>
+              <span class="level-card__goal">{{ .goal }}</span>
+              <span class="level-card__stats">
+                <span>{{ printf (i18n "lessonCount") (len .lessons) }}</span>
+                <span>{{ .hours }} {{ i18n "hours" }}</span>
+                <span>{{ len $pages }} {{ i18n "published" }}</span>
+              </span>
+              <span class="level-card__meta">
+                <span><b>{{ i18n "bossFight" }}:</b> {{ .boss.title }}</span>
+                <span><b>{{ i18n "levelProject" }}:</b> {{ .project.title }}</span>
+              </span>
+            </span>
+          </a>
+        </li>
+      {{ end }}
+    </ol>
+    {{ partial "xp-bar.html" . }}
+  {{- end -}}
+{{ end }}

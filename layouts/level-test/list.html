@@ -1,0 +1,45 @@
+{{ define "main" }}
+  {{- $questions := hugo.Data.level_test.questions -}}
+  <header class="section-head">
+    <div>
+      <h1>{{ .Title }}</h1>
+      <p class="section-head__more">{{ i18n "levelTestIntro" }}</p>
+    </div>
+  </header>
+
+  {{ with .Content }}<div class="post-content">{{ . }}</div>{{ end }}
+
+  <form class="level-test" data-level-test data-lessons-base="{{ "/lessons/" | relLangURL }}" data-result-template="{{ i18n "levelTestResult" }}" data-empty-text="{{ i18n "levelTestEmpty" }}" data-go-text="{{ i18n "levelTestGo" }}" data-score-template="{{ i18n "quizScore" }}">
+    <ol class="level-test__list">
+      {{ range $index, $q := $questions }}
+        {{- $n := add $index 1 -}}
+        <li>
+          <fieldset class="level-test__q" data-question data-level="{{ $q.level }}" data-answer="{{ $q.answer }}">
+            <legend>{{ i18n "question" }} {{ $n }} <span class="chip">{{ printf "L%d" $q.level }}</span></legend>
+            <p class="quiz__question">{{ $q.q }}</p>
+            <div class="quiz__options">
+              {{ range $optIndex, $opt := $q.options }}
+                {{- $v := add $optIndex 1 -}}
+                <label class="quiz__option" data-value="{{ $v }}">
+                  <input type="radio" name="q{{ $n }}" value="{{ $v }}">
+                  <span dir="ltr">{{ $opt.text }}</span>
+                </label>
+              {{ end }}
+            </div>
+          </fieldset>
+        </li>
+      {{ end }}
+    </ol>
+
+    <div class="btn-row">
+      <button type="button" class="btn" data-level-test-check>{{ i18n "quizCheck" }}</button>
+      <button type="button" class="btn btn--ghost" data-level-test-reset>{{ i18n "quizReset" }}</button>
+    </div>
+
+    <div class="lesson-box lesson-box--summary" data-level-test-result hidden>
+      <p class="lesson-box__title" data-level-test-title></p>
+      <p data-level-test-text></p>
+      <p class="btn-row"><a class="btn" data-level-test-link href="#">{{ i18n "levelTestGo" }}</a></p>
+    </div>
+  </form>
+{{ end }}

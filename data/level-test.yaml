@@ -1,0 +1,101 @@
+questions:
+  - q: "إيه أصغر وحدة بيانات في الكمبيوتر؟"
+    options:
+      - text: "البت"
+        points: 1
+      - text: "البايت"
+        points: 0
+      - text: "الملف"
+        points: 0
+    answer: 1
+    level: 0
+  - q: "الرقم 10 بالـ Binary بيتكتب إزاي؟"
+    options:
+      - text: "1000"
+        points: 0
+      - text: "1010"
+        points: 1
+      - text: "1100"
+        points: 0
+    answer: 2
+    level: 0
+  - q: "عايز تكرر خطوة عدد مرات مش معروف، بتستخدم إيه؟"
+    options:
+      - text: "شرط if"
+        points: 0
+      - text: "لفة while"
+        points: 1
+      - text: "دالة"
+        points: 0
+    answer: 2
+    level: 1
+  - q: "الدالة اللي بتنادي نفسها اسمها إيه؟"
+    options:
+      - text: "Recursion"
+        points: 1
+      - text: "Loop"
+        points: 0
+      - text: "Scope"
+        points: 0
+    answer: 1
+    level: 1
+  - q: "مجموع الأرقام من 1 لـ 10 كام؟"
+    options:
+      - text: "45"
+        points: 0
+      - text: "55"
+        points: 1
+      - text: "100"
+        points: 0
+    answer: 2
+    level: 2
+  - q: "احتمال إنك تطلع صورة من رمي عملة مرة واحدة؟"
+    options:
+      - text: "1"
+        points: 0
+      - text: "0.5"
+        points: 1
+      - text: "2"
+        points: 0
+    answer: 2
+    level: 2
+  - q: "البحث الثنائي بيشتغل على مصفوفة إيه؟"
+    options:
+      - text: "مرتبة"
+        points: 1
+      - text: "فاضية"
+        points: 0
+      - text: "أي مصفوفة"
+        points: 0
+    answer: 1
+    level: 4
+  - q: "الـ Stack بيشتغل بإيه؟"
+    options:
+      - text: "أول داخل أول خارج"
+        points: 0
+      - text: "آخر داخل أول خارج"
+        points: 1
+      - text: "عشوائي"
+        points: 0
+    answer: 2
+    level: 3
+  - q: "تعقيد البحث الثنائي؟"
+    options:
+      - text: "O(n)"
+        points: 0
+      - text: "O(log n)"
+        points: 1
+      - text: "O(n²)"
+        points: 0
+    answer: 2
+    level: 4
+  - q: "الـ HTTP بيشتغل فوق أنهي بروتوكول؟"
+    options:
+      - text: "TCP"
+        points: 1
+      - text: "DNS"
+        points: 0
+      - text: "SQL"
+        points: 0
+    answer: 1
+    level: 5

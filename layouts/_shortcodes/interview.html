@@ -1,0 +1,5 @@
+{{- $title := .Get "title" | default (i18n "interviewQuestion") -}}
+<div class="lesson-box lesson-box--interview">
+  <p class="lesson-box__title">{{ $title }}</p>
+  {{ .Inner | markdownify }}
+</div>

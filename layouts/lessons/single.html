@@ -1,0 +1,45 @@
+{{ define "main" }}
+  {{- $levelID := .Params.level | default "L0" -}}
+  {{- $level := partial "level-data.html" (dict "id" $levelID) -}}
+  {{- $all := where site.RegularPages "Section" "lessons" -}}
+  {{- $siblings := where $all "Params.level" $levelID -}}
+
+  <article class="post">
+    <header class="post-header lesson-header">
+      <div class="lesson-kicker">
+        <span class="chip chip--level">{{ $levelID }} · {{ $level.name }}</span>
+        {{ with .Params.tags }}{{ range first 3 . }}<span class="chip" dir="ltr">#{{ . }}</span>{{ end }}{{ end }}
+      </div>
+      <h1 class="post-title">{{ .Title }}</h1>
+      <p class="post-meta">
+        <span>{{ i18n "readingTime" }}: {{ .ReadingTime }} {{ i18n "minutes" }}</span>
+        {{ with .Params.level }}<span>{{ i18n "level" }} {{ . }}</span>{{ end }}
+      </p>
+    </header>
+
+    <div class="post-content">
+      {{ .Content }}
+    </div>
+
+    <div class="complete-bar" data-lesson-id="{{ .File.ContentBaseName }}" data-xp-value="{{ site.Params.xpPerLesson }}">
+      <button type="button" class="btn btn--small" aria-pressed="false" data-complete-label data-todo-text="{{ i18n "markComplete" }}" data-done-text="{{ i18n "completed" }}">{{ i18n "markComplete" }}</button>
+      <span class="complete-bar__state">{{ site.Params.xpPerLesson }} {{ i18n "levelXp" }}</span>
+      <a class="btn btn--small btn--ghost" href="{{ "/dashboard/" | relLangURL }}">{{ i18n "myProgress" }}</a>
+    </div>
+
+    <nav class="lesson-nav" aria-label="{{ i18n "lessons" }}">
+      {{ with .PrevInSection }}
+      <a class="lesson-nav__link" href="{{ .RelPermalink }}">
+        <span class="lesson-nav__dir">← {{ i18n "prevLesson" }}</span>
+        <span class="lesson-nav__title">{{ .Title }}</span>
+      </a>
+      {{ else }}<span class="lesson-nav__spacer"></span>{{ end }}
+      {{ with .NextInSection }}
+      <a class="lesson-nav__link" href="{{ .RelPermalink }}">
+        <span class="lesson-nav__dir">{{ i18n "nextLesson" }} →</span>
+        <span class="lesson-nav__title">{{ .Title }}</span>
+      </a>
+      {{ end }}
+    </nav>
+  </article>
+{{ end }}

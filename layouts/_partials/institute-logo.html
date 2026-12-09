@@ -1,0 +1,11 @@
+{{- $src := site.Params.instituteLogo -}}
+{{- if $src -}}
+<div class="institute-logo">
+  <img src="{{ $src | relURL }}" alt="{{ site.Params.institute }}" width="260" height="173" loading="lazy" decoding="async">
+</div>
+{{- else -}}
+<div class="institute-slot" role="img" aria-disabled="true" aria-label="{{ i18n "instituteLogoPlaceholder" }}">
+  <span class="institute-slot__frame" aria-hidden="true"></span>
+  <span class="institute-slot__caption">{{ i18n "instituteLogoPlaceholder" }}</span>
+</div>
+{{- end -}}

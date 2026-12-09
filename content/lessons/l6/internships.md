@@ -1,0 +1,398 @@
+---
+title: "التدريب الصيفي"
+level: "L6"
+weight: 9
+date: 2026-07-17
+tags: ["career"]
+description: "التدريب الصيفي مش رفاهية. هو أول شغل حقيقي، وأول مرة تشوف كود مش بتاعك. إزاي تلاقيه، وإزاي تتفوق فيه."
+---
+
+{{< learn >}}
+- تعرف يعني إيه تدريب صيفي وإيه اللي بيتوقع منك.
+- تلاقي فرص تدريب مناسبة لمستواك.
+- تجهز طلب بيعدي.
+- تتفوق في التدريب وتخرج بفرصة شغل.
+{{< /learn >}}
+
+{{< prereq >}}
+درس CV ودرس الانترفيو.
+{{< /prereq >}}
+
+## المشكلة
+
+الصيف جاي، وإنت عايز تشتغل. بتفتح مواقع الشركات، وكلها بتطلب «خبرة سنة» أو «سنة تالتة خلصت». مش عارف تبدأ منين.
+
+المشكلة إنك بتدوّر في الأماكن الغلط، وفي الوقت الغلط، وبنفس الطلب لكل مكان.
+
+## محاولتك الأولى
+
+بتبعت نفس الـ CV لـ 40 شركة قبل الصيف بأسبوع. مفيش رد. المشكلة مش في الـ CV بس، في التوقيت والقناة.
+
+التدريب بيتفتح قبل الصيف بـ 3-4 شهور. وبيتبعت من خلال قنوات محددة، مش spam.
+
+## التشبيه
+
+تخيل إنك عايز تلعب في فريق. مش بتقف في الملعب وتقول «عايز ألعب». بتدخل التجارب، وبتوريهم مهاراتك، وبتتعرف على المدرب.
+
+التدريب كده: تجربة، بتظهر فيها إنك تقدر، وبعدها بتتقبل.
+
+**فين التشبيه بيقف؟** الفريق بياخد اللي أحسن في يوم واحد. الشركات بتقيّم على فترة، وممكن تشتغل مجاناً أو بأجر.
+
+## الرسمة
+
+```text
+توقيت السنة:
+
+  سبتمبر - نوفمبر:    الشركات الكبيرة بتفتح برامج تدريب
+  ديسمبر - فبراير:    تقديمات + مقابلات
+  مارس - مايو:        نتائج
+  يونيو - أغسطس:      التدريب نفسه
+
+  الشركات الصغيرة:    بتفتح قبل الصيف بـ شهرين
+  الستارت أب:         بتفتح طول السنة، وبتعتمد على احتياج
+```
+
+```text
+أنواع التدريب:
+
+  1. برنامج منظم (Internship Program)
+     مدة: 6-12 أسبوع، مدفوع، فيه إرشاد.
+
+  2. تدريب مصغر (Micro-internship)
+     مدة: أسبوع-شهر، مشروع صغير.
+
+  3. تدريب بحثي (Research)
+     في جامعة أو مركز، بيديك خبرة في البحث.
+
+  4. عمل حر صغير (Freelance)
+     مش تدريب، بس بيدي خبرة حقيقية.
+```
+
+## التتبع بالإيد
+
+**فين تدوّر:**
+
+```text
+1. مواقع الشركات مباشرة (Careers page)
+   أفضل مصدر، وأول ما يتفتح.
+
+2. LinkedIn
+   بحث: "internship" + "Egypt" + "software"
+   فلتر: Date posted = Past week
+
+3. Wuzzuf وBayt
+   شائعة في مصر، بس فيه ضوضاء.
+
+4. مجتمعات تقنية
+   Discord، Telegram، Facebook groups
+   (فرص بتتنشر قبل الإعلان الرسمي)
+
+5. معرض التوظيف في الكلية
+   علاقات مباشرة، وأسرع رد.
+
+6. referrals
+   حد من جوه بيرشحك. أقوى قناة.
+```
+
+**تجهيز الطلب:**
+
+```text
+لكل تدريب:
+  - اقرا الوصف كويس.
+  - عدّل الـ CV (كلمات من الوصف).
+  - اكتب Cover Letter قصير (3-4 سطور).
+  - لو مطلوب مشروع، اختار الأقرب للوظيفة.
+```
+
+**Cover Letter قصير:**
+
+```text
+السلام عليكم،
+
+أنا [اسم]، طالب سنة [X] علوم حاسب في معهد العبور.
+مهتم بتدريب [اسم التدريب] لأن [سبب محدد].
+
+آخر مشروع: [مشروع] — [إنجاز برقم].
+الرابط: [GitHub]
+
+متاح من [تاريخ] لمدة [X] أسابيع.
+
+شكراً،
+[اسم]
+```
+
+**إزاي تتفوق في التدريب:**
+
+```text
+الأسبوع 1:
+  - افهم الكود والهيكل
+  - اسأل عن العملية (إزاي بيشتغل الفريق)
+  - خد مهمة صغيرة وخلّصها
+
+الأسبوع 2-4:
+  - خد مهمة متوسطة
+  - اطلب مراجعة على شغلك
+  - اكتب ملاحظاتك
+
+الشهر 2-3:
+  - خد مهمة كاملة
+  - ساعد حد تاني
+  - اعرض شغلك في اجتماع الفريق
+
+آخر أسبوع:
+  - وثّق اللي عملته
+  - اطلب رأي (feedback) مكتوب
+  - اسأل عن فرصة شغل
+```
+
+**أخطاء بتضيع التدريب:**
+
+```text
+- تسأل عن كل حاجة قبل ما تحاول (بتتعب الفريق)
+- تسكت لما تحتاج مساعدة (بتضيع وقت)
+- تعمل شغل كبير من غير ما تسأل (بتبني حاجة مش مطلوبة)
+- تتأخر أو تغيب من غير إبلاغ
+- تاخد الكود وتنشره على GitHub من غير إذن
+```
+
+**المسافة بين السؤال والسكوت:**
+
+```text
+قاعدة عملية: حاول 20-30 دقيقة.
+لو مش قادر، اسأل بسؤال محدد:
+  "أنا عايز أعمل X، جربت Y وطلع Z،
+   إيه الاتجاه الصح؟"
+
+مش: "الكود مش شغال، ساعدني."
+```
+
+## المعنى العلمي
+
+**التدريب كمصدر توظيف:** الشركات بتستخدم التدريب كاختبار طويل (3 شهور) بدل مقابلة (ساعة). اللي بيشتغل كويس في التدريب بياخد عرض شغل قبل ما يخلص.
+
+**الإحصاء:** نسبة كبيرة من الـ Entry-level jobs بتتملى من الـ interns. عشان كده التدريب أهم من الدرجات في بعض الحالات.
+
+**الـ Referral:** أقوى قناة. الشخص اللي جوه بيرشحك بيشتغل كضامن. الشركة بتوفر فلوس بحث، وإنت بتوفر احتمالية رفض عالية.
+
+**الشبكة:** العلاقات اللي بتبنيها في التدريب أهم من المشروع نفسه. زميل هيتذكرك بعد سنتين لما شركته تحتاج حد.
+
+**الـ Feedback:** في نهاية التدريب، اطلب رأي مكتوب. ده بيديك دليل على شغلك، وبيقوي طلبك في المستقبل.
+
+{{< warning title="غلطة شائعة: التدريب المجاني بدون قيمة" >}}
+فيه شركات بتاخد متدربين «للخبرة» وبتخليهم يعملوا شغل روتيني (إدخال بيانات، اختبار يدوي متكرر) لشهور. ده مش تدريب، ده عمالة مجانية.
+
+علامات التدريب اللي مش هيفيدك:
+- مفيش مهمة تقنية حقيقية.
+- مفيش مراجعة على شغلك.
+- محدش بيعلمك حاجة.
+- بتعمل نفس الحاجة كل يوم.
+- مفيش توثيق أو تسليم.
+
+اسأل قبل ما تبدأ: إيه المهام؟ مين المشرف؟ فيه مراجعة؟ لو الإجابات غامضة، فكر تاني. وقتك غالي، ومش أي تدريب بيفيد.
+{{< /warning >}}
+
+## كود
+
+```python
+from datetime import date
+
+
+def internship_readiness(profile):
+    score = 0
+    notes = []
+
+    if profile.get("projects", 0) >= 2:
+        score += 25
+    else:
+        notes.append("محتاج مشروعين على الأقل")
+
+    if profile.get("github_activity"):
+        score += 15
+    else:
+        notes.append("فعّل GitHub، واعمل commits منتظمة")
+
+    if profile.get("cv_ready"):
+        score += 15
+    else:
+        notes.append("جهّز CV صفحة واحدة")
+
+    if profile.get("linkedin_ready"):
+        score += 10
+    else:
+        notes.append("حدّث LinkedIn")
+
+    if profile.get("applied_before", date.today()) < date.today():
+        score += 20
+    else:
+        notes.append("ابدأ التقديم بدري (3-4 شهور قبل الصيف)")
+
+    if profile.get("referral"):
+        score += 15
+    else:
+        notes.append("حاول تلاقي referral")
+
+    return {"score": min(score, 100), "notes": notes}
+
+
+def plan_applications(companies, weeks_left):
+    per_week = max(1, len(companies) // max(weeks_left, 1))
+    plan = {}
+    for index, company in enumerate(companies):
+        week = index // per_week + 1
+        plan.setdefault(week, []).append(company)
+    return plan
+
+
+def cover_letter(name, year, internship, project, achievement, start_date, weeks):
+    return (
+        f"السلام عليكم،\n\n"
+        f"أنا {name}، طالب سنة {year} علوم حاسب في معهد العبور.\n"
+        f"مهتم بتدريب {internship}.\n\n"
+        f"آخر مشروع: {project} — {achievement}.\n\n"
+        f"متاح من {start_date} لمدة {weeks} أسابيع.\n\n"
+        f"شكراً،\n{name}"
+    )
+
+
+profile = {
+    "projects": 2,
+    "github_activity": True,
+    "cv_ready": True,
+    "linkedin_ready": False,
+    "applied_before": date(2026, 3, 1),
+    "referral": False,
+}
+
+result = internship_readiness(profile)
+print("الجاهزية:", result["score"], "%")
+for note in result["notes"]:
+    print("-", note)
+
+companies = ["شركة أ", "شركة ب", "شركة ج", "شركة د", "شركة هـ"]
+for week, items in plan_applications(companies, 3).items():
+    print(f"أسبوع {week}: {items}")
+
+print(cover_letter("طالب", 3, "Backend", "اختصار روابط", "500 طلب/دقيقة", "يوليو", 8))
+```
+
+`internship_readiness` بيدي فكرة عن النواقص. `plan_applications` بيوزّع الطلبات على أسابيع بدل ما تبعتهم كلهم في يوم واحد، لأن كل طلب محتاج تخصيص.
+
+`cover_letter` بتولّد مسودة، وإنت بتعدّلها حسب الشركة.
+
+## التعقيد
+
+| النشاط | الوقت |
+|---|---|
+| بحث عن فرص | 2-3 ساعات/أسبوع |
+| تجهيز طلب مخصص | 30-45 دقيقة |
+| مقابلة | 45 دقيقة |
+| تدريب | 8-12 أسبوع |
+
+## تمارين
+
+**سهل:** اعمل قائمة 10 شركات بتوظف مستواك، وحدد مواعيد تقديمها.
+
+**متوسط:** جهّز طلب كامل لشركة واحدة: CV مخصص + Cover Letter.
+
+**تحدي:** تواصل مع 3 أشخاص في LinkedIn في شركات بتدرب، واسأل عن البرنامج (بأدب، مش طلب).
+
+## بنستخدمه فين في الشغل
+
+- أول خبرة حقيقية.
+- تحويل تدريب لعرض شغل.
+- بناء علاقات مهنية.
+- اكتشاف التخصص اللي تحبه.
+- إضافة لمشاريع الـ CV.
+
+{{< bit state="thinking" >}}
+سؤال يفرّقك: ليه الشركات بتفضّل مرشحين عنده referral؟ مش لأنه بياخد مكان أحسن. لأن الـ referral بيقلل المخاطرة: الشخص اللي جوه عارف مستواه، وضامنه. عشان كده بناء العلاقات مش «كلام جانبي»، هو استثمار في التوظيف.
+{{< /bit >}}
+
+{{< quiz title="كويز الدرس" >}}
+<div class="quiz__item" data-answer="2">
+<p class="quiz__question">التقديم على التدريب الصيفي بيبدأ إمتى؟</p>
+<div class="quiz__options">
+<label class="quiz__option" data-value="1"><input type="radio" name="is1" value="1"><span>قبل الصيف بأسبوع</span></label>
+<label class="quiz__option" data-value="2"><input type="radio" name="is1" value="2"><span>قبل الصيف بـ 3-4 شهور</span></label>
+<label class="quiz__option" data-value="3"><input type="radio" name="is1" value="3"><span>في نص الصيف</span></label>
+</div>
+<p class="quiz__explain">البرامج بتفتح بدري.</p>
+</div>
+
+<div class="quiz__item" data-answer="3">
+<p class="quiz__question">أقوى قناة للتقديم؟</p>
+<div class="quiz__options">
+<label class="quiz__option" data-value="1"><input type="radio" name="is2" value="1"><span>إرسال جماعي</span></label>
+<label class="quiz__option" data-value="2"><input type="radio" name="is2" value="2"><span>مواقع الإعلانات</span></label>
+<label class="quiz__option" data-value="3"><input type="radio" name="is2" value="3"><span>Referral من حد جوه</span></label>
+</div>
+<p class="quiz__explain">بيقلل المخاطرة.</p>
+</div>
+
+<div class="quiz__item" data-answer="1">
+<p class="quiz__question">أول أسبوع في التدريب تعمل إيه؟</p>
+<div class="quiz__options">
+<label class="quiz__option" data-value="1"><input type="radio" name="is3" value="1"><span>تفهم الكود والعملية، وتاخد مهمة صغيرة</span></label>
+<label class="quiz__option" data-value="2"><input type="radio" name="is3" value="2"><span>تطلب مهمة كبيرة</span></label>
+<label class="quiz__option" data-value="3"><input type="radio" name="is3" value="3"><span>تسكت وتستنى</span></label>
+</div>
+<p class="quiz__explain">الأساس قبل السرعة.</p>
+</div>
+
+<div class="quiz__item" data-answer="2">
+<p class="quiz__question">إمتى تسأل عن مساعدة؟</p>
+<div class="quiz__options">
+<label class="quiz__option" data-value="1"><input type="radio" name="is4" value="1"><span>فوراً</span></label>
+<label class="quiz__option" data-value="2"><input type="radio" name="is4" value="2"><span>بعد 20-30 دقيقة محاولة، بسؤال محدد</span></label>
+<label class="quiz__option" data-value="3"><input type="radio" name="is4" value="3"><span>ماتسألش أبداً</span></label>
+</div>
+<p class="quiz__explain">وفر وقت الفريق.</p>
+</div>
+
+<div class="quiz__item" data-answer="3">
+<p class="quiz__question">علامة تدريب مش مفيد؟</p>
+<div class="quiz__options">
+<label class="quiz__option" data-value="1"><input type="radio" name="is5" value="1"><span>فيه مراجعة</span></label>
+<label class="quiz__option" data-value="2"><input type="radio" name="is5" value="2"><span>فيه مهمة تقنية</span></label>
+<label class="quiz__option" data-value="3"><input type="radio" name="is5" value="3"><span>شغل روتيني بدون تعلم</span></label>
+</div>
+<p class="quiz__explain">ده عمالة، مش تدريب.</p>
+</div>
+{{< /quiz >}}
+
+{{< project title="مشروع صغير: خطة تدريب" >}}
+اعمل خطة تدريب صيفي كاملة.
+
+**معايير النجاح:**
+- قائمة 15 شركة مع روابط ومواعيد.
+- CV مخصص لـ 3 شركات.
+- Cover Letter لـ 3 شركات.
+- حساب `internship_readiness` بنتيجة 80%+.
+- جدول تقديم على 8 أسابيع.
+- خطة أول أسبوع في التدريب (افتراضية).
+
+**تحدي إضافي:** تواصل مع شخص واحد في LinkedIn من كل شركة، واسأل سؤال محدد عن البرنامج.
+{{< /project >}}
+
+{{< interview title="سؤال انترفيو" >}}
+**السؤال:** ليه عايز تدريب في شركتنا تحديداً؟
+
+**الإجابة:** لازم تكون إجابة محددة: منتج بيستخدمه، تقنية بتستخدمها، أو مشكلة سمعت عنها. «شركة كبيرة» مش سبب، و«محتاج خبرة» مش سبب مقنع.
+
+اللي بيفرّقك: إنك تربط بين مهاراتك واحتياجهم. «أنا اشتغلت على Redis، وشفت إنكم بتستخدموه في...» أقوى بكتير من «بحب شركتكم».
+{{< /interview >}}
+
+{{< summary >}}
+- التقديم قبل الصيف بـ 3-4 شهور.
+- Referral أقوى من التقديم العادي.
+- أول أسبوع تفهم، بعدها تشتغل.
+- التدريب اختبار طويل، مش رفاهية.
+{{< /summary >}}
+
+{{< again >}}
+تخيل إنك عايز تنضم لفريق كورة. مش بتقف في الملعب، بتدخل التجارب، وتوريهم مهاراتك. التدريب كده: تجربة 3 شهور، وبعدها ممكن تنضم.
+{{< /again >}}
+
+{{< grandma >}}
+زي ما تدوّر على شغل. مش بتروح تقول «عايز شغل». بتسأل، وبتتعرف على الناس، وبتوريهم إنك بتعرف تشتغل. التدريب كده: بتتعرف، وبعدها بيشوفوك.
+{{< /grandma >}}

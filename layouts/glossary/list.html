@@ -1,0 +1,49 @@
+{{ define "main" }}
+  {{- $terms := hugo.Data.glossary -}}
+  <header class="section-head">
+    <div>
+      <h1>{{ i18n "glossaryTitle" }}</h1>
+      <p class="section-head__more">{{ i18n "glossaryIntro" }}</p>
+    </div>
+  </header>
+
+  {{ with .Content }}<div class="post-content">{{ . }}</div>{{ end }}
+
+  <p>
+    <label for="glossary-filter" class="lesson-facts__label">{{ i18n "glossarySearch" }}</label>
+  </p>
+  <input id="glossary-filter" class="glossary-filter" type="search" data-glossary-filter autocomplete="off" placeholder="{{ i18n "glossarySearch" }}">
+
+  <ul class="glossary-list">
+    {{ range $terms }}
+      <li class="glossary-item" data-glossary-item>
+        <p class="glossary-item__term">
+          {{ .term }}
+          <span class="glossary-item__en" dir="ltr">{{ .en }}</span>
+          <span class="chip">{{ .level }}</span>
+        </p>
+        <p class="glossary-item__def">{{ .def }}</p>
+      </li>
+    {{ end }}
+  </ul>
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2>{{ i18n "flashcards" }}</h2>
+      <button type="button" class="btn btn--small btn--ghost" data-flashcard-shuffle>{{ i18n "flipCard" }}</button>
+    </div>
+    <div class="flashcards">
+      {{ range first 12 $terms }}
+        <button type="button" class="flashcard" data-flashcard aria-pressed="false">
+          <span data-flashcard-front>
+            <span class="flashcard__side">{{ .term }}</span>
+            <span class="flashcard__sub" dir="ltr">{{ .en }}</span>
+          </span>
+          <span data-flashcard-back hidden>
+            <span class="flashcard__sub">{{ .def }}</span>
+          </span>
+        </button>
+      {{ end }}
+    </div>
+  </section>
+{{ end }}

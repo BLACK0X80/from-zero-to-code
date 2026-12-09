@@ -1,0 +1,33 @@
+{{ define "main" }}
+  {{- $projects := hugo.Data.projects -}}
+  <header class="section-head">
+    <div>
+      <h1>{{ i18n "projectsTitle" }}</h1>
+      <p class="section-head__more">{{ i18n "projectsIntro" }}</p>
+    </div>
+  </header>
+
+  {{ with .Content }}<div class="post-content">{{ . }}</div>{{ end }}
+
+  <ul class="project-grid">
+    {{ range $projects }}
+      {{- $rank := .difficulty -}}
+      <li class="project-card">
+        <div class="project-card__top">
+          <h2 class="project-card__title">{{ .title }}</h2>
+          <span class="chip">{{ .level }}</span>
+        </div>
+        <p class="project-card__desc">{{ .desc }}</p>
+        <p class="difficulty" aria-label="{{ i18n "projectDifficulty" }}: {{ $rank }} / 5">
+          {{ range seq 5 }}<span{{ if le . $rank }} class="is-on"{{ end }}></span>{{ end }}
+        </p>
+        <p class="lesson-facts__label">{{ i18n "successCriteria" }}</p>
+        <ul class="project-card__list">
+          {{ range .criteria }}<li>{{ . }}</li>{{ end }}
+        </ul>
+        <p class="lesson-facts__label">{{ i18n "projectExtra" }}</p>
+        <p class="project-card__desc">{{ .extra }}</p>
+      </li>
+    {{ end }}
+  </ul>
+{{ end }}

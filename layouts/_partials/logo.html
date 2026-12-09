@@ -1,0 +1,8 @@
+{{- $identity := site.Params.identity | default dict -}}
+{{- with $identity.logo -}}
+  {{- with resources.Get . -}}
+    {{- if eq .MediaType.SubType "svg" -}}
+<span class="{{ $.class | default "logo" }}" aria-hidden="true">{{ .Content | safeHTML }}</span>
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

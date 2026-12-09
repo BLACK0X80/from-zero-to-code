@@ -1,0 +1,66 @@
+{{- $state := .state | default "normal" -}}
+{{- $size := .size | default 64 -}}
+{{- $label := .label | default "بِت" -}}
+{{- $decorative := .decorative | default false -}}
+<svg
+  class="bit-svg"
+  viewBox="0 0 16 16"
+  width="{{ $size }}"
+  height="{{ $size }}"
+  shape-rendering="crispEdges"
+  role="{{ if $decorative }}presentation{{ else }}img{{ end }}"
+  {{ if $decorative }}aria-hidden="true"{{ else }}aria-label="{{ $label }}"{{ end }}
+  focusable="false"
+>
+  <title>{{ $label }}</title>
+  <rect x="7" y="0" width="2" height="1" fill="#ffcd75"/>
+  <rect x="7" y="1" width="2" height="2" fill="#1a1c2c"/>
+  <rect x="2" y="3" width="12" height="9" fill="#1a1c2c"/>
+  <rect x="3" y="4" width="10" height="7" fill="#41a6f6"/>
+  <rect x="0" y="6" width="2" height="4" fill="#1a1c2c"/>
+  <rect x="14" y="6" width="2" height="4" fill="#1a1c2c"/>
+  <rect x="4" y="12" width="3" height="2" fill="#1a1c2c"/>
+  <rect x="9" y="12" width="3" height="2" fill="#1a1c2c"/>
+  <rect x="4" y="5" width="8" height="5" fill="#1a1c2c"/>
+
+  {{- if eq $state "happy" -}}
+    <rect x="5" y="6" width="1" height="1" fill="#73eff7"/>
+    <rect x="6" y="5" width="1" height="1" fill="#73eff7"/>
+    <rect x="7" y="6" width="1" height="1" fill="#73eff7"/>
+    <rect x="8" y="5" width="1" height="1" fill="#73eff7"/>
+    <rect x="9" y="6" width="1" height="1" fill="#73eff7"/>
+    <rect x="10" y="5" width="1" height="1" fill="#73eff7"/>
+    <rect x="6" y="8" width="4" height="1" fill="#ffcd75"/>
+    <rect x="5" y="7" width="6" height="1" fill="#38b764"/>
+  {{- else if eq $state "thinking" -}}
+    <rect x="5" y="6" width="2" height="2" fill="#73eff7"/>
+    <rect x="9" y="7" width="2" height="1" fill="#73eff7"/>
+    <rect x="6" y="9" width="2" height="1" fill="#ffcd75"/>
+    <rect x="11" y="1" width="1" height="3" fill="#ffcd75"/>
+    <rect x="11" y="4" width="1" height="1" fill="#ffcd75"/>
+    <rect x="12" y="0" width="3" height="1" fill="#f4f4f4"/>
+  {{- else if eq $state "confused" -}}
+    <rect x="5" y="6" width="2" height="2" fill="#73eff7"/>
+    <rect x="9" y="6" width="1" height="1" fill="#73eff7"/>
+    <rect x="10" y="7" width="1" height="1" fill="#73eff7"/>
+    <rect x="5" y="9" width="1" height="1" fill="#ffcd75"/>
+    <rect x="6" y="8" width="1" height="1" fill="#ffcd75"/>
+    <rect x="7" y="9" width="1" height="1" fill="#ffcd75"/>
+    <rect x="8" y="8" width="1" height="1" fill="#ffcd75"/>
+    <rect x="9" y="9" width="2" height="1" fill="#ffcd75"/>
+  {{- else if eq $state "sleepy" -}}
+    <rect x="5" y="7" width="2" height="1" fill="#73eff7"/>
+    <rect x="9" y="7" width="2" height="1" fill="#73eff7"/>
+    <rect x="7" y="9" width="2" height="1" fill="#73eff7"/>
+    <rect x="12" y="1" width="1" height="1" fill="#f4f4f4"/>
+    <rect x="11" y="2" width="2" height="1" fill="#f4f4f4"/>
+    <rect x="12" y="3" width="1" height="1" fill="#f4f4f4"/>
+    <rect x="13" y="0" width="3" height="1" fill="#73eff7"/>
+    <rect x="14" y="1" width="1" height="1" fill="#73eff7"/>
+    <rect x="13" y="2" width="3" height="1" fill="#73eff7"/>
+  {{- else -}}
+    <rect x="5" y="6" width="2" height="2" fill="#73eff7"/>
+    <rect x="9" y="6" width="2" height="2" fill="#73eff7"/>
+    <rect x="6" y="9" width="4" height="1" fill="#73eff7"/>
+  {{- end -}}
+</svg>

@@ -1,0 +1,412 @@
+- id: toggleTheme
+  translation: "غيّر الوضع"
+- id: toggleMenu
+  translation: "افتح القائمة"
+- id: closeMenu
+  translation: "اقفل القائمة"
+- id: home
+  translation: "الرئيسية"
+- id: navHome
+  translation: "الرئيسية"
+- id: navPosts
+  translation: "الدروس"
+- id: navTags
+  translation: "الوسوم"
+- id: navArchives
+  translation: "الأرشيف"
+- id: navProjects
+  translation: "المشاريع"
+- id: navLinks
+  translation: "روابط"
+- id: navAbout
+  translation: "عن المبادرة"
+- id: mainNav
+  translation: "القائمة الرئيسية"
+- id: backToTop
+  translation: "ارجع لفوق"
+- id: pagination
+  translation: "تنقل بين الصفحات"
+- id: latestPosts
+  translation: "آخر الدروس"
+- id: allPosts
+  translation: "كل الدروس"
+- id: readPosts
+  translation: "ابدأ المذاكرة"
+- id: aboutMe
+  translation: "عن المبادرة"
+- id: minutesRead
+  translation: "دقيقة قراءة"
+- id: wordCount
+  translation: "كلمة"
+- id: toc
+  translation: "فهرس الدرس"
+- id: noPosts
+  translation: "مفيش دروس لسه."
+- id: noPostsTitle
+  translation: "لسه مفيش دروس"
+- id: noPostsDesc
+  translation: "الدرس الأول بيتبني دلوقتي، استنى شوية."
+- id: noPostsHint
+  translation: "لو بتشتغل محلي: hugo new lessons/level-0/lesson-01.md"
+- id: switchLanguage
+  translation: "غيّر اللغة"
+- id: online
+  translation: "شغال"
+- id: inDevelopment
+  translation: "بيتبني"
+- id: statusDone
+  translation: "خلص"
+- id: statusArchived
+  translation: "متوقف"
+- id: featuredProject
+  translation: "مميز"
+- id: worksTitle
+  translation: "أعمال مختارة"
+- id: techstackTitle
+  translation: "المستويات"
+- id: dateFormat
+  translation: "2 January 2006"
+- id: projectDetail
+  translation: "التفاصيل"
+- id: liveDemo
+  translation: "جرّبه"
+- id: viewSource
+  translation: "الكود"
+- id: viewAll
+  translation: "شوف الكل"
+- id: backToProjects
+  translation: "ارجع للمشاريع"
+- id: search
+  translation: "دوّر"
+- id: searchPlaceholder
+  translation: "اكتب كلمة وندوّر…"
+- id: searchEmpty
+  translation: "مفيش نتايج."
+- id: searchResults
+  translation: "%d نتيجة"
+- id: anchor
+  translation: "لينك القسم"
+- id: skipToContent
+  translation: "روح للمحتوى"
+- id: relatedPosts
+  translation: "دروس قريبة من دي"
+- id: lastUpdated
+  translation: "اتحدّث في"
+- id: typePost
+  translation: "درس"
+- id: typeProject
+  translation: "مشروع"
+- id: rss
+  translation: "متابعة الدروس"
+- id: notFound
+  translation: "انتهت المحاولات"
+- id: notFoundDesc
+  translation: "الصفحة اللي بتدوّر عليها مش موجودة، أو اتنقلت."
+- id: backHome
+  translation: "ابدأ من جديد"
+- id: socialLinks
+  translation: "تواصل"
+- id: copyCode
+  translation: "انسخ"
+- id: copyCodeLabel
+  translation: "انسخ الكود"
+- id: copied
+  translation: "اتنسخ"
+- id: prevPage
+  translation: "اللي قبلها"
+- id: nextPage
+  translation: "اللي بعدها"
+
+- id: siteTagline
+  translation: "من الصفر للكود"
+- id: level
+  translation: "المستوى"
+- id: levels
+  translation: "المستويات"
+- id: lessons
+  translation: "دروس"
+
+- id: lessonCount
+  translation: "%d دروس"
+- id: hours
+  translation: "ساعة"
+- id: badge
+  translation: "الشارة"
+- id: published
+  translation: "منشور"
+- id: levelMap
+  translation: "خريطة المستويات"
+- id: levelMapIntro
+  translation: "سبع مستويات بالترتيب. كل مستوى بيفتح اللي بعده، وفي الآخر تحدي شامل."
+- id: bossFight
+  translation: "Boss Fight"
+- id: levelProject
+  translation: "المشروع"
+- id: weeklyChallenge
+  translation: "تحدي الأسبوع"
+- id: weeklyChallengeDesc
+  translation: "مسألة واحدة صغيرة، جرّبها قبل ما تقرا حل أي درس."
+- id: startHere
+  translation: "ابدأ من هنا"
+- id: whatYouLearn
+  translation: "هتتعلم إيه"
+- id: prereqs
+  translation: "محتاج تعرف إيه قبلها"
+- id: noPrereqs
+  translation: "مفيش. ابدأ على طول."
+- id: readingTime
+  translation: "وقت القراءة"
+- id: minutes
+  translation: "دقيقة"
+- id: watchOut
+  translation: "خد بالك"
+- id: interviewQuestion
+  translation: "سؤال انترفيو"
+- id: summary
+  translation: "الخلاصة"
+- id: quiz
+  translation: "كويز"
+- id: quizCheck
+  translation: "صحّح إجاباتي"
+- id: quizReset
+  translation: "من الأول"
+- id: quizScore
+  translation: "جبت %d من %d"
+- id: quizPerfect
+  translation: "كامل يا وحش."
+- id: quizRetry
+  translation: "جرّب تاني، الفكرة أبسط مما تتخيل."
+- id: smallProject
+  translation: "مشروع صغير"
+- id: successCriteria
+  translation: "معايير النجاح"
+- id: trace
+  translation: "التتبع بالإيد"
+- id: playground
+  translation: "جرّب بنفسك"
+- id: explainAgain
+  translation: "مش فاهم"
+- id: explainGrandma
+  translation: "اشرحها لجدتك"
+- id: nextLesson
+  translation: "الدرس اللي بعده"
+- id: prevLesson
+  translation: "الدرس اللي قبله"
+- id: sources
+  translation: "المصادر"
+- id: xp
+  translation: "XP"
+- id: levelXp
+  translation: "نقطة خبرة"
+- id: progress
+  translation: "تقدمك"
+- id: myProgress
+  translation: "لوحة تقدمي"
+- id: badges
+  translation: "الشارات"
+- id: markComplete
+  translation: "خلصت الدرس"
+- id: completed
+  translation: "تم"
+- id: resetProgress
+  translation: "امسح تقدمي"
+- id: resetConfirm
+  translation: "متأكد؟ ده هيمسح كل النقط والشارات."
+- id: progressEmpty
+  translation: "لسه مابدأتش. أول درس مستنيك."
+- id: progressSavedLocally
+  translation: "تقدمك متسجل على الجهاز ده بس."
+- id: progressNotSaved
+  translation: "المتصفح قافل التخزين، فتقدمك هيفضل في الصفحة دي بس."
+- id: glossaryTitle
+  translation: "القاموس"
+- id: glossaryIntro
+  translation: "كل مصطلح قابلته في السلسلة، بمعناه بالعامية وبالإنجليزي في نفس السطر."
+- id: glossarySearch
+  translation: "دوّر على مصطلح"
+- id: flashcards
+  translation: "كروت مراجعة"
+- id: flipCard
+  translation: "اقلب الكرت"
+- id: projectsTitle
+  translation: "المشاريع"
+- id: projectsIntro
+  translation: "ثلاثين مشروع متدرج، من أول برنامج لآخر مشروع تخرج."
+- id: projectDifficulty
+  translation: "الصعوبة"
+- id: projectExtra
+  translation: "تحدي إضافي"
+- id: ecpcTitle
+  translation: "طريق ECPC"
+- id: ecpcIntro
+  translation: "مسائل متدرجة بعد كل خوارزمية. الترتيب هنا ترتيب مذاكرة مش ترتيب مسابقة."
+- id: ecpcDifficulty
+  translation: "المستوى"
+- id: ecpcTopics
+  translation: "المهارات"
+- id: interviewBank
+  translation: "بنك أسئلة الانترفيو"
+- id: cheatSheets
+  translation: "ملخصات للطباعة"
+- id: cheatSheetDownload
+  translation: "اطبع"
+- id: plans
+  translation: "الخطط"
+- id: plan30
+  translation: "خطة ٣٠ يوم"
+- id: plan90
+  translation: "خطة ٩٠ يوم"
+- id: plan180
+  translation: "خطة ١٨٠ يوم"
+- id: levelTest
+  translation: "اختبار تحديد المستوى"
+- id: levelTestIntro
+  translation: "عشرة أسئلة بتقول لنا تبدأ من أنهي مستوى، من غير ما تحس إنك بتتحن."
+- id: levelTestStart
+  translation: "يلا بينا"
+- id: levelTestResult
+  translation: "ابدأ من"
+- id: questionClinic
+  translation: "عيادة الأسئلة"
+- id: questionClinicIntro
+  translation: "ابعت سؤالك، وإحنا نجاوب من غير ما نذكر اسم حد."
+- id: studentTeaching
+  translation: "طالب يشرح لطالب"
+- id: gameStart
+  translation: "ابدأ"
+- id: gameStep
+  translation: "خطوة"
+- id: gameReset
+  translation: "من الأول"
+- id: gamePlay
+  translation: "شغّل"
+- id: gamePause
+  translation: "وقّف"
+- id: gameSpeed
+  translation: "السرعة"
+- id: gamesTitle
+  translation: "اللعب"
+- id: gamesIntro
+  translation: "كل لعبة بتوريك الخوارزمية بتشتغل خطوة بخطوة. مفيش حفظ."
+- id: gameSteps
+  translation: "الخطوات"
+- id: gameComparisons
+  translation: "المقارنات"
+- id: gameStatusReady
+  translation: "جاهز"
+- id: gameStatusDone
+  translation: "خلصنا"
+- id: gameInput
+  translation: "المدخلات"
+- id: gameNote
+  translation: "اللي حصل"
+- id: gameRequiresJs
+  translation: "اللعبة محتاجة JavaScript شغال في المتصفح."
+- id: gameTarget
+  translation: "الهدف"
+- id: gameYourValue
+  translation: "قيمتك"
+- id: gameBits
+  translation: "البتات"
+- id: gameDecimal
+  translation: "عشري"
+- id: gameHex
+  translation: "ست عشري"
+- id: gameGate
+  translation: "البوابة"
+- id: gameOutput
+  translation: "الخرج"
+- id: gameTruthTable
+  translation: "جدول الصدق"
+- id: gameLinear
+  translation: "بحث خطي"
+- id: gameBinary
+  translation: "بحث ثنائي"
+- id: gameArray
+  translation: "المصفوفة"
+- id: gameFound
+  translation: "لقيناه"
+- id: gameMissing
+  translation: "مش موجود"
+- id: gameMatched
+  translation: "وصلت للهدف. جرّب هدف تاني."
+- id: gameNotYet
+  translation: "لسه. بص على البتات اللي قيمتها 1."
+- id: aboutTitle
+  translation: "عن المبادرة"
+- id: aboutIntro
+  translation: "سلسلة من الصفر، مكتوبة لطالب مصري بيبدأ من غير أدوات ومن غير افتراضات."
+- id: aboutAudience
+  translation: "لمين الكلام ده"
+- id: aboutMethod
+  translation: "إزاي بنشرح"
+- id: aboutSources
+  translation: "المصادر والرخصة"
+- id: aboutDisclaimer
+  translation: "الكلام ده"
+- id: aboutDisclaimerText
+  translation: "المنهج مكتوب ومترتب على مسؤولية الكاتب، ومش معتمد من المعهد ولا من أي جهة تانية. لو لقيت خطأ، صحّحه."
+- id: institutes
+  translation: "الجهة"
+- id: language
+  translation: "اللغة"
+- id: languageValue
+  translation: "العامية المصرية، والمصطلح بالإنجليزي"
+- id: license
+  translation: "الرخصة"
+- id: licenseValue
+  translation: "قالب الموقع تحت MIT، ومحتواه محفوظ لصاحبه"
+- id: levelTestResultTitle
+  translation: "نتيجتك"
+- id: levelTestEmpty
+  translation: "جاوب كل الأسئلة الأول، وبعدين اضغط صحّح."
+- id: levelTestGo
+  translation: "روح للمستوى"
+- id: score
+  translation: "النتيجة"
+- id: question
+  translation: "سؤال"
+- id: totalQuestions
+  translation: "من %d سؤال"
+- id: gameSort
+  translation: "الترتيب"
+- id: gameRounds
+  translation: "الجولات"
+- id: gamePush
+  translation: "ضيف"
+- id: gamePop
+  translation: "شيل"
+- id: gameTop
+  translation: "القمة"
+- id: gameSize
+  translation: "الحجم"
+- id: gameFull
+  translation: "مليان"
+- id: gameEmpty
+  translation: "فاضي"
+- id: gameFront
+  translation: "قدام"
+- id: gameBack
+  translation: "ورا"
+- id: gameNodes
+  translation: "العُقد"
+- id: gameVisit
+  translation: "زيارة"
+- id: gamePath
+  translation: "المسار"
+- id: gameCurrent
+  translation: "الحالي"
+- id: gameDistance
+  translation: "المسافة"
+- id: gameCallStack
+  translation: "Call Stack"
+- id: gameDepth
+  translation: "العمق"
+- id: gameCalls
+  translation: "الاستدعاءات"
+- id: gameNotation
+  translation: "التدوين"
+- id: gameGrowth
+  translation: "النمو"
+- id: instituteLogoPlaceholder
+  translation: "مكان لوجو المعهد — معطل لحد ما يوصل الملف الرسمي"

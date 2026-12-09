@@ -1,0 +1,103 @@
+{{ define "main" }}
+  {{- $levels := hugo.Data.levels -}}
+  {{- $allLessons := where site.RegularPages "Section" "lessons" -}}
+  {{- $completed := 0 -}}
+
+  <section class="hero">
+    <div class="hero__grid">
+      <div class="hero__main">
+        <p class="hero__eyebrow">
+          {{ site.Params.institute }}
+        </p>
+        <h1 class="hero__title">
+          {{ i18n "siteTagline" }}
+        </h1>
+        <p class="hero__tagline">سلسلة عربية بتبدأ من تحت الصفر وتوصّلك تكتب كود وتفهمه.</p>
+        <div class="hero__intro pixel-panel">
+          <p>مفيش افتراض إنك عارف رياضة ولا إنجليزي ولا كود. كل مفهوم بيبدأ من موقف في حياتك، وبعدها الرسمة، وبعدها التتبع بالإيد، وبعدها الكود.</p>
+          <p>سبع مستويات، من «الكمبيوتر بيشتغل إزاي» لحد «مقابلة تجريبية». كل مستوى ليه شارة وتحدي شامل في آخره.</p>
+        </div>
+        <div class="hero__actions">
+          <a class="btn" href="{{ "/lessons/" | relLangURL }}">{{ i18n "startHere" }}</a>
+          <a class="btn btn--ghost" href="{{ "/map/" | relLangURL }}">{{ i18n "levelMap" }}</a>
+          <a class="btn btn--ghost" href="{{ "/level-test/" | relLangURL }}">{{ i18n "levelTest" }}</a>
+        </div>
+        {{ partial "xp-bar.html" . }}
+      </div>
+
+      <aside class="bit-card pixel-panel">
+        <div class="bit-card__head">
+          {{ partial "bit.html" (dict "state" "normal" "size" 72) }}
+          <div>
+            <p class="bit-card__name">بِت</p>
+            <p class="bit-card__role">بيسأل الأسئلة اللي إنت مكسوف تسألها</p>
+          </div>
+        </div>
+        <div class="bit-card__say">
+          <p>أنا بِت. هتلاقيني في كل درس بأسأل السؤال البسيط اللي الكل بيفوّته.</p>
+          <p>لو حسّيت إنك مش فاهم، دوس «مش فاهم» وأنا أشرحلك بمثال تاني.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2>{{ i18n "levelMap" }}</h2>
+      <a class="section-head__more" href="{{ "/map/" | relLangURL }}">{{ i18n "viewAll" }} ←</a>
+    </div>
+    <p>{{ i18n "levelMapIntro" }}</p>
+    <ul class="level-map">
+      {{ range $levels }}
+        {{- $lessonPages := where $allLessons "Params.level" .id -}}
+        <li>
+          <a class="level-card" href="{{ printf "/lessons/%s/" (lower .id) | relLangURL }}">
+            <span class="level-card__badge">
+              {{ partial "level-icon.html" (dict "id" .id "size" 48) }}
+              <span class="level-card__num">{{ .id }}</span>
+            </span>
+            <span>
+              <span class="level-card__title">{{ .name }}</span>
+              <span class="level-card__goal">{{ .goal }}</span>
+              <span class="level-card__stats">
+                <span>{{ printf (i18n "lessonCount") (len .lessons) }}</span>
+                <span>{{ .hours }} {{ i18n "hours" }}</span>
+              </span>
+              <span class="level-card__meta">
+                <span><b>{{ i18n "bossFight" }}:</b> {{ .boss.title }}</span>
+                <span><b>{{ i18n "levelProject" }}:</b> {{ .project.title }}</span>
+              </span>
+            </span>
+          </a>
+        </li>
+      {{ end }}
+    </ul>
+  </section>
+
+  {{ with where $allLessons "Params.draft" false }}
+  <section class="home-section">
+    <div class="section-head">
+      <h2>{{ i18n "latestPosts" }}</h2>
+      <a class="section-head__more" href="{{ "/lessons/" | relLangURL }}">{{ i18n "allPosts" }} ←</a>
+    </div>
+    <ul class="post-list">
+      {{ range first (site.Params.homePosts | default 6) . }}
+        {{ partial "post-card.html" (dict "page" . "level" 3) }}
+      {{ end }}
+    </ul>
+  </section>
+  {{ end }}
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2>{{ i18n "weeklyChallenge" }}</h2>
+      <a class="section-head__more" href="{{ "/ecpc/" | relLangURL }}">{{ i18n "ecpcTitle" }} ←</a>
+    </div>
+    <p>{{ i18n "weeklyChallengeDesc" }}</p>
+    <div class="lesson-box lesson-box--boss">
+      <p class="lesson-box__title">أسبوع 1 · Binary</p>
+      <p>عندك 8 لمبات، كل واحدة مطفية. عايز تخلّي اللمبة رقم 0 ورقم 3 ورقم 6 مولّعة، والباقي مطفي. اكتب الـ byte اللي بيمثّل الحالة دي بالـ Binary والـ Decimal والـ Hex.</p>
+      <p><b>ممنوع</b> تستخدم آلة حاسبة. جرّب الأول، وبعدها افتح درس Binary.</p>
+    </div>
+  </section>
+{{ end }}

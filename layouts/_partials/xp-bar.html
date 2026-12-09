@@ -1,0 +1,14 @@
+<div class="xp-bar" data-xp-bar hidden>
+  <span class="xp-bar__level" data-xp-level>Lv 1</span>
+  <span
+    class="xp-bar__meter"
+    role="progressbar"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow="0"
+    data-xp-track
+    aria-label="{{ i18n "progress" }}"
+  ><span class="xp-bar__fill" data-xp-fill></span></span>
+  <span class="xp-bar__value" data-xp-value dir="ltr">0 XP</span>
+  <a class="xp-bar__link" href="{{ "/dashboard/" | relLangURL }}">{{ i18n "myProgress" }}</a>
+</div>

@@ -1,0 +1,5 @@
+{{- $game := .Get "name" -}}
+{{- $title := .Get "title" | default (i18n "gamesTitle") -}}
+{{- $intro := .Inner | markdownify -}}
+{{ partial "game-block.html" (dict "name" $game "title" $title) }}
+{{ with $intro }}<div class="post-content">{{ . }}</div>{{ end }}

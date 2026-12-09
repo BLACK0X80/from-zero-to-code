@@ -1,0 +1,72 @@
+{{ define "main" }}
+  <header class="section-head">
+    <div>
+      <h1>{{ i18n "aboutTitle" }}</h1>
+      <p class="section-head__more">{{ i18n "aboutIntro" }}</p>
+    </div>
+  </header>
+
+  {{ with .Content }}<div class="post-content">{{ . }}</div>{{ end }}
+
+  <div class="plan-columns">
+    <section class="plan-card">
+      <h2>{{ i18n "aboutAudience" }}</h2>
+      <p>طالب في أول سنة، أو طالب خلص ثانوي وحاسس إن الكمبيوتر حاجة تانية غير اللي بيدرسه. مفيش افتراض إنك بتعرف إنجليزي ولا رياضة ولا كود.</p>
+      <p>لو بتعرف حاجة من دول، هتعدي على جزء منها بسرعة وهتستفيد من الباقي.</p>
+    </section>
+
+    <section class="plan-card">
+      <h2>{{ i18n "aboutMethod" }}</h2>
+      <ol>
+        <li>موقف من الحياة بيخليك محتاج الفكرة.</li>
+        <li>محاولتك إنت قبل الحل.</li>
+        <li>تشبيه، وفين التشبيه بيقف.</li>
+        <li>رسمة بسيطة.</li>
+        <li>تتبع بالإيد على أرقام صغيرة.</li>
+        <li>المعنى العلمي، وكل رمز مشروح.</li>
+        <li>كود قصير، والشرح برة الكود.</li>
+        <li>التعقيد، والغلطات الشائعة، وتمارين.</li>
+      </ol>
+    </section>
+  </div>
+
+  <div class="lesson-box lesson-box--warn">
+    <p class="lesson-box__title">{{ i18n "aboutDisclaimer" }}</p>
+    <p>{{ i18n "aboutDisclaimerText" }}</p>
+  </div>
+
+  <ul class="lesson-facts">
+    <li class="lesson-facts__item">
+      <span class="lesson-facts__label">{{ i18n "institutes" }}</span>
+      <span class="lesson-facts__value">{{ site.Params.institute }}</span>
+    </li>
+    <li class="lesson-facts__item">
+      <span class="lesson-facts__label">{{ i18n "language" }}</span>
+      <span class="lesson-facts__value">{{ i18n "languageValue" }}</span>
+    </li>
+    <li class="lesson-facts__item">
+      <span class="lesson-facts__label">{{ i18n "license" }}</span>
+      <span class="lesson-facts__value">{{ i18n "licenseValue" }}</span>
+    </li>
+    <li class="lesson-facts__item">
+      <span class="lesson-facts__label">{{ i18n "levelTest" }}</span>
+      <span class="lesson-facts__value"><a href="{{ "/level-test/" | relLangURL }}">{{ i18n "levelTestStart" }}</a></span>
+    </li>
+  </ul>
+
+  {{ partial "institute-logo.html" . }}
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2>{{ i18n "aboutSources" }}</h2>
+    </div>
+    <ul class="project-card__list">
+      <li>مناهج علوم الحاسب CS2023 من ACM وIEEE: <span dir="ltr">https://csed.acm.org/</span></li>
+      <li>MIT 6.042J للرياضيات: <span dir="ltr">https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015</span></li>
+      <li>MIT 6.006 للخوارزميات: <span dir="ltr">https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011</span></li>
+      <li>كتاب Algorithms, 4th Edition: <span dir="ltr">https://algs4.cs.princeton.edu</span></li>
+      <li>VisuAlgo للرسومات المتحركة: <span dir="ltr">https://visualgo.net</span></li>
+      <li>قائمة المصادر الكاملة وتاريخ فتح كل مصدر موجودة في ملف <span dir="ltr">sources.md</span> في الريبو.</li>
+    </ul>
+  </section>
+{{ end }}

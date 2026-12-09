@@ -1,0 +1,5 @@
+{{- $caption := .Get "caption" | default (i18n "trace") -}}
+<div class="trace-table">
+  {{ with $caption }}<span class="trace-table__caption">{{ . }}</span>{{ end }}
+  {{ .Inner | markdownify }}
+</div>

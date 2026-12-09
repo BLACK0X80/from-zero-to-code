@@ -1,0 +1,21 @@
+{{- $fonts := slice
+  (dict "family" "Handjet" "weight" "400 700" "file" "handjet-arabic.woff2" "range" "U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFC")
+  (dict "family" "Handjet" "weight" "400 700" "file" "handjet-latin.woff2" "range" "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2122, U+2212, U+FEFF, U+FFFD")
+  (dict "family" "Cairo" "weight" "400 700" "file" "cairo-arabic.woff2" "range" "U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFC")
+  (dict "family" "Cairo" "weight" "400 700" "file" "cairo-latin.woff2" "range" "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2122, U+2212, U+FEFF, U+FFFD")
+  (dict "family" "JetBrains Mono" "weight" "400 700" "file" "jetbrains-latin.woff2" "range" "U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2190-2193, U+2212, U+FFFD")
+-}}
+<style>
+{{- range $fonts }}
+@font-face {
+  font-family: "{{ .family }}";
+  font-style: normal;
+  font-weight: {{ .weight }};
+  font-display: swap;
+  src: url("{{ printf "fonts/%s" .file | relURL }}") format("woff2");
+  unicode-range: {{ .range }};
+}
+{{- end }}
+</style>
+<link rel="preload" href="{{ "fonts/cairo-arabic.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ "fonts/handjet-arabic.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>

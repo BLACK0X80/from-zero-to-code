@@ -1,0 +1,49 @@
+{{- $name := .name -}}
+{{- $title := .title -}}
+<div
+  class="game-shell"
+  data-game="{{ $name }}"
+  data-label-bit="{{ i18n "gameBits" }}"
+  data-label-target="{{ i18n "gameTarget" }}"
+  data-label-decimal="{{ i18n "gameDecimal" }}"
+  data-label-hex="{{ i18n "gameHex" }}"
+  data-label-binary="{{ i18n "gameBinary" }}"
+  data-label-match="{{ i18n "gameMatched" }}"
+  data-label-hint="{{ i18n "gameNotYet" }}"
+  data-label-found="{{ i18n "gameFound" }}"
+  data-label-missing="{{ i18n "gameMissing" }}"
+  data-label-steps="{{ i18n "gameSteps" }}"
+  data-label-comparisons="{{ i18n "gameComparisons" }}"
+  data-label-output="{{ i18n "gameOutput" }}"
+  data-label-gate="{{ i18n "gameGate" }}"
+  data-label-truth="{{ i18n "gameTruthTable" }}"
+  data-label-linear="{{ i18n "gameLinear" }}"
+  data-label-sort="{{ i18n "gameSort" }}"
+  data-label-push="{{ i18n "gamePush" }}"
+  data-label-pop="{{ i18n "gamePop" }}"
+  data-label-top="{{ i18n "gameTop" }}"
+  data-label-size="{{ i18n "gameSize" }}"
+  data-label-full="{{ i18n "gameFull" }}"
+  data-label-empty="{{ i18n "gameEmpty" }}"
+  data-label-nodes="{{ i18n "gameNodes" }}"
+  data-label-visit="{{ i18n "gameVisit" }}"
+  data-label-path="{{ i18n "gamePath" }}"
+  data-label-current="{{ i18n "gameCurrent" }}"
+  data-label-distance="{{ i18n "gameDistance" }}"
+  data-label-depth="{{ i18n "gameDepth" }}"
+  data-label-calls="{{ i18n "gameCalls" }}"
+  data-label-growth="{{ i18n "gameGrowth" }}"
+  data-label-array="{{ i18n "gameArray" }}"
+>
+  <div class="game-shell__head">
+    <p class="game-shell__title">{{ $title }}</p>
+    <div class="game-shell__controls">
+      <button type="button" class="btn btn--small" data-game-start>{{ i18n "gameStart" }}</button>
+      <button type="button" class="btn btn--small" data-game-step>{{ i18n "gameStep" }}</button>
+      <button type="button" class="btn btn--small btn--ghost" data-game-reset>{{ i18n "gameReset" }}</button>
+    </div>
+  </div>
+  <div class="game-shell__stage" data-game-stage></div>
+  <p class="game-shell__note" data-game-note aria-live="polite">{{ i18n "gameStatusReady" }}</p>
+  <noscript><p class="notice">{{ i18n "gameRequiresJs" }}</p></noscript>
+</div>

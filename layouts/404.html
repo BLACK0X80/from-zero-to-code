@@ -1,0 +1,24 @@
+{{ define "main" }}
+  <section class="error-page">
+    <div class="p404-board" aria-hidden="true">
+      <svg viewBox="0 0 16 12" shape-rendering="crispEdges" role="presentation" focusable="false">
+        <rect x="0" y="0" width="16" height="12" fill="#12141f"/>
+        <rect x="1" y="1" width="14" height="10" fill="#1a1c2c"/>
+        <rect x="2" y="2" width="3" height="3" fill="#b13e53"/>
+        <rect x="7" y="2" width="3" height="3" fill="#b13e53"/>
+        <rect x="11" y="2" width="3" height="3" fill="#b13e53"/>
+        <rect x="2" y="7" width="3" height="3" fill="#b13e53"/>
+        <rect x="7" y="7" width="3" height="3" fill="#b13e53"/>
+        <rect x="11" y="7" width="3" height="3" fill="#b13e53"/>
+      </svg>
+    </div>
+    <p class="error-page__code">GAME OVER</p>
+    <h1 class="error-page__title">{{ i18n "notFound" }}</h1>
+    <p class="error-page__desc">{{ i18n "notFoundDesc" }}</p>
+    <div class="error-page__actions">
+      <a class="btn" href="{{ site.Home.RelPermalink }}">{{ i18n "backHome" }}</a>
+      <a class="btn btn--ghost" href="{{ "/lessons/" | relLangURL }}">{{ i18n "allPosts" }}</a>
+      <a class="btn btn--ghost" href="{{ "/map/" | relLangURL }}">{{ i18n "levelMap" }}</a>
+    </div>
+  </section>
+{{ end }}

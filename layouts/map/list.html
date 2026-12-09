@@ -1,0 +1,42 @@
+{{ define "main" }}
+  {{- $levels := hugo.Data.levels -}}
+  {{- $all := where site.RegularPages "Section" "lessons" -}}
+  <header class="section-head">
+    <div>
+      <h1>{{ i18n "levelMap" }}</h1>
+      <p class="section-head__more">{{ i18n "levelMapIntro" }}</p>
+    </div>
+  </header>
+
+  {{ with .Content }}<div class="post-content">{{ . }}</div>{{ end }}
+
+  <ol class="level-map">
+    {{ range $levels }}
+      {{- $pages := where $all "Params.level" .id -}}
+      <li>
+        <div class="level-card">
+          <span class="level-card__badge">
+            {{ partial "level-icon.html" (dict "id" .id "size" 48) }}
+            <span class="level-card__num">{{ .id }}</span>
+          </span>
+          <span>
+            <a class="level-card__title" href="{{ printf "/lessons/%s/" (lower .id) | relLangURL }}">{{ .name }}</a>
+            <span class="level-card__goal">{{ .goal }}</span>
+            <span class="level-card__stats">
+              <span>{{ printf (i18n "lessonCount") (len .lessons) }}</span>
+              <span>{{ .hours }} {{ i18n "hours" }}</span>
+              <span>{{ i18n "badge" }}: {{ .badge }}</span>
+            </span>
+            <span class="level-card__meta">
+              <span><b>{{ i18n "levelProject" }}:</b> {{ .project.title }}</span>
+              <span><b>{{ i18n "bossFight" }}:</b> {{ .boss.title }}</span>
+            </span>
+            <span class="btn-row" style="margin-top:12px">
+              <a class="btn btn--small" href="{{ printf "/lessons/%s/" (lower .id) | relLangURL }}">{{ i18n "startHere" }}</a>
+            </span>
+          </span>
+        </div>
+      </li>
+    {{ end }}
+  </ol>
+{{ end }}

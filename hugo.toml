@@ -1,0 +1,72 @@
+baseURL = "https://black0x80.github.io/from-zero-to-code/"
+title = "من الصفر للكود"
+theme = "pixel-blog-hugo"
+defaultContentLanguage = "ar"
+locale = "ar-EG"
+enableRobotsTXT = true
+summaryLength = 40
+mainSections = ["lessons"]
+pagination.pagerSize = 12
+
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
+[params]
+  description = "سلسلة عربية بالعامية المصرية تعلّم علوم الحاسب من الصفر: برمجة، رياضيات، هياكل بيانات، خوارزميات، ومهارات شغل."
+  toc = true
+  homePosts = 6
+  institute = "معاهد العبور — معهد العبور العالي للإدارة والحاسبات ونظم المعلومات"
+  program = "برنامج علوم الحاسب"
+  instituteLogo = ""
+  xpPerLesson = 50
+  xpPerQuiz = 20
+  weeklyChallenge = "challenge-binary-01"
+
+  [params.identity]
+    name = "من الصفر للكود"
+    logo = "images/logo.svg"
+    favicon = "images/logo.svg"
+
+  [params.assets]
+    ogImage = "images/og-default.png"
+    pixelFont = ""
+
+  [[params.nav]]
+    name = "الرئيسية"
+    url = "/"
+    icon = "home"
+  [[params.nav]]
+    name = "الدروس"
+    url = "/lessons/"
+    icon = "posts"
+  [[params.nav]]
+    name = "خريطة التعلم"
+    url = "/map/"
+    icon = "map"
+  [[params.nav]]
+    name = "القاموس"
+    url = "/glossary/"
+    icon = "book"
+  [[params.nav]]
+    name = "المشاريع"
+    url = "/student-projects/"
+    icon = "code"
+  [[params.nav]]
+    name = "طريق ECPC"
+    url = "/ecpc/"
+    icon = "trophy"
+
+[taxonomies]
+  tag = "tags"
+
+[markup]
+  [markup.goldmark.parser]
+    wrapStandAloneImageWithinParagraph = false
+  [markup.goldmark.renderer]
+    unsafe = true
+  [markup.highlight]
+    noClasses = false
+    lineNos = false
+  [markup.tableofcontents]
+    startLevel = 2
+    endLevel = 4

@@ -1,0 +1,12 @@
+{{- $kit := resources.Get "js/game-kit.js" | js.Build (dict "minify" true) | fingerprint -}}
+<script src="{{ $kit.RelPermalink }}" integrity="{{ $kit.Data.Integrity }}" defer></script>
+{{- $games := resources.Get "js/games.js" | js.Build (dict "minify" true) | fingerprint -}}
+<script src="{{ $games.RelPermalink }}" integrity="{{ $games.Data.Integrity }}" defer></script>
+{{- range resources.Match "js/games/*.js" -}}
+  {{- $game := . | js.Build (dict "minify" true) | fingerprint -}}
+<script src="{{ $game.RelPermalink }}" integrity="{{ $game.Data.Integrity }}" defer></script>
+{{- end -}}
+{{- $js := resources.Get "js/site.js" | js.Build (dict "minify" true) | fingerprint -}}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+{{- $progress := resources.Get "js/progress.js" | js.Build (dict "minify" true) | fingerprint -}}
+<script src="{{ $progress.RelPermalink }}" integrity="{{ $progress.Data.Integrity }}" defer></script>

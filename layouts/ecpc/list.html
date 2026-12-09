@@ -1,0 +1,31 @@
+{{ define "main" }}
+  {{- $tracks := hugo.Data.ecpc -}}
+  <header class="section-head">
+    <div>
+      <h1>{{ i18n "ecpcTitle" }}</h1>
+      <p class="section-head__more">{{ i18n "ecpcIntro" }}</p>
+    </div>
+  </header>
+
+  {{ with .Content }}<div class="post-content">{{ . }}</div>{{ end }}
+
+  {{ range $tracks }}
+    <section class="home-section">
+      <div class="section-head">
+        <h2>{{ .topic }}</h2>
+        <span class="chip chip--level">{{ .level }}</span>
+      </div>
+      <ul class="post-list">
+        {{ range .problems }}
+          <li class="ecpc-item">
+            <div class="ecpc-item__head">
+              <h3 class="ecpc-item__title">{{ .title }}</h3>
+              <span class="ecpc-item__meta">{{ i18n "ecpcDifficulty" }} {{ .hard }} / 5</span>
+            </div>
+            <p class="project-card__desc">{{ .desc }}</p>
+          </li>
+        {{ end }}
+      </ul>
+    </section>
+  {{ end }}
+{{ end }}

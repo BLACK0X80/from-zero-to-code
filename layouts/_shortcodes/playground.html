@@ -1,0 +1,14 @@
+{{- $title := .Get "title" | default (i18n "playground") -}}
+{{- $lang := .Get "lang" | default "python" -}}
+{{- $code := .Inner | default "print(\"أهلاً\")" -}}
+<div class="playground">
+  <div class="playground__head">
+    <span>{{ $title }}</span>
+    <button type="button" class="btn btn--small" data-playground-run>{{ i18n "gamePlay" }}</button>
+  </div>
+  <div class="playground__body">
+    <textarea spellcheck="false" aria-label="{{ $title }}" data-lang="{{ $lang }}">{{ $code }}</textarea>
+    <p class="lesson-facts__label">{{ i18n "gameNote" }}</p>
+    <pre class="playground__out" aria-live="polite"></pre>
+  </div>
+</div>

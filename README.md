@@ -1,0 +1,305 @@
+# من الصفر للكود
+
+مدونة تعليمية عربية بالعامية المصرية لطلبة علوم الحاسب في معاهد العبور. بتاخدك من أول سطر كود لحد ما تدخل انترفيو وإنت فاهم إيه اللي بيحصل تحت.
+
+- ٧ مستويات، ٩٩ درس.
+- كل درس بنفس البنية: مشكلة، تشبيه، رسمة، تتبع بالإيد، كود، تعقيد، تمارين، كويز، مشروع، انترفيو.
+- ١٢ لعبة تفاعلية للهياكل والخوارزميات.
+- كل حاجة شغالة من ٣٦٠px، بكيبورد كامل، وتباين WCAG AA.
+
+## المتطلبات
+
+| الأداة | النسخة | ملاحظة |
+|---|---|---|
+| Hugo Extended | 0.146+ | لازم Extended عشان SCSS/Pipes |
+| Git | أي نسخة حديثة | القالب submodule |
+| Python | 3.10+ | لأدوات التحقق بس |
+
+تسطيب Hugo على ويندوز:
+
+```powershell
+winget install Hugo.Hugo.Extended
+```
+
+## التشغيل المحلي
+
+```powershell
+# 1. استنساخ مع القالب
+git clone --recurse-submodules https://github.com/black0x80/from-zero-to-code.git
+cd from-zero-to-code
+
+# 2. لو نسيت --recurse-submodules
+git submodule update --init --recursive
+
+# 3. تشغيل السيرفر
+hugo server --baseURL http://localhost:1313/from-zero-to-code/ --disableFastRender
+```
+
+الموقع على `http://localhost:1313/from-zero-to-code/`. لازم المسار الفرعي في كل رابط، لأن `baseURL` مش على الجذر.
+
+بناء الإنتاج:
+
+```powershell
+hugo --minify
+```
+
+المخرجات في `public/`.
+
+## هيكل المشروع
+
+```text
+content/
+  lessons/
+    l0/ ... l6/        دروس المستويات (99 ملف + _index.md لكل مستوى)
+  about/               صفحة عن السلسلة
+  dashboard/           لوحة التقدم
+  games/               صفحة الألعاب
+  map/                 خريطة التعلم
+  glossary/            القاموس
+  student-projects/    مشاريع الطلبة
+  ecpc/                طريق ECPC
+  level-test/          اختبار المستوى
+data/
+  levels.yaml          مصدر الحقيقة للمستويات والدروس
+  glossary.yaml        44 مصطلح
+  projects.yaml        30 مشروع
+  ecpc.yaml            6 مراحل
+  level-test.yaml      10 أسئلة
+layouts/
+  _partials/           مكونات مشتركة (bit، logo، game-block، إلخ)
+  _shortcodes/         بلوكات الدروس (learn، quiz، warning، إلخ)
+  lessons/             صفحات الدروس
+assets/
+  css/site.css         نظام التصميم الكامل
+  js/site.js           سكربتات الواجهة
+  js/progress.js       تقدم الطالب (localStorage)
+  js/games.js          سجل الألعاب
+  js/game-kit.js       أدوات مشتركة للألعاب
+  js/games/*.js        12 لعبة، كل واحدة ملف مستقل
+  images/logo.svg      لوجو السلسلة
+static/
+  fonts/               5 خطوط woff2 + رخص OFL
+  favicon.svg
+i18n/ar.yaml           ~330 مفتاح واجهة
+tools/
+  check_lessons.py     تحقق من بنية الدروس
+  check_manifest.py    تطابق levels.yaml مع ملفات المحتوى
+```
+
+## إضافة درس جديد
+
+١. ضيف الدرس في `data/levels.yaml` تحت المستوى المناسب:
+
+```yaml
+- slug: "my-lesson"
+  title: "عنوان الدرس"
+  minutes: 35
+  tags: ["algorithms"]
+```
+
+٢. اعمل الملف `content/lessons/lX/my-lesson.md` بنفس البنية:
+
+````markdown
+---
+title: "عنوان الدرس"
+level: "L4"
+weight: 24
+date: 2026-06-01
+tags: ["algorithms"]
+description: "سطر واحد يقول الدرس بيعلم إيه."
+---
+
+{{< learn >}}
+- نقطة أولى.
+- نقطة تانية.
+{{< /learn >}}
+
+{{< prereq >}}
+اسم الدرس السابق.
+{{< /prereq >}}
+
+## المشكلة
+## محاولتك الأولى
+## التشبيه
+## الرسمة
+## التتبع بالإيد
+## المعنى العلمي
+
+{{< warning title="غلطة شائعة: ..." >}}
+النص.
+{{< /warning >}}
+
+## كود
+## التعقيد
+## تمارين
+## بنستخدمه فين في الشغل
+
+{{< bit state="thinking" >}}
+سؤال يفرّقك.
+{{< /bit >}}
+
+{{< quiz title="كويز الدرس" >}}
+... 5 أسئلة، كل سؤال 3 خيارات، اسم راديو مختلف لكل سؤال ...
+{{< /quiz >}}
+
+{{< project title="مشروع صغير: ..." >}}
+{{< /project >}}
+
+{{< interview title="سؤال انترفيو" >}}
+{{< /interview >}}
+
+{{< summary >}}
+{{< /summary >}}
+
+{{< again >}}
+{{< /again >}}
+
+{{< grandma >}}
+{{< /grandma >}}
+````
+
+٣. شغّل التحقق:
+
+```powershell
+$env:PYTHONIOENCODING="utf-8"
+python tools\check_lessons.py
+python tools\check_manifest.py
+```
+
+## قواعد المحتوى
+
+- كل النصوص بالعامية المصرية. المصطلح بالإنجليزي مع شرحه أول مرة.
+- ممنوع أي إيموجي في الكود أو الواجهة أو الدروس.
+- ممنوع أي تعليقات في HTML/CSS/JS/الإعدادات/الكود التعليمي.
+- الكود التعليمي في بلوكات، والشرح برة البلوك.
+- ممنوع اسم شخصي للمؤلف.
+- ملفات البوس (`boss-*.md`) مستثناة من فحص البنية الموحدة، لأنها بتستخدم `{{< boss >}}`.
+
+## إضافة لعبة جديدة
+
+١. اعمل ملف `assets/js/games/اسم-اللعبة.js`:
+
+```js
+window.SifrGames.register("my-game", function init(root) {
+  var stage = root.querySelector(".game-shell__stage");
+  // ارسم، اسمع للأزرار، حدّث الحالة
+});
+```
+
+٢. ضيف `{{< game name="my-game" title="..." >}}` في `layouts/games/list.html` أو في الدرس.
+
+الملف بيتحمّل تلقائياً عبر `resources.Match "js/games/*.js"`، مش محتاج تسجيل يدوي.
+
+كل لعبة لازم تدعم: **ابدأ / خطوة / من الأول**، وسطر يشرح اللي حصل.
+
+## النشر على GitHub Pages
+
+### مرة واحدة: إعداد المستودع
+
+١. اعمل مستودع باسم `from-zero-to-code` على GitHub.
+
+٢. عدّل `baseURL` في `hugo.toml` لو اسم المستخدم مختلف:
+
+```toml
+baseURL = "https://<username>.github.io/from-zero-to-code/"
+```
+
+٣. في GitHub: `Settings → Pages → Build and deployment → Source` اختار **GitHub Actions**.
+
+### ملف الأتمتة
+
+`.github/workflows/hugo.yml` موجود بالفعل:
+
+```yaml
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - uses: actions/configure-pages@v5
+      - name: Setup Hugo
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: "0.171.2"
+          extended: true
+      - name: Build
+        run: hugo --minify --gc
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+```
+
+### خطوات النشر
+
+```powershell
+git add .
+git commit -m "بناء السلسلة كاملة"
+git push origin main
+```
+
+البناء بيشتغل تلقائياً، والموقع بيبقى على:
+
+```text
+https://<username>.github.io/from-zero-to-code/
+```
+
+### لو الموقع فاضي أو الروابط مكسورة
+
+| المشكلة | السبب | الحل |
+|---|---|---|
+| صفحة 404 | `baseURL` غلط | لازم تكون `<user>.github.io/<repo>/` |
+| القالب مش موجود | submodule مش مسحوب | `submodules: recursive` في الـ workflow |
+| CSS مش بيتحمّل | Hugo مش Extended | `extended: true` |
+| الصفحات ناقصة | `mainSections` غلط | لازم `["lessons"]` |
+
+## الخطوط والرخص
+
+الخطوط في `static/fonts/`:
+
+| الخط | الاستخدام | الرخصة |
+|---|---|---|
+| Handjet | العناوين | OFL 1.1 |
+| Cairo | الشرح | OFL 1.1 |
+| JetBrains Mono | الكود | OFL 1.1 |
+
+نسخ الرخصة في `static/fonts/licenses/`.
+
+## المساهمة
+
+- اقرا `sources.md` قبل ما تضيف محتوى جديد.
+- شغّل `check_lessons.py` و`check_manifest.py` قبل أي commit.
+- لا تعدّل ملفات `themes/`، التطوير في `layouts/` و`assets/` بس.
+- كل أصل بصري (SVG) لازم يكون أصلي، بـ `viewBox` و`shape-rendering="crispEdges"`.
+
+## رخصة المحتوى
+
+المحتوى والأكواد التعليمية مكتوبة من الصفر لهذه السلسلة، ونص الرخصة الكامل في `LICENSE` في جذر المستودع. القالب `pixel-blog-hugo` تحت رخصته الأصلية في `themes/pixel-blog-hugo/LICENSE`.
