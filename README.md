@@ -82,8 +82,11 @@ static/
   favicon.svg
 i18n/ar.yaml           ~330 مفتاح واجهة
 tools/
-  check_lessons.py     تحقق من بنية الدروس
-  check_manifest.py    تطابق levels.yaml مع ملفات المحتوى
+  check_lessons.py        تحقق من بنية الدروس
+  check_manifest.py       تطابق levels.yaml مع ملفات المحتوى
+  check_code_comments.py  منع أي تعليق جوه بلوكات الكود التعليمي
+  make_og_image.py        توليد صورة المشاركة 1200x630
+  fetch_font_licenses.py  تنزيل رخص الخطوط
 ```
 
 ## إضافة درس جديد
@@ -164,6 +167,7 @@ description: "سطر واحد يقول الدرس بيعلم إيه."
 $env:PYTHONIOENCODING="utf-8"
 python tools\check_lessons.py
 python tools\check_manifest.py
+python tools\check_code_comments.py
 ```
 
 ## قواعد المحتوى
@@ -296,7 +300,7 @@ https://<username>.github.io/from-zero-to-code/
 ## المساهمة
 
 - اقرا `sources.md` قبل ما تضيف محتوى جديد.
-- شغّل `check_lessons.py` و`check_manifest.py` قبل أي commit.
+- شغّل `check_lessons.py` و`check_manifest.py` و`check_code_comments.py` قبل أي commit.
 - لا تعدّل ملفات `themes/`، التطوير في `layouts/` و`assets/` بس.
 - كل أصل بصري (SVG) لازم يكون أصلي، بـ `viewBox` و`shape-rendering="crispEdges"`.
 
