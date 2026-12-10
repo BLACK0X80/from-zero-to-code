@@ -1197,10 +1197,13 @@ a.featured__item:hover .featured__arrow {
   display: block;
   width: 100%;
   margin: var(--space-3) 0;
+  border: var(--border-width) solid var(--border);
+  background: var(--bg-card);
 }
 
 .trace-table .table-scroll {
   margin: 0;
+  border: 0;
 }
 
 .trace-table table {
@@ -1235,6 +1238,18 @@ a.featured__item:hover .featured__arrow {
   padding-inline: 12px;
   direction: rtl;
   text-align: start;
+}
+
+.trace-table .highlight,
+.trace-table pre,
+.trace-table .post-content pre {
+  margin: 10px 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.trace-table .post-content pre {
+  box-shadow: none;
 }
 
 .trace-table tr.is-highlight td {
