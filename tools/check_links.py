@@ -20,6 +20,7 @@ for p in PUBLIC.rglob("*"):
 
 HREF = re.compile(r'(?:href|src)="([^"]+)"')
 
+missing_base = {}
 broken = {}
 for page in pages:
     html = page.read_text(encoding="utf-8", errors="replace")
@@ -31,8 +32,15 @@ for page in pages:
         clean = unquote(raw.split("#")[0].split("?")[0])
         if not clean:
             continue
+        if "livereload.js" in clean:
+            continue
         if clean.startswith("/"):
-            path = clean
+            if BASE and not clean.startswith(BASE + "/") and clean != BASE:
+                missing_base.setdefault(page.relative_to(PUBLIC).as_posix(), []).append(raw)
+                continue
+            path = clean[len(BASE):] if BASE else clean
+            if not path:
+                path = "/"
         else:
             path = "/" + (page.parent.relative_to(PUBLIC).as_posix() + "/" + clean)
             path = re.sub(r"/\./", "/", path)
@@ -55,3 +63,15 @@ for page, items in broken.items():
     for item in uniq[:6]:
         print(f"     {item}")
 print("total unique broken:", count)
+
+print("pages with links missing the base path:", len(missing_base))
+missing_count = 0
+for page, items in sorted(missing_base.items()):
+    uniq = sorted(set(items))
+    missing_count += len(uniq)
+    print(f"  {page}")
+    for item in uniq[:6]:
+        print(f"     {item}")
+print("total unique missing base:", missing_count)
+
+sys.exit(1 if (count or missing_count) else 0)

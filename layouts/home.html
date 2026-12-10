@@ -18,9 +18,9 @@
           <p>سبع مستويات، من «الكمبيوتر بيشتغل إزاي» لحد «مقابلة تجريبية». كل مستوى ليه شارة وتحدي شامل في آخره.</p>
         </div>
         <div class="hero__actions">
-          <a class="btn" href="{{ "/lessons/" | relLangURL }}">{{ i18n "startHere" }}</a>
-          <a class="btn btn--ghost" href="{{ "/map/" | relLangURL }}">{{ i18n "levelMap" }}</a>
-          <a class="btn btn--ghost" href="{{ "/level-test/" | relLangURL }}">{{ i18n "levelTest" }}</a>
+          <a class="btn" href="{{ "lessons/" | relLangURL }}">{{ i18n "startHere" }}</a>
+          <a class="btn btn--ghost" href="{{ "map/" | relLangURL }}">{{ i18n "levelMap" }}</a>
+          <a class="btn btn--ghost" href="{{ "level-test/" | relLangURL }}">{{ i18n "levelTest" }}</a>
         </div>
         {{ partial "xp-bar.html" . }}
       </div>
@@ -44,14 +44,14 @@
   <section class="home-section">
     <div class="section-head">
       <h2>{{ i18n "levelMap" }}</h2>
-      <a class="section-head__more" href="{{ "/map/" | relLangURL }}">{{ i18n "viewAll" }} ←</a>
+      <a class="section-head__more" href="{{ "map/" | relLangURL }}">{{ i18n "viewAll" }} ←</a>
     </div>
     <p>{{ i18n "levelMapIntro" }}</p>
     <ul class="level-map">
       {{ range $levels }}
         {{- $lessonPages := where $allLessons "Params.level" .id -}}
         <li>
-          <a class="level-card" href="{{ printf "/lessons/%s/" (lower .id) | relLangURL }}">
+          <a class="level-card" href="{{ printf "lessons/%s/" (lower .id) | relLangURL }}">
             <span class="level-card__badge">
               {{ partial "level-icon.html" (dict "id" .id "size" 48) }}
               <span class="level-card__num">{{ .id }}</span>
@@ -78,7 +78,7 @@
   <section class="home-section">
     <div class="section-head">
       <h2>{{ i18n "latestPosts" }}</h2>
-      <a class="section-head__more" href="{{ "/lessons/" | relLangURL }}">{{ i18n "allPosts" }} ←</a>
+      <a class="section-head__more" href="{{ "lessons/" | relLangURL }}">{{ i18n "allPosts" }} ←</a>
     </div>
     <ul class="post-list">
       {{ range first (site.Params.homePosts | default 6) . }}
@@ -91,7 +91,7 @@
   <section class="home-section">
     <div class="section-head">
       <h2>{{ i18n "weeklyChallenge" }}</h2>
-      <a class="section-head__more" href="{{ "/ecpc/" | relLangURL }}">{{ i18n "ecpcTitle" }} ←</a>
+      <a class="section-head__more" href="{{ "ecpc/" | relLangURL }}">{{ i18n "ecpcTitle" }} ←</a>
     </div>
     <p>{{ i18n "weeklyChallengeDesc" }}</p>
     <div class="lesson-box lesson-box--boss">

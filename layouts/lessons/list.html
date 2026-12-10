@@ -64,7 +64,7 @@
       {{ range $levels }}
         {{- $pages := where $all "Params.level" .id -}}
         <li>
-          <a class="level-card" href="{{ printf "/lessons/%s/" (lower .id) | relLangURL }}">
+          <a class="level-card" href="{{ printf "lessons/%s/" (lower .id) | relLangURL }}">
             <span class="level-card__badge">
               {{ partial "level-icon.html" (dict "id" .id "size" 48) }}
               <span class="level-card__num">{{ .id }}</span>

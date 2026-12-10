@@ -9,7 +9,7 @@
 
   {{ with .Content }}<div class="post-content">{{ . }}</div>{{ end }}
 
-  <form class="level-test" data-level-test data-lessons-base="{{ "/lessons/" | relLangURL }}" data-result-template="{{ i18n "levelTestResult" }}" data-empty-text="{{ i18n "levelTestEmpty" }}" data-go-text="{{ i18n "levelTestGo" }}" data-score-template="{{ i18n "quizScore" }}">
+  <form class="level-test" data-level-test data-lessons-base="{{ "lessons/" | relLangURL }}" data-result-template="{{ i18n "levelTestResult" }}" data-empty-text="{{ i18n "levelTestEmpty" }}" data-go-text="{{ i18n "levelTestGo" }}" data-score-template="{{ i18n "quizScore" }}">
     <ol class="level-test__list">
       {{ range $index, $q := $questions }}
         {{- $n := add $index 1 -}}

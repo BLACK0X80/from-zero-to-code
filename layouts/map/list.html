@@ -20,7 +20,7 @@
             <span class="level-card__num">{{ .id }}</span>
           </span>
           <span>
-            <a class="level-card__title" href="{{ printf "/lessons/%s/" (lower .id) | relLangURL }}">{{ .name }}</a>
+            <a class="level-card__title" href="{{ printf "lessons/%s/" (lower .id) | relLangURL }}">{{ .name }}</a>
             <span class="level-card__goal">{{ .goal }}</span>
             <span class="level-card__stats">
               <span>{{ printf (i18n "lessonCount") (len .lessons) }}</span>
@@ -32,7 +32,7 @@
               <span><b>{{ i18n "bossFight" }}:</b> {{ .boss.title }}</span>
             </span>
             <span class="btn-row" style="margin-top:12px">
-              <a class="btn btn--small" href="{{ printf "/lessons/%s/" (lower .id) | relLangURL }}">{{ i18n "startHere" }}</a>
+              <a class="btn btn--small" href="{{ printf "lessons/%s/" (lower .id) | relLangURL }}">{{ i18n "startHere" }}</a>
             </span>
           </span>
         </div>

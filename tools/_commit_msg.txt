@@ -1,0 +1,11 @@
+fix: every internal link dropped the base path and 404ed
+
+relURL and relLangURL strip a leading slash instead of prepending the base
+path, so a link built from "/lessons/" came out as /lessons/ rather than
+/from-zero-to-code/lessons/. On GitHub Pages the site lives under that
+subpath, so all 20 hardcoded links landed on 404: nav cards, level cards,
+the level test result link, and the 404 page itself.
+
+Paths are now passed without the leading slash. The link checker also
+learns the difference: it strips the base path before resolving, flags
+links that omit it, and exits non-zero when either check fails.

@@ -24,7 +24,7 @@
     <div class="complete-bar" data-lesson-id="{{ .File.ContentBaseName }}" data-xp-value="{{ site.Params.xpPerLesson }}">
       <button type="button" class="btn btn--small" aria-pressed="false" data-complete-label data-todo-text="{{ i18n "markComplete" }}" data-done-text="{{ i18n "completed" }}">{{ i18n "markComplete" }}</button>
       <span class="complete-bar__state">{{ site.Params.xpPerLesson }} {{ i18n "levelXp" }}</span>
-      <a class="btn btn--small btn--ghost" href="{{ "/dashboard/" | relLangURL }}">{{ i18n "myProgress" }}</a>
+      <a class="btn btn--small btn--ghost" href="{{ "dashboard/" | relLangURL }}">{{ i18n "myProgress" }}</a>
     </div>
 
     <nav class="lesson-nav" aria-label="{{ i18n "lessons" }}">
