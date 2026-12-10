@@ -95,8 +95,8 @@
         label.textContent = state.done[id]
           ? (label.getAttribute("data-done-text") || "تم")
           : (label.getAttribute("data-todo-text") || "خلصت الدرس");
+        label.setAttribute("aria-pressed", state.done[id] ? "true" : "false");
       }
-      el.setAttribute("aria-pressed", state.done[id] ? "true" : "false");
     });
     document.querySelectorAll("[data-badge-id]").forEach(function (el) {
       var id = el.getAttribute("data-badge-id");

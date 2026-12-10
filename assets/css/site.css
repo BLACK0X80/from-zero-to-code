@@ -673,7 +673,10 @@ html.theme-dark ::selection {
   direction: ltr;
   unicode-bidi: isolate;
   display: inline-block;
+  max-width: 100%;
   padding: 0 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .code-copy {
@@ -787,8 +790,47 @@ html.theme-dark .chroma .err {
 }
 
 .post-content table {
-  display: block;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.table-scroll,
+.post-content > .table-scroll {
+  max-width: 100%;
   overflow-x: auto;
+  margin: var(--space-3) 0;
+  border: var(--border-width) solid var(--border);
+  background: var(--bg-card);
+}
+
+.post-content th,
+.post-content td {
+  padding: 8px 12px;
+  border: var(--border-hair) solid var(--border-soft);
+  text-align: start;
+  vertical-align: top;
+}
+
+.post-content th {
+  background: var(--bg-soft);
+  font-family: var(--font-pixel);
+  white-space: nowrap;
+}
+
+.post-content td code,
+.post-content th code {
+  overflow-wrap: anywhere;
+}
+
+.post-content caption {
+  padding: 8px 12px;
+  border-bottom: var(--border-hair) solid var(--border);
+  background: var(--bg-soft);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--fg-muted);
+  text-align: start;
 }
 
 .post-content img {
@@ -1154,10 +1196,11 @@ a.featured__item:hover .featured__arrow {
 .trace-table {
   display: block;
   width: 100%;
-  overflow-x: auto;
   margin: var(--space-3) 0;
-  border: var(--border-width) solid var(--border);
-  background: var(--bg-card);
+}
+
+.trace-table .table-scroll {
+  margin: 0;
 }
 
 .trace-table table {
@@ -1173,12 +1216,25 @@ a.featured__item:hover .featured__arrow {
 .trace-table td {
   padding: 6px 10px;
   border: var(--border-hair) solid var(--border-soft);
-  white-space: nowrap;
+}
+
+.trace-table td {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .trace-table th {
   background: var(--bg-soft);
   font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.trace-table p,
+.trace-table ul,
+.trace-table ol {
+  padding-inline: 12px;
+  direction: rtl;
+  text-align: start;
 }
 
 .trace-table tr.is-highlight td {
@@ -1189,13 +1245,14 @@ a.featured__item:hover .featured__arrow {
 .trace-table__caption {
   display: block;
   padding: 6px 10px;
-  border-bottom: var(--border-hair) solid var(--border);
+  border: var(--border-width) solid var(--border);
+  border-bottom: 0;
   background: var(--bg-soft);
   font-family: var(--font-sans);
   font-size: 0.85rem;
   color: var(--fg-muted);
   direction: rtl;
-  text-align: right;
+  text-align: start;
 }
 
 .playground {

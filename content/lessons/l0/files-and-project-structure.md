@@ -96,22 +96,27 @@ print(data_file.exists())
 ده بيشتغل بغض النظر عن المجلد اللي شغّلت منه.
 
 {{< trace caption="تتبع: FileNotFoundError" >}}
-الكود:
+شغّلنا الكود ده من مجلد `Desktop`، والملف الحقيقي مكانه جوّه `project`:
+
+```python
 with open("input.txt") as f:
     print(f.read())
+```
 
-شغّلته من: C:\Users\me\Desktop
-الملف في: C:\Users\me\Desktop\project\input.txt
-
-الرسالة:
-FileNotFoundError: [Errno 2] No such file or directory: 'input.txt'
+| الحاجة | المسار |
+| --- | --- |
+| مكان التشغيل | `C:\Users\me\Desktop` |
+| مكان الملف | `C:\Users\me\Desktop\project\input.txt` |
+| الرسالة | `FileNotFoundError: [Errno 2] No such file or directory: 'input.txt'` |
 
 التحليل:
+
 - المسار نسبي، فبيبدأ من مكان التشغيل.
 - مكان التشغيل Desktop، والملف في Desktop\project.
 - فبايثون بيدور على Desktop\input.txt، مش لاقيه.
 
 الحل:
+
 - تغيّر المجلد قبل التشغيل: cd project
 - أو تستخدم Path(__file__) عشان المسار يبقى من مكان الملف.
 {{< /trace >}}

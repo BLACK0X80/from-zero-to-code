@@ -83,13 +83,18 @@ print(total)
 | `ZeroDivisionError` | قسمة على صفر | مش محتاج شرح |
 
 {{< trace caption="تتبع: NameError خطوة بخطوة" >}}
-الكود:
+```python
 total = pric * 2
+```
 
-الرسالة:
+الرسالة اللي طلعت:
+
+```text
 NameError: name 'pric' is not defined
+```
 
 التحليل:
+
 - النوع: NameError، يعني اسم مستخدم مش معرّف.
 - الاسم: pric.
 - السؤال: هل أنا عرّفت pric في أي مكان؟ لو عرّفت price، يبقى ده خطأ كتابة.

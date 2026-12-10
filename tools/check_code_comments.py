@@ -36,6 +36,8 @@ for path in Path("content").rglob("*.md"):
             findings.append((str(path), index, lang, target[:80]))
         elif lang == "html" and target.startswith("<!--"):
             findings.append((str(path), index, lang, target[:80]))
+        elif lang in ("text", "plain") and re.search(r"\s{2,}#\s", target):
+            findings.append((str(path), index, lang, target[:80]))
 
 print("comment findings:", len(findings))
 for item in findings[:60]:

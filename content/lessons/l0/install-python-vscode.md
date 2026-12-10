@@ -112,21 +112,12 @@ python hello.py
 لازم يطلع «أهلاً».
 
 {{< trace caption="تتبع: أخطاء شائعة وحلولها" >}}
-المشكلة: python is not recognized
-السبب: Python مش في الـ PATH
-الحل: أعد السطّب وعلّم على Add to PATH، أو أضف المسار يدوياً
-
-المشكلة: 'python' opens Microsoft Store
-السبب: ويندوز عامل اختصار وهمي لـ python
-الحل: سطّب Python من الموقع الرسمي، أو اكتب py بدل python
-
-المشكلة: SyntaxError عند تشغيل ملف عربي
-السبب: أحياناً الترميز
-الحل: احفظ الملف UTF-8 من شريط الحالة تحت
-
-المشكلة: Terminal بيفتح في مجلد غلط
-السبب: فتحت ملف مش مجلد
-الحل: File > Open Folder
+| المشكلة | السبب | الحل |
+| --- | --- | --- |
+| `python is not recognized` | Python مش في الـ PATH | أعد السطّب وعلّم على Add to PATH، أو أضف المسار يدوياً |
+| `python` بيفتح Microsoft Store | ويندوز عامل اختصار وهمي لـ python | سطّب Python من الموقع الرسمي، أو اكتب `py` بدل `python` |
+| SyntaxError عند تشغيل ملف عربي | أحياناً الترميز | احفظ الملف UTF-8 من شريط الحالة تحت |
+| Terminal بيفتح في مجلد غلط | فتحت ملف مش مجلد | File > Open Folder |
 {{< /trace >}}
 
 ## المعنى العلمي
