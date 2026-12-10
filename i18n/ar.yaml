@@ -410,3 +410,7 @@
   translation: "النمو"
 - id: instituteLogoPlaceholder
   translation: "مكان لوجو المعهد — معطل لحد ما يوصل الملف الرسمي"
+- id: badgeLocked
+  translation: "مقفولة"
+- id: badgeUnlocked
+  translation: "مفتوحة"

@@ -1380,6 +1380,19 @@ a.featured__item:hover .featured__arrow {
   line-height: 1.5;
 }
 
+.badge__state {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 2px 6px;
+  border: 1px solid var(--border-soft);
+  color: var(--fg-muted);
+}
+
+.badge.is-earned .badge__state {
+  border-color: var(--border);
+  color: var(--fg);
+}
+
 .glossary-list {
   display: grid;
   gap: var(--space-2);

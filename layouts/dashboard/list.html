@@ -39,6 +39,7 @@
           {{ partial "level-icon.html" (dict "id" .id "size" 56) }}
           <span class="badge__name">{{ .badge }}</span>
           <span class="badge__desc">{{ printf (i18n "lessonCount") (len .lessons) }}</span>
+          <span class="badge__state" data-badge-state data-locked-text="{{ i18n "badgeLocked" }}" data-unlocked-text="{{ i18n "badgeUnlocked" }}">{{ i18n "badgeLocked" }}</span>
         </li>
       {{ end }}
     </ul>

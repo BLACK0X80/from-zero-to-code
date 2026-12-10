@@ -28,6 +28,7 @@
       "copied" (i18n "copied")
       | jsonify | safeJS }};
     window.__SIFR_TOTAL_LESSONS__ = {{ len (where site.RegularPages "Section" "lessons") }};
+    window.__SIFR_LEVELS__ = {{ $levels := dict }}{{ range hugo.Data.levels }}{{ $slugs := slice }}{{ range .lessons }}{{ $slugs = $slugs | append .slug }}{{ end }}{{ $levels = merge $levels (dict .id $slugs) }}{{ end }}{{ $levels | jsonify | safeJS }};
     window.__QUIZ_I18N__ = {{ dict
       "score" (i18n "quizScore")
       "perfect" (i18n "quizPerfect")

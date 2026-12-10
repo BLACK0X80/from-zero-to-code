@@ -1,5 +1,5 @@
 {{ define "main" }}
-  {{- $questions := hugo.Data.level_test.questions -}}
+  {{- $questions := (index hugo.Data "level-test").questions -}}
   <header class="section-head">
     <div>
       <h1>{{ .Title }}</h1>

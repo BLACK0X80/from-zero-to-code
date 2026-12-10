@@ -43,11 +43,27 @@
     return Math.floor(xp / 200) + 1;
   }
 
+  function earnedBadges(state) {
+    var map = window.__SIFR_LEVELS__ || {};
+    var earned = {};
+    Object.keys(map).forEach(function (levelId) {
+      var slugs = map[levelId] || [];
+      if (!slugs.length) return;
+      var complete = slugs.every(function (slug) {
+        return !!state.done[slug];
+      });
+      if (complete) earned[levelId] = true;
+    });
+    return earned;
+  }
+
   function paint() {
     var state = read();
     var bars = document.querySelectorAll("[data-xp-bar]");
-    if (!bars.length) return;
     var doneCount = Object.keys(state.done).length;
+    var badges = earnedBadges(state);
+    state.badges = badges;
+    if (!bars.length && !document.querySelector("[data-badge-id]") && !document.querySelector("[data-lesson-id]") && !document.querySelector("[data-stat]")) return;
     var xp = state.xp;
     var level = levelFor(xp);
     var within = xp % 200;
@@ -69,7 +85,7 @@
       if (key === "xp") tile.textContent = String(xp);
       if (key === "done") tile.textContent = String(doneCount);
       if (key === "level") tile.textContent = String(level);
-      if (key === "badges") tile.textContent = String(Object.keys(state.badges).length);
+      if (key === "badges") tile.textContent = String(Object.keys(badges).length);
     });
     document.querySelectorAll("[data-lesson-id]").forEach(function (el) {
       var id = el.getAttribute("data-lesson-id");
@@ -84,8 +100,13 @@
     });
     document.querySelectorAll("[data-badge-id]").forEach(function (el) {
       var id = el.getAttribute("data-badge-id");
-      el.classList.toggle("is-earned", !!state.badges[id]);
-      el.setAttribute("aria-hidden", state.badges[id] ? "false" : "true");
+      el.classList.toggle("is-earned", !!badges[id]);
+      var label = el.querySelector("[data-badge-state]");
+      if (label) {
+        label.textContent = badges[id]
+          ? label.getAttribute("data-unlocked-text") || "مفتوحة"
+          : label.getAttribute("data-locked-text") || "مقفولة";
+      }
     });
   }
 
@@ -100,6 +121,7 @@
       state.xp = state.xp + xpValue;
     }
     state.done = done;
+    state.badges = earnedBadges(state);
     write(state);
     paint();
   }
