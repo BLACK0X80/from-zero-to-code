@@ -251,8 +251,16 @@ jobs:
         with:
           hugo-version: "0.171.2"
           extended: true
+      - name: Check lessons
+        run: |
+          python3 tools/check_lessons.py
+          python3 tools/check_manifest.py
+          python3 tools/check_code_comments.py
+          python3 tools/check_chars.py
       - name: Build
         run: hugo --minify --gc
+      - name: Check links
+        run: python3 tools/check_links.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./public
@@ -271,10 +279,11 @@ jobs:
 ### خطوات النشر
 
 ```powershell
-git add .
-git commit -m "بناء السلسلة كاملة"
-git push origin main
+git remote add origin https://github.com/<username>/from-zero-to-code.git
+git push -u origin main
 ```
+
+الفرع لازم يكون اسمه `main`، لأن الـ workflow بيسمع عليه بس.
 
 البناء بيشتغل تلقائياً، والموقع بيبقى على:
 
