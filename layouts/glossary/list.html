@@ -27,10 +27,12 @@
     {{ end }}
   </ul>
 
+  <p class="glossary-empty" data-glossary-empty hidden>{{ i18n "glossaryEmpty" }}</p>
+
   <section class="home-section">
     <div class="section-head">
       <h2>{{ i18n "flashcards" }}</h2>
-      <button type="button" class="btn btn--small btn--ghost" data-flashcard-shuffle>{{ i18n "flipCard" }}</button>
+      <button type="button" class="btn btn--small btn--ghost" data-flashcard-shuffle>{{ i18n "shuffleCards" }}</button>
     </div>
     <div class="flashcards">
       {{ range first 12 $terms }}

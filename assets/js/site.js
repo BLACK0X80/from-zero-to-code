@@ -139,6 +139,28 @@
   function initFlashcards() {
     document.addEventListener("click", function (event) {
       if (!(event.target instanceof Element)) return;
+      var shuffle = event.target.closest("[data-flashcard-shuffle]");
+      if (shuffle) {
+        var grid = shuffle.closest("section");
+        var deck = grid ? grid.querySelector(".flashcards") : document.querySelector(".flashcards");
+        if (!deck) return;
+        var cards = Array.prototype.slice.call(deck.querySelectorAll("[data-flashcard]"));
+        for (var i = cards.length - 1; i > 0; i -= 1) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = cards[i];
+          cards[i] = cards[j];
+          cards[j] = tmp;
+        }
+        cards.forEach(function (card) {
+          var front = card.querySelector("[data-flashcard-front]");
+          var back = card.querySelector("[data-flashcard-back]");
+          if (front) front.hidden = false;
+          if (back) back.hidden = true;
+          card.setAttribute("aria-pressed", "false");
+          deck.appendChild(card);
+        });
+        return;
+      }
       var card = event.target.closest("[data-flashcard]");
       if (!card) return;
       var front = card.querySelector("[data-flashcard-front]");
@@ -156,12 +178,17 @@
     if (!input) return;
     var items = Array.prototype.slice.call(document.querySelectorAll("[data-glossary-item]"));
     if (!items.length) return;
+    var empty = document.querySelector("[data-glossary-empty]");
     input.addEventListener("input", function () {
       var q = input.value.trim().toLowerCase();
+      var shown = 0;
       items.forEach(function (item) {
         var text = item.textContent.toLowerCase();
-        item.hidden = q.length > 0 && text.indexOf(q) === -1;
+        var match = q.length === 0 || text.indexOf(q) !== -1;
+        item.hidden = !match;
+        if (match) shown += 1;
       });
+      if (empty) empty.hidden = shown !== 0;
     });
   }
 

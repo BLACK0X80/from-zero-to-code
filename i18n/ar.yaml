@@ -228,6 +228,8 @@
   translation: "كروت مراجعة"
 - id: flipCard
   translation: "اقلب الكرت"
+- id: shuffleCards
+  translation: "خلط الكروت"
 - id: projectsTitle
   translation: "المشاريع"
 - id: projectsIntro
@@ -414,3 +416,5 @@
   translation: "مقفولة"
 - id: badgeUnlocked
   translation: "مفتوحة"
+- id: glossaryEmpty
+  translation: "مفيش مصطلح بالاسم ده، جرّب كلمة تانية أو امسح البحث."
