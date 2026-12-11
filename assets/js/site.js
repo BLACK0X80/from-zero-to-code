@@ -106,27 +106,121 @@
   }
 
   function initPlayground() {
+    if (!document.querySelector(".playground")) return;
+
+    function labels(shell) {
+      if (!shell.__labels) {
+        var raw = shell.getAttribute("data-labels");
+        try {
+          shell.__labels = raw ? JSON.parse(raw) : {};
+        } catch (err) {
+          shell.__labels = {};
+        }
+      }
+      return shell.__labels;
+    }
+
+    function setStatus(shell, text) {
+      var status = shell.querySelector("[data-playground-status]");
+      if (status) status.textContent = text;
+    }
+
+    function paint(shell, result) {
+      var box = shell.querySelector("[data-playground-result]");
+      var stdout = shell.querySelector("[data-playground-stdout]");
+      var stderr = shell.querySelector("[data-playground-stderr]");
+      if (!box || !stdout || !stderr) return;
+
+      var text = labels(shell);
+      var outText = result.stdout || "";
+      var errText = result.error || result.stderr || "";
+
+      if (result.timedOut) {
+        outText = "";
+        errText = text.timeout || "";
+      } else if (outText === "" && errText === "") {
+        outText = text.empty || "";
+      }
+
+      box.hidden = false;
+      stdout.textContent = outText;
+      stdout.hidden = outText === "";
+      stderr.textContent = errText;
+      stderr.hidden = errText === "";
+    }
+
+    function setBusy(shell, busy) {
+      var run = shell.querySelector("[data-playground-run]");
+      if (!run) return;
+      var text = labels(shell);
+      run.setAttribute("aria-busy", busy ? "true" : "false");
+      run.disabled = busy;
+      run.textContent = busy ? (text.running || "") : (text.run || "");
+    }
+
     document.addEventListener("click", function (event) {
       if (!(event.target instanceof Element)) return;
+
+      var resetBtn = event.target.closest("[data-playground-reset]");
+      if (resetBtn) {
+        var shellR = resetBtn.closest(".playground");
+        var areaR = shellR ? shellR.querySelector("[data-playground-code]") : null;
+        if (shellR && areaR) {
+          var original = shellR.getAttribute("data-original");
+          if (original !== null) areaR.value = original;
+          var boxR = shellR.querySelector("[data-playground-result]");
+          if (boxR) boxR.hidden = true;
+          setStatus(shellR, "");
+          areaR.focus();
+        }
+        return;
+      }
+
       var runBtn = event.target.closest("[data-playground-run]");
       if (!runBtn) return;
       event.preventDefault();
+
       var shell = runBtn.closest(".playground");
       if (!shell) return;
-      var codeArea = shell.querySelector("textarea");
+      var codeArea = shell.querySelector("[data-playground-code]");
       if (!codeArea) return;
-      var helper = shell.querySelector("[data-playground-note]");
-      if (helper) helper.hidden = false;
-      var copy = shell.querySelector("[data-playground-copy]");
-      if (copy && navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(codeArea.value).then(function () {
-          var original = copy.textContent;
-          copy.textContent = shell.getAttribute("data-copied-label") || original;
-          setTimeout(function () { copy.textContent = original; }, 1500);
-        }, function () {});
+      var inputArea = shell.querySelector("[data-playground-input]");
+      var text = labels(shell);
+
+      if (shell.getAttribute("data-original") === null) {
+        shell.setAttribute("data-original", codeArea.value);
       }
-      codeArea.focus();
-      codeArea.select();
+
+      if (!window.SifrPython) {
+        setStatus(shell, text.failed || "");
+        return;
+      }
+      if (runBtn.getAttribute("aria-busy") === "true") return;
+
+      var startedAt = Date.now();
+      setBusy(shell, true);
+      setStatus(shell, text.loading || "");
+
+      window.SifrPython.ensure().then(function () {
+        setStatus(shell, text.working || "");
+        return window.SifrPython.run(
+          codeArea.value,
+          inputArea ? inputArea.value : "",
+          { timeout: 12000 }
+        );
+      }).then(function (result) {
+        paint(shell, result);
+        if (result.timedOut) {
+          setStatus(shell, text.timeout || "");
+        } else {
+          var ms = Date.now() - startedAt;
+          setStatus(shell, (text.done || "%ms").replace("%ms", String(ms)));
+        }
+      }).catch(function () {
+        setStatus(shell, text.failed || "");
+      }).then(function () {
+        setBusy(shell, false);
+      });
     });
   }
 

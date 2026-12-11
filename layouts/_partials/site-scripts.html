@@ -6,6 +6,10 @@
   {{- $game := . | js.Build (dict "minify" true) | fingerprint -}}
 <script src="{{ $game.RelPermalink }}" integrity="{{ $game.Data.Integrity }}" defer></script>
 {{- end -}}
+{{- if and .Content (in .Content "data-python-engine") -}}
+  {{- $py := resources.Get "js/py-runner.js" | js.Build (dict "minify" true) | fingerprint -}}
+<script src="{{ $py.RelPermalink }}" integrity="{{ $py.Data.Integrity }}" defer></script>
+{{- end -}}
 {{- $js := resources.Get "js/site.js" | js.Build (dict "minify" true) | fingerprint -}}
 <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
 {{- $progress := resources.Get "js/progress.js" | js.Build (dict "minify" true) | fingerprint -}}

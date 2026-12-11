@@ -1,23 +1,10 @@
-make the interactive blocks actually reachable from the lessons
+تشغيل بايثون حقيقي في المتصفح بدل النسخ
 
-The games and the playground shortcode already existed, but no lesson
-ever used them: all twelve games lived on /games/ only, and the
-playground was dead code. That made the whole "try it yourself" idea
-theoretical.
+الـ playground بقى بينفّذ الكود فعلاً جوه الصفحة بـ CPython 3.12.7
+عن طريق Pyodide متستضاف محلياً في static/pyodide، من غير أي CDN.
 
-- Wired each game into the lesson that teaches it, under a new
-  "جرّب بنفسك" section, with a line explaining what to watch for.
-- Rewrote the playground: it used to run Python through new Function,
-  which is JavaScript, so it silently produced garbage. It now just
-  copies the snippet and focuses the editor, and says plainly that
-  Python does not run in the browser.
-- Added playground blocks to six lessons where editing the code
-  teaches something.
-- Fixed the big-o legend contrast: the O(n^2) button used dark text
-  on #b13e53, which is 2.96:1. Each curve now carries its own ink
-  colour, so the darkest swatch gets light text.
-- Gave the playground textarea unicode-bidi plaintext so Arabic
-  strings inside the code no longer read backwards.
-
-Verified: 19 lessons now have hands-on blocks, all initialise, the
-games page is back to 100 accessibility, crawl of 115 pages clean.
+- Worker منفصل عن الـ main thread، ومهلة ١٢ ثانية تقتل أي لفة ما بتقفش
+- تحميل كسول: py-runner.js بيتحمّل بس في الصفحات اللي فيها playground
+- input() مدعوم بسطر لكل نداء، و sqlite3 متاح من wheel محلي
+- رسائل الخطأ من غير مسارات Pyodide الداخلية
+- playground جديد في درس أول برنامج ودرس العمليات والمدخلات

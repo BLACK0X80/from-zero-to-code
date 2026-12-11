@@ -1299,8 +1299,17 @@ a.featured__item:hover .featured__arrow {
   padding: var(--space-2);
 }
 
+.playground__label {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--fg-muted);
+}
+
 .playground textarea {
   width: 100%;
+  max-width: 100%;
   min-height: 140px;
   padding: 10px;
   border: var(--border-hair) solid var(--border);
@@ -1313,20 +1322,99 @@ a.featured__item:hover .featured__arrow {
   text-align: left;
   unicode-bidi: plaintext;
   resize: vertical;
+  overflow-wrap: normal;
 }
 
-.playground__out {
+.playground__input {
+  margin-top: var(--space-2);
+  border: var(--border-hair) solid var(--border-soft);
+  padding: 8px 10px;
+  background: var(--bg-soft);
+}
+
+.playground__input summary {
+  cursor: pointer;
+  font-family: var(--font-pixel);
+  font-size: 0.9rem;
+}
+
+.playground__input[open] summary {
+  margin-bottom: 8px;
+}
+
+.playground__input textarea {
+  min-height: 64px;
+  background: var(--bg-card);
+  color: var(--fg);
+}
+
+.playground__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.playground__status {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--fg-muted);
+}
+
+.playground__hint {
+  margin: var(--space-1) 0 0;
+  font-size: 0.85rem;
+  color: var(--fg-muted);
+}
+
+.playground__result {
+  margin-top: var(--space-2);
+}
+
+.playground__result-title {
+  margin: 0 0 4px;
+  font-family: var(--font-pixel);
+  font-size: 0.9rem;
+  color: var(--fg-muted);
+}
+
+.playground__out,
+.playground__err {
   margin: 0;
   min-height: 48px;
+  max-height: 320px;
+  overflow: auto;
   padding: 10px;
   border: var(--border-hair) solid var(--border-soft);
   background: var(--code-bg);
   color: var(--code-fg);
   font-family: var(--font-mono);
   font-size: 0.84rem;
+  line-height: 1.55;
   white-space: pre-wrap;
+  overflow-wrap: break-word;
   direction: ltr;
   text-align: left;
+  unicode-bidi: plaintext;
+}
+
+.playground__err {
+  margin-top: 6px;
+  border-color: var(--red-500);
+}
+
+.playground__run[aria-busy="true"] {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.playground__code:focus-visible,
+.playground__input textarea:focus-visible,
+.playground__out:focus-visible,
+.playground__err:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
 }
 
 .explain-switch {

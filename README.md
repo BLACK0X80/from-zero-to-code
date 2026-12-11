@@ -202,6 +202,43 @@ window.SifrGames.register("my-game", function init(root) {
 
 كل لعبة لازم تدعم: **ابدأ / خطوة / من الأول**، وسطر يشرح اللي حصل.
 
+## الـ playground: بايثون حقيقي في المتصفح
+
+الدروس فيها بلوك `playground` بيشغّل **بايثون حقيقي** جوه الصفحة، مش محاكاة:
+
+```markdown
+{{< playground title="جرّب بنفسك" >}}
+for i in range(3):
+    print(i)
+{{< /playground >}}
+```
+
+المحرك هو **CPython 3.12.7** متحوّل لـ WebAssembly عن طريق Pyodide، ومستضاف محلياً في `static/pyodide/` — مفيش أي CDN.
+
+### إزاي بيشتغل
+
+```
+الصفحة  →  assets/js/py-runner.js  →  Worker  →  static/pyodide/py-worker.js  →  CPython
+```
+
+- **التحميل كسول:** `py-runner.js` بيتحمّل بس في الصفحات اللي فيها playground (٨ دروس دلوقتي).
+- **Worker منفصل:** الكود بيشتغل بره الـ main thread. لو الطالب كتب لفة ما بتقفش، الصفحة باقية شغالة، والمهلة ١٢ ثانية بتقتل الـ Worker وبعدها بيتولّد واحد جديد.
+- **`input()` مدعوم:** قسم «لو الكود بياخد مدخلات» في الـ playground بيقرا سطر لكل `input()`.
+- **`sqlite3` مدعوم:** الـ wheel موجود محلياً.
+
+### إضافة playground لدرس
+
+حط البلوك في أي مكان في الدرس بعد قسم «كود». الـ shortcode بيولّد المحرر والأزرار والنتيجة لوحده. لو الكود بياخد مدخلات، الطالب بيكتبهم في القسم اللي تحت.
+
+### الملفات
+
+| الملف | الوظيفة |
+| --- | --- |
+| `layouts/_shortcodes/playground.html` | الواجهة |
+| `assets/js/py-runner.js` | يدير الـ Worker والمهلة |
+| `static/pyodide/py-worker.js` | يشغّل الكود ويلمّ الـ stdout/stderr |
+| `static/pyodide/` | ملفات Pyodide (شوف `README.md` جواه) |
+
 ## النشر على GitHub Pages
 
 ### مرة واحدة: إعداد المستودع

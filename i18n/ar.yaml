@@ -419,9 +419,41 @@
 - id: glossaryEmpty
   translation: "مفيش مصطلح بالاسم ده، جرّب كلمة تانية أو امسح البحث."
 
-- id: playgroundCopyRun
-  translation: "انسخ وشغّل"
-- id: playgroundNote
-  translation: "الكود ده بايثون، مش بيشتغل جوه المتصفح. انسخه وحطه في محررك أو شغّله في الطرفية."
+- id: playgroundRun
+  translation: "شغّل الكود"
+- id: playgroundStop
+  translation: "بطّل وأرجع"
+- id: playgroundRunAgain
+  translation: "شغّل تاني"
+- id: playgroundReset
+  translation: "رجّع الكود الأصلي"
+- id: playgroundCodeLabel
+  translation: "كود بايثون"
+- id: playgroundInput
+  translation: "لو الكود بياخد مدخلات"
+- id: playgroundInputLabel
+  translation: "المدخلات، سطر لكل input()"
+- id: playgroundInputHint
+  translation: "كل سطر هنا بيتقرا كإجابة لـ input() بالترتيب."
+- id: playgroundHint
+  translation: "بايثون الحقيقي بيشتغل جوه الصفحة من غير إنترنت. أول تشغيل بياخد ثانية أو اتنين."
+- id: playgroundOutput
+  translation: "النتيجة"
+- id: playgroundError
+  translation: "الخطأ"
+- id: playgroundLoading
+  translation: "بجهّز بايثون..."
+- id: playgroundRunning
+  translation: "بيشتغل..."
+- id: playgroundDone
+  translation: "خلص في %ms مللي ثانية"
+- id: playgroundTimeout
+  translation: "الكود قعد أطول من المسموح، فبطّلته. غالباً فيه لفة ما بتقفش."
+- id: playgroundEmpty
+  translation: "مفيش حاجة اتطبعت. جرّب تحط print()."
+- id: playgroundFailed
+  translation: "المحرك مشتغلش. جرّب تحدّث الصفحة."
+- id: playgroundErrorLabel
+  translation: "خطأ"
 - id: tryYourself
   translation: "جرّب بنفسك"

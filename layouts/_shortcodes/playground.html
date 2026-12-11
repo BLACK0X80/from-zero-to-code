@@ -1,13 +1,47 @@
 {{- $title := .Get "title" | default (i18n "playground") -}}
-{{- $lang := .Get "lang" | default "python" -}}
 {{- $code := trim .Inner "\r\n" -}}
-<div class="playground" data-copied-label="{{ i18n "copied" }}">
+{{- $engine := "pyodide/py-worker.js" | relURL -}}
+{{- $index := "pyodide/" | relURL -}}
+{{- $labels := dict
+  "run" (i18n "playgroundRun")
+  "running" (i18n "playgroundStop")
+  "loading" (i18n "playgroundLoading")
+  "working" (i18n "playgroundRunning")
+  "done" (i18n "playgroundDone")
+  "timeout" (i18n "playgroundTimeout")
+  "empty" (i18n "playgroundEmpty")
+  "failed" (i18n "playgroundFailed")
+-}}
+<div class="playground"
+  data-python-engine="{{ $engine }}"
+  data-python-index="{{ $index }}"
+  data-labels="{{ $labels | jsonify }}">
   <div class="playground__head">
-    <span>{{ $title }}</span>
-    <button type="button" class="btn btn--small" data-playground-run>{{ i18n "playgroundCopyRun" }}</button>
+    <span class="playground__title">{{ $title }}</span>
+    <button type="button" class="btn btn--small playground__run" data-playground-run aria-busy="false">
+      {{ i18n "playgroundRun" }}
+    </button>
   </div>
   <div class="playground__body">
-    <textarea spellcheck="false" aria-label="{{ $title }}" data-lang="{{ $lang }}">{{ $code }}</textarea>
-    <p class="playground__note" data-playground-note hidden>{{ i18n "playgroundNote" }}</p>
+    <label class="playground__label" for="pg-{{ .Ordinal }}">{{ i18n "playgroundCodeLabel" }}</label>
+    <textarea class="playground__code" id="pg-{{ .Ordinal }}" spellcheck="false" dir="ltr" rows="8" data-playground-code aria-describedby="pg-hint-{{ .Ordinal }}">{{ $code }}</textarea>
+    <div class="playground__controls">
+      <button type="button" class="btn btn--small btn--ghost" data-playground-reset>
+        {{ i18n "playgroundReset" }}
+      </button>
+      <span class="playground__status" data-playground-status role="status" aria-live="polite"></span>
+    </div>
+    <details class="playground__input">
+      <summary>{{ i18n "playgroundInput" }}</summary>
+      <label class="playground__label" for="pg-in-{{ .Ordinal }}">{{ i18n "playgroundInputLabel" }}</label>
+      <textarea id="pg-in-{{ .Ordinal }}" rows="3" spellcheck="false" dir="ltr" data-playground-input></textarea>
+      <p class="playground__hint">{{ i18n "playgroundInputHint" }}</p>
+    </details>
+    <p class="playground__hint" id="pg-hint-{{ .Ordinal }}">{{ i18n "playgroundHint" }}</p>
+    <div class="playground__result" data-playground-result hidden>
+      <p class="playground__result-title">{{ i18n "playgroundOutput" }}</p>
+      <pre class="playground__out" data-playground-stdout tabindex="0" aria-label="{{ i18n "playgroundOutput" }}"></pre>
+      <pre class="playground__err" data-playground-stderr tabindex="0" aria-label="{{ i18n "playgroundError" }}" hidden></pre>
+    </div>
   </div>
 </div>

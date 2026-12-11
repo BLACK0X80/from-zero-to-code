@@ -4,3 +4,6 @@
 *.woff2 binary
 *.jpg binary
 *.ico binary
+*.wasm binary
+*.whl binary
+*.zip binary
