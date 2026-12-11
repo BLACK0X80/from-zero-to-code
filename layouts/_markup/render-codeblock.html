@@ -1,0 +1,20 @@
+{{- $lang := .Type -}}
+{{- $inner := .Inner -}}
+{{- $plain := in (slice "" "text" "txt" "plain" "plaintext" "diagram" "ascii") $lang -}}
+{{- $hasArabic := findRE `[\x{0600}-\x{06FF}]` $inner 1 -}}
+{{- if and $plain $hasArabic -}}
+{{- $escaped := replace $inner "&" "&amp;" -}}
+{{- $escaped = replace $escaped "<" "&lt;" -}}
+{{- $escaped = replace $escaped ">" "&gt;" -}}
+{{- $word := `[\x{0600}-\x{06FF}][\x{0600}-\x{06FF}\x{060C}\x{061F}\x{0640}\x{064B}-\x{0652}\x{0660}-\x{0669}]*` -}}
+{{- $phrase := printf `%s(?: %s)*` $word $word -}}
+{{- $escaped = replaceRE $phrase "<bdi>$0</bdi>" $escaped -}}
+<pre tabindex="0" dir="ltr"><code class="language-text">{{ $escaped | safeHTML }}</code></pre>
+{{- else if $lang -}}
+{{- (transform.HighlightCodeBlock .).Wrapped -}}
+{{- else -}}
+{{- $escaped := replace $inner "&" "&amp;" -}}
+{{- $escaped = replace $escaped "<" "&lt;" -}}
+{{- $escaped = replace $escaped ">" "&gt;" -}}
+<pre tabindex="0"><code>{{ $escaped | safeHTML }}</code></pre>
+{{- end -}}

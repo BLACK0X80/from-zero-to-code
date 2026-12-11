@@ -46,18 +46,22 @@ SQL زي ما تطلب من طباخ. إنت بتقول «عايز طبق فيه
 
 ## الرسمة
 
-```text
-ترتيب الكتابة:
-  SELECT  →  FROM  →  JOIN  →  WHERE  →  GROUP BY  →  HAVING  →  ORDER BY  →  LIMIT
-
-ترتيب التنفيذ الحقيقي:
-  FROM  →  JOIN  →  WHERE  →  GROUP BY  →  HAVING  →  SELECT  →  ORDER BY  →  LIMIT
+| الخطوة | ترتيب الكتابة | ترتيب التنفيذ الحقيقي |
+| --- | --- | --- |
+| 1 | SELECT | FROM |
+| 2 | FROM | JOIN |
+| 3 | JOIN | WHERE |
+| 4 | WHERE | GROUP BY |
+| 5 | GROUP BY | HAVING |
+| 6 | HAVING | SELECT |
+| 7 | ORDER BY | ORDER BY |
+| 8 | LIMIT | LIMIT |
 
 الفرق ده بيشرح ليه:
-  - مينفعش تستخدم alias في WHERE
-  - HAVING بيشتغل بعد التجميع
-  - LIMIT بيقلل الشغل في الآخر
-```
+
+- مينفعش تستخدم `alias` في `WHERE`، لأن `SELECT` بتنفذ بعد `WHERE`.
+- `HAVING` بيشتغل بعد التجميع، عشان كده بيقدر يفلتر على نتايج `GROUP BY`.
+- `LIMIT` بيقلل الشغل في الآخر، مش في الأول.
 
 ## التتبع بالإيد
 

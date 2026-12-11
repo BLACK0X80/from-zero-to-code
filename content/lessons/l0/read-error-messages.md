@@ -38,14 +38,14 @@ description: "رسالة الخطأ مش عقاب، دي إحداثيات. هن�
 
 ## الرسمة
 
-```
-Traceback (most recent call last):          <- العنوان
-  File "app.py", line 8, in <module>        <- مكان النداء
-    total = price + quantity                <- الكود اللي فيه المشكلة
-TypeError: unsupported operand type(s)...   <- نوع الخطأ والسبب
-```
+| السطر في الرسالة | معناه |
+| --- | --- |
+| `Traceback (most recent call last)` | العنوان، بداية قايمة النداءات |
+| `File "app.py", line 8, in <module>` | مكان النداء، اسم الملف ورقم السطر |
+| `total = price + quantity` | الكود اللي فيه المشكلة |
+| `TypeError: unsupported operand...` | نوع الخطأ والسبب |
 
-اقرا من تحت لفوق: نوع الخطأ، بعدين الكود، بعدين السطر.
+اقرا من تحت لفوق: نوع الخطأ الأول، بعدين الكود، بعدين السطر اللي ناداه.
 
 ## التتبع بالإيد
 

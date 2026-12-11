@@ -1,11 +1,21 @@
-fix: every internal link dropped the base path and 404ed
+fix: repair lesson diagrams and drop theme credit from footer
 
-relURL and relLangURL strip a leading slash instead of prepending the base
-path, so a link built from "/lessons/" came out as /lessons/ rather than
-/from-zero-to-code/lessons/. On GitHub Pages the site lives under that
-subpath, so all 20 hardcoded links landed on 404: nav cards, level cards,
-the level test result link, and the 404 page itself.
+Diagrams inside lesson code blocks were collapsing into a single
+scrambled line. Two separate causes:
 
-Paths are now passed without the leading slash. The link checker also
-learns the difference: it strips the base path before resolving, flags
-links that omit it, and exits non-zero when either check fails.
+- An earlier inline-code fix put white-space normal and
+  overflow-wrap anywhere on .post-content code, which also hit
+  pre code and squashed the diagram whitespace. Scoped those
+  rules to inline code only and gave pre code white-space pre.
+- Arabic labels inside a pre get reordered by Chrome bidi, so
+  columns drifted even with whitespace intact. Added a
+  render-codeblock hook that wraps Arabic runs in bdi for plain
+  text blocks; highlighted blocks keep the default renderer.
+
+Seven diagrams put Arabic inside ASCII boxes, which can never
+align in a monospace fallback font, so they are now real tables.
+Four other wide diagrams were tightened so they read on 360px.
+Code font shrinks slightly on narrow screens.
+
+Also overrode the theme footer to drop the Powered by Hugo and
+pixel-blog-hugo credit lines and show the institute instead.

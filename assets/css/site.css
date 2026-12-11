@@ -664,6 +664,11 @@ html.theme-dark ::selection {
   font-family: var(--font-mono);
   font-size: 0.86rem;
   line-height: 1.7;
+  border: 0;
+  padding: 0;
+  display: block;
+  white-space: pre;
+  overflow-wrap: normal;
 }
 
 .post-content code {
@@ -2009,6 +2014,13 @@ a.featured__item:hover .featured__arrow {
 
   .game-shell__stage {
     padding: var(--space-2);
+  }
+}
+
+@media (max-width: 520px) {
+  .post-content pre code {
+    font-size: 0.7rem;
+    line-height: 1.6;
   }
 }
 
