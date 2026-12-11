@@ -1,21 +1,23 @@
-fix: repair lesson diagrams and drop theme credit from footer
+make the interactive blocks actually reachable from the lessons
 
-Diagrams inside lesson code blocks were collapsing into a single
-scrambled line. Two separate causes:
+The games and the playground shortcode already existed, but no lesson
+ever used them: all twelve games lived on /games/ only, and the
+playground was dead code. That made the whole "try it yourself" idea
+theoretical.
 
-- An earlier inline-code fix put white-space normal and
-  overflow-wrap anywhere on .post-content code, which also hit
-  pre code and squashed the diagram whitespace. Scoped those
-  rules to inline code only and gave pre code white-space pre.
-- Arabic labels inside a pre get reordered by Chrome bidi, so
-  columns drifted even with whitespace intact. Added a
-  render-codeblock hook that wraps Arabic runs in bdi for plain
-  text blocks; highlighted blocks keep the default renderer.
+- Wired each game into the lesson that teaches it, under a new
+  "جرّب بنفسك" section, with a line explaining what to watch for.
+- Rewrote the playground: it used to run Python through new Function,
+  which is JavaScript, so it silently produced garbage. It now just
+  copies the snippet and focuses the editor, and says plainly that
+  Python does not run in the browser.
+- Added playground blocks to six lessons where editing the code
+  teaches something.
+- Fixed the big-o legend contrast: the O(n^2) button used dark text
+  on #b13e53, which is 2.96:1. Each curve now carries its own ink
+  colour, so the darkest swatch gets light text.
+- Gave the playground textarea unicode-bidi plaintext so Arabic
+  strings inside the code no longer read backwards.
 
-Seven diagrams put Arabic inside ASCII boxes, which can never
-align in a monospace fallback font, so they are now real tables.
-Four other wide diagrams were tightened so they read on 360px.
-Code font shrinks slightly on narrow screens.
-
-Also overrode the theme footer to drop the Powered by Hugo and
-pixel-blog-hugo credit lines and show the institute instead.
+Verified: 19 lessons now have hands-on blocks, all initialise, the
+games page is back to 100 accessibility, crawl of 115 pages clean.

@@ -1311,6 +1311,7 @@ a.featured__item:hover .featured__arrow {
   line-height: 1.6;
   direction: ltr;
   text-align: left;
+  unicode-bidi: plaintext;
   resize: vertical;
 }
 

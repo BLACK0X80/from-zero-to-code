@@ -18,12 +18,12 @@
   }
 
   var CURVES = [
-    { id: "O(1)", color: "#73eff7", fn: function () { return 1; } },
-    { id: "O(log n)", color: "#41a6f6", fn: function (n) { return Math.log2(n); } },
-    { id: "O(n)", color: "#38b764", fn: function (n) { return n; } },
-    { id: "O(n log n)", color: "#ffcd75", fn: function (n) { return n * Math.log2(n); } },
-    { id: "O(n²)", color: "#b13e53", fn: function (n) { return n * n; } },
-    { id: "O(2ⁿ)", color: "#f4f4f4", fn: function (n) { return Math.pow(2, n); } }
+    { id: "O(1)", color: "#73eff7", ink: "#1a1c2c", fn: function () { return 1; } },
+    { id: "O(log n)", color: "#41a6f6", ink: "#1a1c2c", fn: function (n) { return Math.log2(n); } },
+    { id: "O(n)", color: "#38b764", ink: "#1a1c2c", fn: function (n) { return n; } },
+    { id: "O(n log n)", color: "#ffcd75", ink: "#1a1c2c", fn: function (n) { return n * Math.log2(n); } },
+    { id: "O(n²)", color: "#b13e53", ink: "#f4f4f4", fn: function (n) { return n * n; } },
+    { id: "O(2ⁿ)", color: "#f4f4f4", ink: "#1a1c2c", fn: function (n) { return Math.pow(2, n); } }
   ];
 
   function init(shell) {
@@ -63,7 +63,7 @@
         });
         btn.style.borderColor = curve.color;
         if (active) btn.style.background = curve.color;
-        btn.style.color = active ? "#1a1c2c" : curve.color;
+        btn.style.color = active ? curve.ink : curve.color;
         legend.appendChild(btn);
       });
       stage.appendChild(legend);

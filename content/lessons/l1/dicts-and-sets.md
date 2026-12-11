@@ -153,6 +153,15 @@ print(len(unique))
 
 السطر `counts.get(word, 0) + 1` هو أهم نمط في القواميس: عدّ التكرار. هتشوفه في كل حاجة من تحليل النصوص لحد الـ Logs.
 
+{{< playground title="جرّب القاموس بنفسك" >}}
+grades = {"أحمد": 90, "سارة": 85, "علي": 70}
+grades["منى"] = 95
+print(grades["سارة"])
+print(grades.get("خالد", 0))
+for name, score in grades.items():
+    print(name, score)
+{{< /playground >}}
+
 ## التعقيد
 
 | العملية | المتوسط | الأسوأ |

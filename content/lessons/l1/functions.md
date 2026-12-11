@@ -152,6 +152,16 @@ show_rect(5, 2)
 
 `f"..."` هي f-string، بتسمح بكتابة متغيرات جوه النص بأقواس معقوفة.
 
+{{< playground title="جرّب الدالة بنفسك" >}}
+def area(width, height):
+    if width <= 0 or height <= 0:
+        raise ValueError("الأبعاد لازم تكون موجبة")
+    return width * height
+
+print(area(3, 4))
+print(area(5, 2))
+{{< /playground >}}
+
 ## التعقيد
 
 استدعاء الدالة نفسه بيكلف وقت بسيط جداً (microseconds). لكنه مش مجاني.

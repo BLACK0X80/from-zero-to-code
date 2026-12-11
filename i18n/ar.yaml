@@ -418,3 +418,10 @@
   translation: "مفتوحة"
 - id: glossaryEmpty
   translation: "مفيش مصطلح بالاسم ده، جرّب كلمة تانية أو امسح البحث."
+
+- id: playgroundCopyRun
+  translation: "انسخ وشغّل"
+- id: playgroundNote
+  translation: "الكود ده بايثون، مش بيشتغل جوه المتصفح. انسخه وحطه في محررك أو شغّله في الطرفية."
+- id: tryYourself
+  translation: "جرّب بنفسك"

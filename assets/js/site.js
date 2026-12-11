@@ -114,25 +114,19 @@
       var shell = runBtn.closest(".playground");
       if (!shell) return;
       var codeArea = shell.querySelector("textarea");
-      var out = shell.querySelector(".playground__out");
-      if (!codeArea || !out) return;
-      var logs = [];
-      var fakeConsole = {
-        log: function () {
-          logs.push(Array.prototype.slice.call(arguments).map(function (v) {
-            return typeof v === "object" ? JSON.stringify(v) : String(v);
-          }).join(" "));
-        }
-      };
-      try {
-        var runner = new Function("console", '"use strict";\n' + codeArea.value);
-        runner(fakeConsole);
-        out.textContent = logs.length ? logs.join("\n") : "تم التنفيذ بدون أي طباعة.";
-        out.removeAttribute("data-error");
-      } catch (err) {
-        out.textContent = String(err && err.message ? err.name + ": " + err.message : err);
-        out.setAttribute("data-error", "true");
+      if (!codeArea) return;
+      var helper = shell.querySelector("[data-playground-note]");
+      if (helper) helper.hidden = false;
+      var copy = shell.querySelector("[data-playground-copy]");
+      if (copy && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(codeArea.value).then(function () {
+          var original = copy.textContent;
+          copy.textContent = shell.getAttribute("data-copied-label") || original;
+          setTimeout(function () { copy.textContent = original; }, 1500);
+        }, function () {});
       }
+      codeArea.focus();
+      codeArea.select();
     });
   }
 

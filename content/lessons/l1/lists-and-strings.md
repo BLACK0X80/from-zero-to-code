@@ -158,6 +158,15 @@ print(text.replace("عالم", "دنيا"))
 
 `sort()` بترتّب حسب ترتيب الحروف في Unicode، وده مش دايماً منطقي للعربي. للترتيب الأبجدي العربي محتاج مكتبة زي `pyarabic`.
 
+{{< playground title="جرّب القايمة بنفسك" >}}
+items = [3, 8, 1, 9, 4]
+items.append(7)
+print(items)
+print(sorted(items))
+print(items[0], items[-1])
+print(len(items))
+{{< /playground >}}
+
 ## التعقيد
 
 | العملية | التعقيد |

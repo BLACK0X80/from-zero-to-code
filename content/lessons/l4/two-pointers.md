@@ -203,6 +203,25 @@ print(merge_sorted([1, 4, 7], [2, 3, 9]))
 
 `merge_sorted` هي قلب Merge Sort. `move_zeros` بتستخدم المؤشرين من نفس الاتجاه، وبتحافظ على ترتيب غير الأصفار.
 
+{{< playground title="جرّب المؤشرين بنفسك" >}}
+values = [1, 3, 5, 7, 9, 11, 15]
+target = 9
+
+low = 0
+high = len(values) - 1
+while low < high:
+    total = values[low] + values[high]
+    if total == target:
+        print("لقيناه:", values[low], values[high])
+        break
+    if total < target:
+        low += 1
+    else:
+        high -= 1
+else:
+    print("مفيش زوج")
+{{< /playground >}}
+
 ## التعقيد
 
 | العملية | الوقت | الذاكرة |

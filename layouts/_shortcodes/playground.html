@@ -1,14 +1,13 @@
 {{- $title := .Get "title" | default (i18n "playground") -}}
 {{- $lang := .Get "lang" | default "python" -}}
-{{- $code := .Inner | default "print(\"أهلاً\")" -}}
-<div class="playground">
+{{- $code := trim .Inner "\r\n" -}}
+<div class="playground" data-copied-label="{{ i18n "copied" }}">
   <div class="playground__head">
     <span>{{ $title }}</span>
-    <button type="button" class="btn btn--small" data-playground-run>{{ i18n "gamePlay" }}</button>
+    <button type="button" class="btn btn--small" data-playground-run>{{ i18n "playgroundCopyRun" }}</button>
   </div>
   <div class="playground__body">
     <textarea spellcheck="false" aria-label="{{ $title }}" data-lang="{{ $lang }}">{{ $code }}</textarea>
-    <p class="lesson-facts__label">{{ i18n "gameNote" }}</p>
-    <pre class="playground__out" aria-live="polite"></pre>
+    <p class="playground__note" data-playground-note hidden>{{ i18n "playgroundNote" }}</p>
   </div>
 </div>
