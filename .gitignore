@@ -4,3 +4,5 @@ resources/
 node_modules/
 .DS_Store
 Thumbs.db
+tools/_*.py
+tools/_*.txt
