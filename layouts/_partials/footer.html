@@ -12,6 +12,8 @@
       </a>
       {{ end }}
     </div>
-    <p class="footer-note">{{ site.Params.institute }}</p>
+    <p class="footer-note">{{ i18n "footerDisclaimer" }}</p>
+    <p class="footer-note footer-note--muted">{{ i18n "footerProgress" }}: <a href="{{ "dashboard/" | relLangURL }}">{{ i18n "dashboardTitle" }}</a></p>
+    {{ with site.Params.institute }}<p class="footer-note footer-note--muted">{{ i18n "footerInstitute" }}: {{ . }}</p>{{ end }}
   </div>
 </footer>

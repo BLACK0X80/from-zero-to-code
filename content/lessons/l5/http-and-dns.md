@@ -2,7 +2,7 @@
 title: "HTTP وDNS"
 level: "L5"
 weight: 5
-date: 2026-06-12
+date: 2026-12-09
 tags: ["networks"]
 description: "HTTP هو لغة الويب. وDNS هو دفتر العناوين اللي بيخليك تكتب اسم بدل رقم. الاتنين بتبدأ منهم كل حاجة على الإنترنت."
 ---

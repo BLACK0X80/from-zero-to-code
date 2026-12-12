@@ -2,7 +2,7 @@
 title: "Boss Fight: تحدي البايت"
 level: "L0"
 weight: 8
-date: 2026-01-19
+date: 2026-12-09
 tags: ["fundamentals"]
 boss: true
 description: "من غير شرح جديد. هنا بتستخدم كل اللي اتعلمته في L0 على مسألة واحدة كبيرة."

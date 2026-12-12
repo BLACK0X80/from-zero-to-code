@@ -457,3 +457,65 @@
   translation: "خطأ"
 - id: tryYourself
   translation: "جرّب بنفسك"
+- id: footerDisclaimer
+  translation: "مبادرة طلابية مقترحة، مش صادرة عن المعهد ولا معتمدة منه."
+- id: footerInstitute
+  translation: "الجهة اللي المبادرة موجّهة لطلابها"
+- id: footerProgress
+  translation: "تقدمك"
+- id: dashboardTitle
+  translation: "لوحة التقدم"
+- id: gamesTitle
+  translation: "الألعاب التفاعلية"
+- id: levelTestTitle
+  translation: "حدد مستواك"
+- id: aboutIntro
+  translation: "إيه المبادرة، ومين وراها، وحدود المحتوى."
+- id: aboutWhatTitle
+  translation: "إيه المبادرة"
+- id: aboutWhoTitle
+  translation: "مين عملها"
+- id: aboutStatusTitle
+  translation: "وضع المبادرة الرسمي"
+- id: aboutReviewTitle
+  translation: "المراجعة الأكاديمية"
+- id: aboutReportTitle
+  translation: "إزاي تبلغ عن غلطة"
+- id: aboutSourcesTitle
+  translation: "المراجع"
+- id: aboutLicenseTitle
+  translation: "الرخصة"
+- id: reviewedBadge
+  translation: "لم تتم مراجعته أكاديميا بعد"
+- id: aboutStatusText
+  translation: "المحتوى ده شغل طلابي. المعهد مش طرف فيه، ومش راجع المحتوى ولا وافق عليه. أي أخطاء هنا مسؤولية اللي كتبوه، مش مسؤولية المعهد."
+- id: aboutAudienceText
+  translation: "طالب في أول سنة، أو طالب خلص ثانوي وحاسس إن الكمبيوتر حاجة تانية غير اللي بيدرسه. مفيش افتراض إنك بتعرف إنجليزي ولا رياضة ولا كود. لو بتعرف حاجة من دول، هتعدي على جزء منها بسرعة وهتستفيد من الباقي."
+- id: aboutReviewText
+  translation: "الدروس اتكتبت بمجهود طلابي، ومحدش من أهل التخصص راجعها مراجعة أكاديمية رسمية لسه. كل درس عليه شارة «لم تتم مراجعته أكاديميا بعد» لحد ما معيد أو مدرس يراجعه ويشيلها بنفسه."
+- id: aboutReviewHow
+  translation: "خطوات المراجعة لمعيد مشروحة في <span dir=\"ltr\">README.md</span> في الريبو: اقرأ الدرس، شغّل الكود، صحّح اللي محتاج تصحيح، وبعدين غيّر <span dir=\"ltr\">reviewed: false</span> لـ <span dir=\"ltr\">true</span>."
+- id: aboutReportText
+  translation: "لو لقيت غلطة، أو مثال مش شغال، أو جملة مش واضحة، افتح Issue في الريبو: <a href=\"https://github.com/BLACK0X80/from-zero-to-code/issues\" rel=\"noopener\">github.com/BLACK0X80/from-zero-to-code/issues</a>. اكتب اسم الدرس والجملة أو الكود اللي فيه المشكلة، ولو تقدر اكتب التصحيح المقترح."
+- id: aboutSourcesText
+  translation: "قائمة المراجع المقترحة موجودة في صفحة المراجع، ومعاها سجل تحقق من حالة كل رابط ورخصته. القائمة دي للاستزادة، مش إثبات إن الدروس اتنقلت منها."
+- id: aboutSourcesLink
+  translation: "صفحة المراجع"
+- id: sourcesCheckTitle
+  translation: "سجل التحقق"
+- id: sourcesCheckText
+  translation: "كل رابط في القائمة اتفحص بتاريخ محدد، وحالة الرد والرخصة مسجلين. اللي رخصته مش معلنة على الموقع مكتوب عنده «راجع الرخصة من الموقع»."
+- id: sourcesCheckLink
+  translation: "افتح سجل التحقق الكامل"
+- id: solutionTitle
+  translation: "الحل"
+- id: solutionShow
+  translation: "شوف الحل"
+- id: solutionHide
+  translation: "اقفل الحل"
+- id: furtherReading
+  translation: "للاستزادة"
+- id: furtherReadingNote
+  translation: "روابط عامة للتوسع، مش مصادر نقل منها الدرس."
+
+

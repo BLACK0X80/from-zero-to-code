@@ -2,7 +2,7 @@
 title: "Boss Fight: مسابقة داخلية"
 level: "L4"
 weight: 23
-date: 2026-06-02
+date: 2026-12-09
 tags: ["algorithms"]
 boss: true
 description: "خمس مسائل بمستويات مختلفة تحت وقت. هنا بتثبت إنك بتختار الخوارزمية الصح، مش إنك بتحفظها. مفيش شرح جديد."

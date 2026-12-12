@@ -1,0 +1,18 @@
+{{ define "main" }}
+  <header class="section-head">
+    <div>
+      <h1>{{ .Title }}</h1>
+      <p class="section-head__more">{{ .Description }}</p>
+    </div>
+  </header>
+
+  <div class="post-content">
+    {{ readFile "sources.md" | replaceRE `(?m)^#\s+` "## " | markdownify }}
+  </div>
+
+  <div class="lesson-box lesson-box--summary">
+    <p class="lesson-box__title">{{ i18n "sourcesCheckTitle" }}</p>
+    <p>{{ i18n "sourcesCheckText" }}</p>
+    <p><a href="https://github.com/BLACK0X80/from-zero-to-code/blob/main/sources-check.md" rel="noopener">{{ i18n "sourcesCheckLink" }}</a></p>
+  </div>
+{{ end }}

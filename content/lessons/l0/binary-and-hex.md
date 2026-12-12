@@ -2,7 +2,7 @@
 title: "Binary وHex من غير رعب"
 level: "L0"
 weight: 2
-date: 2026-01-07
+date: 2026-12-11
 tags: ["fundamentals", "math"]
 description: "ليه الكمبيوتر بيفهم 0 و1 بس، وإزاي تكتب أي رقم بيهم، وإزاي الـ Hex بيختصر عليك."
 ---

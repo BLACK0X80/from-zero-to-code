@@ -2,7 +2,7 @@
 title: "Bellman-Ford وFloyd-Warshall"
 level: "L4"
 weight: 16
-date: 2026-05-19
+date: 2026-12-09
 tags: ["algorithms", "graphs"]
 description: "Bellman-Ford بيتحمل الأوزان السالبة ويكشف الدوائر السالبة. Floyd-Warshall بيطلع أقصر مسار بين كل زوجين في سطور."
 ---

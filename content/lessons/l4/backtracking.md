@@ -2,7 +2,7 @@
 title: "Backtracking"
 level: "L4"
 weight: 11
-date: 2026-05-09
+date: 2026-12-09
 tags: ["algorithms"]
 description: "Backtracking بتبني الحل خطوة خطوة، ولو الطريق وصل لسد، بترجع خطوة وتجرب غيرها. قوة البحث مع شوية ذكاء."
 ---

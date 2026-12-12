@@ -2,7 +2,7 @@
 title: "Trie ومطابقة النصوص"
 level: "L4"
 weight: 20
-date: 2026-05-27
+date: 2026-12-09
 tags: ["algorithms", "strings"]
 description: "Trie شجرة الحروف، بتخليك تلاقي كلمة من نص في وقت طول الكلمة، مش عدد الكلمات. منها جاي الـ Autocomplete."
 ---

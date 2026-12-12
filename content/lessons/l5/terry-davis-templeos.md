@@ -2,7 +2,7 @@
 title: "درس خاص: Terry Davis وTempleOS"
 level: "L5"
 weight: 12
-date: 2026-06-26
+date: 2026-12-09
 tags: ["systems", "history"]
 description: "واحد كتب نظام تشغيل كامل لوحده: 100 ألف سطر، من الصفر، بلا مكتبات. القصة فيها درس تقني كبير، ودرس إنساني أكبر."
 ---

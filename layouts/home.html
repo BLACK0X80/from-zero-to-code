@@ -77,11 +77,11 @@
   {{ with where $allLessons "Params.draft" false }}
   <section class="home-section">
     <div class="section-head">
-      <h2>{{ i18n "latestPosts" }}</h2>
+      <h2>{{ i18n "startHere" }}</h2>
       <a class="section-head__more" href="{{ "lessons/" | relLangURL }}">{{ i18n "allPosts" }} ←</a>
     </div>
     <ul class="post-list">
-      {{ range first (site.Params.homePosts | default 6) . }}
+      {{ range first (site.Params.homePosts | default 6) .ByWeight }}
         {{ partial "post-card.html" (dict "page" . "level" 3) }}
       {{ end }}
     </ul>

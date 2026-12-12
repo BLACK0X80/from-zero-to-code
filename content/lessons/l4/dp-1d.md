@@ -2,7 +2,7 @@
 title: "Dynamic Programming: بعد واحد"
 level: "L4"
 weight: 12
-date: 2026-05-11
+date: 2026-12-11
 tags: ["algorithms", "dp"]
 description: "DP بتحفظ نتايج المسائل الفرعية عشان ما تحسبهاش مرتين. الفكرة مش صعبة، الصعبة إنك تلاقي «المسألة الفرعية» الصح."
 ---

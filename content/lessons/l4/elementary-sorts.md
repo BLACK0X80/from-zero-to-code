@@ -2,7 +2,7 @@
 title: "Bubble وSelection وInsertion"
 level: "L4"
 weight: 4
-date: 2026-04-25
+date: 2026-12-11
 tags: ["algorithms", "sorting"]
 description: "ثلاث خوارزميات ترتيب بسيطة، كلها O(n²)، لكن كل واحدة بتعلّمك فكرة مختلفة. وInsertion بتغلب الكبار على البيانات الصغيرة."
 ---

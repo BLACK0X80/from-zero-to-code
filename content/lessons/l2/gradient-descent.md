@@ -2,7 +2,7 @@
 title: "Gradient Descent بالإيد"
 level: "L2"
 weight: 18
-date: 2026-03-24
+date: 2026-12-09
 tags: ["math", "ai", "calculus"]
 description: "أشهر خوارزمية في التعلم الآلي، مبنية على فكرة واحدة: امشي عكس الميل. هنا بتنفذها بنفسك من غير مكتبة."
 ---

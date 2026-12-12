@@ -2,7 +2,7 @@
 title: "Boss Fight: إثبات + Bayes + Gradient"
 level: "L2"
 weight: 19
-date: 2026-03-26
+date: 2026-12-09
 tags: ["math", "proof", "probability"]
 boss: true
 description: "آخر محطة في L2. مسألة مركبة بتجمع إثبات، واحتمال شرطي، ونزول بالميل. مفيش شرح جديد هنا، ده تطبيق."

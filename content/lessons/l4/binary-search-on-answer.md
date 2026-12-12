@@ -2,7 +2,7 @@
 title: "Binary Search on Answer"
 level: "L4"
 weight: 3
-date: 2026-04-23
+date: 2026-12-09
 tags: ["algorithms", "search"]
 description: "أقوى استخدام للبحث الثنائي مش على مصفوفة. هو على الإجابة نفسها: لما تقدر تجرب قيمة وتقول «دي كفاية ولا لأ»."
 ---

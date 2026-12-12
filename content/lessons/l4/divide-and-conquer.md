@@ -2,7 +2,7 @@
 title: "Divide and Conquer"
 level: "L4"
 weight: 9
-date: 2026-05-05
+date: 2026-12-09
 tags: ["algorithms"]
 description: "قسّم المسألة لنصين، حل كل نص، وادمج. الفكرة دي ورا Merge Sort والبحث الثنائي وFast Exponentiation."
 ---

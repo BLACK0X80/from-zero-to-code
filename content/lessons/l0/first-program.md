@@ -2,7 +2,7 @@
 title: "أول برنامج والـ Terminal"
 level: "L0"
 weight: 5
-date: 2026-01-13
+date: 2026-12-12
 tags: ["tools", "python"]
 description: "من أول سطر لبرنامج بياخد مدخل ويطلع ناتج، وإزاي تستخدم الـ Terminal من غير ما تخاف منه."
 ---

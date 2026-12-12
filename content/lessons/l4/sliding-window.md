@@ -2,7 +2,7 @@
 title: "Sliding Window"
 level: "L4"
 weight: 7
-date: 2026-05-01
+date: 2026-12-09
 tags: ["algorithms"]
 description: "لما بتسأل عن «أفضل جزء متصل» في البيانات، النافذة المنزلقة بتحوّل O(n²) لـ O(n) بحركة واحدة لكل عنصر."
 ---

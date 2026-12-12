@@ -2,7 +2,7 @@
 title: "Boss Fight: قرار التصميم"
 level: "L3"
 weight: 11
-date: 2026-04-17
+date: 2026-12-09
 tags: ["data-structures"]
 boss: true
 description: "مشكلة واحدة، خمس حلول. هنا بتختار الهيكل وتبرر بالتعقيد، مش بالراحة. مفيش شرح جديد."

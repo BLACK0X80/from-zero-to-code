@@ -2,7 +2,7 @@
 title: "Segment Tree"
 level: "L4"
 weight: 21
-date: 2026-05-29
+date: 2026-12-09
 tags: ["algorithms"]
 description: "لما البيانات بتتغير والاستعلامات نطاقات، Segment Tree بيديك الاتنين في O(log n)."
 ---

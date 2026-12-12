@@ -2,7 +2,7 @@
 title: "النصوص والألوان: ASCII وUnicode وRGB"
 level: "L0"
 weight: 3
-date: 2026-01-09
+date: 2026-12-10
 tags: ["fundamentals"]
 description: "إزاي حرف عربي بقى رقم، وإزاي لون بقى ثلاثة أرقام. الفكرة واحدة: اتفقنا على جدول."
 ---

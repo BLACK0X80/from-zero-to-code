@@ -2,7 +2,7 @@
 title: "Two Pointers"
 level: "L4"
 weight: 6
-date: 2026-04-29
+date: 2026-12-11
 tags: ["algorithms"]
 description: "مؤشرين بيمشوا على البيانات بدل حلقة متداخلة. الفكرة بسيطة، لكنها بتحوّل O(n²) لـ O(n) في مسائل كتير."
 ---

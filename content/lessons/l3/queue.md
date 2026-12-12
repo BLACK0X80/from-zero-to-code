@@ -2,7 +2,7 @@
 title: "Queue"
 level: "L3"
 weight: 4
-date: 2026-04-03
+date: 2026-12-11
 tags: ["data-structures"]
 description: "Queue هو أول واحد يدخل أول واحد يخرج. منه جاي كل نظام بيوزّع شغل بالعدل، ومنه جاي الـ BFS والـ Buffers."
 ---

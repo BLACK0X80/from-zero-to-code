@@ -2,7 +2,7 @@
 title: "طريق ECPC"
 level: "L6"
 weight: 10
-date: 2026-07-19
+date: 2026-12-09
 tags: ["career", "competitive"]
 description: "ECPC مسابقة البرمجة المصرية. مش للعباقرة بس. هي طريق طويل، وله خريطة، وكل خطوة فيه بتعلمك حاجة تنفع في الشغل."
 ---

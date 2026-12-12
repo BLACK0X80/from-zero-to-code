@@ -2,7 +2,7 @@
 title: "Union Find"
 level: "L4"
 weight: 19
-date: 2026-05-25
+date: 2026-12-09
 tags: ["algorithms"]
 description: "Union-Find بيعرفك بسرعة: العنصرين دول في نفس المجموعة ولا لأ؟ ومع Path Compression بيبقى أسرع من أي هيكل تاني."
 ---

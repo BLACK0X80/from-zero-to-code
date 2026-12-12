@@ -2,7 +2,7 @@
 title: "Minimum Spanning Tree"
 level: "L4"
 weight: 17
-date: 2026-05-21
+date: 2026-12-09
 tags: ["algorithms", "graphs"]
 description: "MST هي أقل شبكة بتربط كل العقد بدون دوائر. Kruskal بياخد أرخص ضلع، وPrim بيكبر الشجرة من عقدة."
 ---
