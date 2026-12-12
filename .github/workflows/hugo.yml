@@ -23,6 +23,8 @@ jobs:
           submodules: recursive
           fetch-depth: 0
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3
         with:
