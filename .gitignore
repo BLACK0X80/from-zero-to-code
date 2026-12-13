@@ -6,3 +6,4 @@ node_modules/
 Thumbs.db
 tools/_*.py
 tools/_*.txt
+tools/_solutions/
