@@ -1,0 +1,18 @@
+{{- $panelID := printf "solution-%s" (substr (md5 .Inner) 0 8) -}}
+{{- $show := .Get "show" | default (i18n "solutionShow") -}}
+{{- $hide := .Get "hide" | default (i18n "solutionHide") -}}
+{{- $title := .Get "title" | default (i18n "solutionTitle") -}}
+<div class="explain-switch solution-switch">
+  <button type="button" class="btn btn--small btn--ghost" data-explain-toggle="{{ $panelID }}" data-explain-show="{{ $show }}" data-explain-hide="{{ $hide }}" aria-expanded="false" aria-controls="{{ $panelID }}">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true" focusable="false">
+      <path d="M9 18h6"></path>
+      <path d="M10 21h4"></path>
+      <path d="M12 3a6 6 0 0 0-3.5 10.9V15h7v-1.1A6 6 0 0 0 12 3z"></path>
+    </svg>
+    <span class="solution-switch__label">{{ $show }}</span>
+  </button>
+  <div class="explain-panel solution-panel" id="{{ $panelID }}" hidden>
+    <p class="solution-panel__title">{{ $title }}</p>
+    {{ .Inner | markdownify }}
+  </div>
+</div>

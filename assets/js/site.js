@@ -42,6 +42,12 @@
       var isOpen = panel.classList.toggle("is-open");
       panel.hidden = !isOpen;
       trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      var label = trigger.querySelector(".solution-switch__label");
+      if (label) {
+        var show = trigger.getAttribute("data-explain-show");
+        var hide = trigger.getAttribute("data-explain-hide");
+        if (show && hide) label.textContent = isOpen ? hide : show;
+      }
     });
   }
 
