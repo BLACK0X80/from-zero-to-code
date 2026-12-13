@@ -111,7 +111,7 @@ description: "نظام التشغيل هو الطبقة اللي بينك وبي
 
 **المقاطعات (Interrupts):** لما جهاز بيحتاج انتباه (زي ضغطة كيبورد)، بيبعت مقاطعة. المعالج بيوقف اللي بيعمله، بينفذ معالج المقاطعة (Interrupt Handler)، وبعدها بيكمل.
 
-**Scheduling (الجدولة):** الـ Kernel بتقرر أي عملية تشتغل دلوقتي. فيه خوارزميات كتير: Round Robin، Priority، CFS (في Linux).
+**Scheduling (الجدولة):** الـ Kernel بتقرر أي عملية تشتغل دلوقتي. فيه خوارزميات كتير: Round Robin، Priority، وEEVDF (بقت المجدول الافتراضي في Linux من إصدار 6.6، وبنت فوق فكرة CFS اللي كان قبلها).
 
 **Virtual Memory:** كل عملية بتشوف ذاكرة كاملة خاصة بيها، والـ Kernel بتحوّل العناوين الفعلية. ده اللي بيمنع عملية من إنها تقرا ذاكرة عملية تانية.
 
@@ -133,7 +133,10 @@ import sys
 def show_environment():
     print("PID:", os.getpid())
     print("Parent PID:", os.getppid())
-    print("User ID:", os.getuid())
+    if hasattr(os, "getuid"):
+        print("User ID:", os.getuid())
+    else:
+        print("User ID: مش متاح على النظام ده")
     print("Current Directory:", os.getcwd())
 
 
@@ -151,7 +154,7 @@ def demonstrate_syscalls():
     finally:
         os.close(descriptor)
 
-    print("اقرو:", data.decode("utf-8").strip())
+    print("اللي اقرا:", data.decode("utf-8").strip())
     os.remove(path)
 
 
@@ -173,6 +176,8 @@ if __name__ == "__main__":
 ```
 
 `os.open`, `os.read`, `os.write`, `os.close` هي أوامر مباشرة لنظام التشغيل. `open()` العادية في بايثون بتبني فوقهم buffering.
+
+`os.getuid()` مش موجودة على Windows أصلاً (مفهوم الـ UID مش موجود في نظام ويندوز بنفس الشكل)، عشان كده بنسأل بـ `hasattr` قبل ما نستخدمها. من غير الشرط ده، البرنامج بيرمي `AttributeError` على ويندوز.
 
 `os.fork()` بتعمل نسخة من العملية الحالية. مش موجودة على Windows، عشان كده فيه شرط `sys.platform`.
 
@@ -205,7 +210,9 @@ if __name__ == "__main__":
 - فهم أي crash أو deadlock في الإنتاج.
 
 {{< bit state="thinking" >}}
-سؤال يفرّقك: ليه البرامج مابتقدرش تكتب في ذاكرة بعض؟ لأن كل عملية ليها Virtual Address Space خاص، والـ Kernel بتترجم العناوين. لو برنامج كتب على عنوان، الـ Kernel بتحوّله لمكان في ذاكرته هو. لما يحاول يوصل لذاكرة برنامج تاني، الـ MMU بيرفض ويعمل Page Fault. الحماية دي في الهاردوير، مش في الكود.
+سؤال يفرّقك: ليه البرامج مابتقدرش تكتب في ذاكرة بعض؟ لأن كل عملية ليها Virtual Address Space خاص، والـ Kernel بتترجم العناوين من خلال الـ Page Tables. لو برنامج كتب على عنوان، الـ MMU بترجمه لمكان في ذاكرته هو. لما يحاول يوصل لذاكرة برنامج تاني، مفيش ترجمة صالحة، فالـ MMU بترفض وبتعمل Page Fault، والـ Kernel بتقرر: تقتل العملية أو ترمي استثناء.
+
+الـ MMU جزء من المعالج، فالقرار اللحظي (الرفض) بالفعل في الهاردوير. بس سياسة إيه المسموح ومن مسموح له، دي الـ Kernel اللي بتحددها وبتكتبها في الـ Page Tables. يعني القرار السريع Hardware، لكن الإعداد والسياسة Software.
 {{< /bit >}}
 
 {{< quiz title="كويز الدرس" >}}
