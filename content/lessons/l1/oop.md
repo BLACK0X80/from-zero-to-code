@@ -209,6 +209,134 @@ print(d)
 
 **تحدي:** اعمل كلاس `Shape`، وكلاسات `Circle` و`Rectangle` بترث منه، وكل واحدة بتحسب مساحتها. اطبع مساحة كل الأشكال في قائمة واحدة.
 
+{{< solution >}}
+
+**سهل:**
+
+```python
+class Student:
+    def __init__(self, name, grade):
+        self.name = name
+        self.grade = grade
+
+    def rating(self):
+        if self.grade >= 90:
+            return "امتياز"
+        if self.grade >= 80:
+            return "جيد جداً"
+        if self.grade >= 70:
+            return "جيد"
+        if self.grade >= 60:
+            return "مقبول"
+        return "راسب"
+
+
+for name, grade in [("أحمد", 92), ("سارة", 85), ("محمد", 71), ("ليلى", 65), ("علي", 40)]:
+    student = Student(name, grade)
+    print(student.name, student.rating())
+```
+
+الناتج:
+```text
+أحمد امتياز
+سارة جيد جداً
+محمد جيد
+ليلى مقبول
+علي راسب
+```
+
+الترتيب تنازلي من الأعلى. لو بدأت بـ `>= 60`، كل الدرجات هتطلع "مقبول" لأن 92 برضه أكبر من 60. ده أشهر خطأ في سلاسل `if` المرتبة.
+
+`return` بتوقف الدالة، فمش محتاج `elif`. لو استخدمت `elif` برضه شغال، بس `return` أوضح إن كل فرع بينهي الشغل.
+
+**متوسط:**
+
+```python
+class BankAccount:
+    def __init__(self, balance=0):
+        self.balance = balance
+
+    def deposit(self, amount):
+        if amount <= 0:
+            return "مبلغ غير صالح"
+        self.balance += amount
+        return self.balance
+
+    def withdraw(self, amount):
+        if amount <= 0:
+            return "مبلغ غير صالح"
+        if amount > self.balance:
+            return "الرصيد مش كفاية"
+        self.balance -= amount
+        return self.balance
+
+
+account = BankAccount(100)
+print(account.deposit(50))
+print(account.withdraw(200))
+print(account.withdraw(30))
+print(account.balance)
+```
+
+الناتج `150` و`الرصيد مش كفاية` و`120` و`120`.
+
+أهم سطر هو `if amount > self.balance` **قبل** الخصم. لو خصمت الأول وبعدين تحققت، الرصيد هيبقى سالب، وممكن يفضل سالب لو نسيت ترجعه.
+
+لاحظ التحقق `amount <= 0` في الدالتين. من غيره، `withdraw(-50)` كانت هتزود الرصيد! ده مش خطأ نظري، ده ثغرة حقيقية بتتكرر في أنظمة الدفع.
+
+فيه أكتر من تصميم. ممكن ترمي استثناء (`ValueError`) بدل ما ترجع نص، وده أنضف لو الكود اللي بيستخدم الكلاس محتاج يتعامل مع الفشل بالكود مش بالرسالة.
+
+**تحدي:**
+
+```python
+import math
+
+
+class Shape:
+    def area(self):
+        raise NotImplementedError("كل شكل لازم يحسب مساحته")
+
+
+class Circle(Shape):
+    def __init__(self, radius):
+        self.radius = radius
+
+    def area(self):
+        return math.pi * self.radius ** 2
+
+
+class Rectangle(Shape):
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+
+    def area(self):
+        return self.width * self.height
+
+
+shapes = [Circle(2), Rectangle(3, 4), Circle(1)]
+for shape in shapes:
+    print(type(shape).__name__, round(shape.area(), 2))
+
+print("المجموع:", round(sum(shape.area() for shape in shapes), 2))
+```
+
+الناتج:
+```text
+Circle 12.57
+Rectangle 12
+Circle 3.14
+المجموع: 27.71
+```
+
+تحقق: مساحة الدايرة بنص قطر 2 = `π × 4 ≈ 12.57`، والدايرة بنص 1 = `π ≈ 3.14`، والمستطيل 3×4 = 12. المجموع `12.57 + 12 + 3.14 = 27.71`.
+
+الفايدة الحقيقية من الوراثة هنا إن الحلقة مش عارفة نوع الشكل. بتنده `shape.area()` وكل كلاس بيعرف يعملها إزاي. ده اسمه **Polymorphism**، وهو اللي بيخليك تضيف `Triangle` بعدين من غير ما تلمس الحلقة.
+
+`Shape.area` بترمي `NotImplementedError` مش بترجع `0`. لو رجعت `0`، هتخبي غلطة: هتحسب مجموع ناقص من غير ما تحس. الاستثناء بيوقفك على طول.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - أي إطار عمل (Django, Flask) مبني على كلاسات.

@@ -141,6 +141,94 @@ print("السن كنص:", text_age + " سنة")
 
 **تحدي:** خد رقم عشري، واطبع الجزء الصحيح والكسر منفصلين، بعدين أعد تجميعهم وقارن بالأصل.
 
+{{< solution >}}
+
+**سهل:**
+
+```python
+name = "أحمد"
+age = 25
+height = 1.75
+is_student = True
+grades = [90, 85, 88]
+
+for value in [name, age, height, is_student, grades]:
+    print(value, type(value).__name__)
+```
+
+الناتج:
+```text
+أحمد str
+25 int
+1.75 float
+True bool
+[90, 85, 88] list
+```
+
+`type(value).__name__` بترجع اسم النوع كنص، وده أنضف من `type(value)` اللي بيطبع `<class 'str'>`.
+
+لاحظ إن `bool` نوع لوحده رغم إنه في الأصل `int` (`True == 1` و`False == 0`). ده بيفيد في بعض الحالات وبيلخبط في حالات تانية، زي لما تجمع قائمة فيها `True` مع أرقام.
+
+**متوسط:**
+
+```python
+name = input("الاسم: ")
+age_text = input("السن: ")
+
+age = int(age_text)
+message = "أهلاً " + name + "، عندك " + str(age) + " سنة"
+print(message)
+
+another = f"أهلاً {name}، عندك {age} سنة"
+print(another)
+```
+
+المدخل من `input` دايماً نص، حتى لو المستخدم كتب أرقام. عشان كده لازم `int(age_text)` قبل أي حساب، أو `str(age)` لو هتلزقها في نص.
+
+`f"..."` بتحول أي حاجة لنص تلقائياً، فمش محتاج `str()` معاها. لو نسيت التحويل في الطريقة الأولى (`"..." + age`)، هتطلع:
+
+```text
+TypeError: can only concatenate str (not "int") to str
+```
+
+ده أشهر خطأ للمبتدئين. `f-string` بتتجنبه لأنه بيحول لوحده.
+
+**تحدي:**
+
+```python
+value = float(input("اكتب رقم عشري: "))
+
+integer_part = int(value)
+fraction_part = value - integer_part
+
+print("الصحيح:", integer_part)
+print("الكسر:", round(fraction_part, 10))
+print("المجموع:", integer_part + fraction_part)
+print("يساوي الأصل؟", (integer_part + fraction_part) == value)
+```
+
+جربت بـ `12.75`، والناتج:
+```text
+الصحيح: 12
+الكسر: 0.75
+المجموع: 12.75
+يساوي الأصل؟ True
+```
+
+`int(value)` بتقصّ الكسر مش بتقرّب. `int(12.9)` = `12` مش `13`. لو عايز تقريب، استخدم `round`.
+
+`round(fraction_part, 10)` مش ضرورية للحساب، بس بتمنع طباعة أرقام غريبة زي `0.7499999999999996` بسبب تخزين الـ float.
+
+مقارنة الـ float بـ `==` نجحت هنا بالصدفة، لأن `12.75` رقم بيمثل نفسه بالظبط في الثنائي (`12 + 3/4`، و3/4 كسر ثنائي دقيق). لو جربت `0.1 + 0.2 == 0.3` هتطلع `False`، لأن الناتج الحقيقي `0.30000000000000004`.
+
+ده مش باج في بايثون، ده نتيجة إن أغلب الكسور العشرية مالهاش تمثيل ثنائي دقيق، بنفس منطق إن 1/3 مالهاش تمثيل عشري دقيق. القاعدة: متقارنش float بـ `==`، استخدم فرق صغير:
+
+```python
+print(abs((integer_part + fraction_part) - value) < 1e-9)
+```
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - كل بياناتك في أي برنامج هي أنواع.

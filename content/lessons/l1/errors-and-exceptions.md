@@ -180,6 +180,107 @@ print(safe_withdraw(100, -5))
 
 **تحدي:** اكتب دالة بتقسم رقمين، وبترمي استثناء مخصص لو المقام صفر، ومعالج بيطبع رسالة حسب نوع الخطأ.
 
+{{< solution >}}
+
+**سهل:**
+
+```python
+def to_number(text):
+    try:
+        return int(text)
+    except ValueError:
+        return 0
+
+
+print(to_number("42"))
+print(to_number("abc"))
+print(to_number("4.5"))
+```
+
+الناتج `42` و`0` و`0`.
+
+لاحظ الحالة التالتة: `int("4.5")` بيرمي `ValueError` برضه، لأن السلسلة فيها علامة عشرية. لو عايز تقبلها، استخدم `float` بعدين حوّل، بس خد بالك إن `float("abc")` بترمي برضه.
+
+**متوسط:**
+
+```python
+import json
+from pathlib import Path
+
+defaults = {"theme": "dark", "font_size": 16, "language": "ar"}
+config_path = Path("settings.json")
+
+try:
+    raw = config_path.read_text(encoding="utf-8")
+except FileNotFoundError:
+    settings = defaults
+    print("مفيش ملف إعدادات، استخدمت الافتراضي")
+else:
+    try:
+        settings = json.loads(raw)
+    except json.JSONDecodeError as error:
+        settings = defaults
+        print("ملف الإعدادات فيه JSON غلط في السطر", error.lineno, "عمود", error.colno)
+        print("السبب:", error.msg)
+    else:
+        print("الإعدادات اتقرأت")
+
+print(settings)
+```
+
+جرّبت الحالات التلاتة. لما الملف مش موجود طبع "مفيش ملف إعدادات، استخدمت الافتراضي" والقاموس الافتراضي. لما حطيت فيه `{ broken json` طلع:
+
+```text
+ملف الإعدادات فيه JSON غلط في السطر 1 عمود 3
+السبب: Expecting property name enclosed in double quotes
+```
+
+`JSONDecodeError` فيه `lineno` و`colno` و`msg`، واستخدامهم بيدي رسالة مفهومة بدل ما تطبع `Expecting property name...` لوحدها.
+
+الـ `try` الخارجي بيمسك `FileNotFoundError`، والـ `try` الداخلي بيمسك `JSONDecodeError`. لو دمجتهم في `except` واحد، مش هتقدر تعرف إيه اللي حصل بالظبط، والرسالة هتبقى عامة.
+
+**تحدي:**
+
+```python
+class ZeroDenominatorError(Exception):
+    pass
+
+
+def divide(a, b):
+    if b == 0:
+        raise ZeroDenominatorError("المقام صفر")
+    return a / b
+
+
+def show(expression):
+    try:
+        result = divide(*expression)
+    except ZeroDenominatorError as error:
+        print("خطأ من كودنا:", error)
+    except TypeError as error:
+        print("نوع المدخل غلط:", error)
+    else:
+        print("الناتج:", result)
+
+
+show((10, 2))
+show((10, 0))
+show(("10", 2))
+```
+
+الناتج:
+```text
+الناتج: 5.0
+خطأ من كودنا: المقام صفر
+نوع المدخل غلط: unsupported operand type(s) for /: 'str' and 'int'
+```
+
+لاحظ إن `ZeroDenominatorError` مابتورثش من `ZeroDivisionError`، بس من `Exception` مباشرة. لو كنت وريثتها من `ZeroDivisionError`، كان أي `except ZeroDivisionError` في مكان تاني هيسمك خطأك، وده مش دايماً اللي عايزه.
+
+الترتيب في `except` مهم برضه: لو حطيت `except Exception` الأول، هيمسك كل حاجة والبلوكات التانية مش هتشتغل.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - أي API بيتعامل مع مدخلات مستخدم لازم يتحقق منها.

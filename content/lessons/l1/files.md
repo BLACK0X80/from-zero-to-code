@@ -148,6 +148,91 @@ with open("report.txt", "a", encoding="utf-8") as f:
 
 **تحدي:** برنامج بيدوّر على كلمة في ملف كبير سطر سطر، ويطبع رقم كل سطر فيه الكلمة.
 
+{{< solution >}}
+
+**سهل:**
+
+```python
+from pathlib import Path
+
+path = Path("lines.txt")
+path.write_text("سطر أول\nسطر تاني\nسطر تالت\nسطر رابع\nسطر خامس\n", encoding="utf-8")
+
+for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+    print(number, line)
+```
+
+الناتج:
+```text
+1 سطر أول
+2 سطر تاني
+3 سطر تالت
+4 سطر رابع
+5 سطر خامس
+```
+
+`enumerate(..., start=1)` مهمة هنا. من غير `start=1`، الترقيم هيبدأ من `0`، وده بيبقى مربك للمستخدم اللي بيعدّ من 1.
+
+`splitlines()` بتشيل علامة السطر الجديد من الآخر، فمش هتطبع سطر فاضي زيادة.
+
+**متوسط:**
+
+```python
+import json
+from pathlib import Path
+
+path = Path("expenses.json")
+
+
+def add_expense(amount):
+    if path.exists():
+        items = json.loads(path.read_text(encoding="utf-8"))
+    else:
+        items = []
+    items.append(amount)
+    path.write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")
+    return items
+
+
+print(add_expense(50))
+print(add_expense(30))
+print(path.read_text(encoding="utf-8"))
+```
+
+الناتج `[50]` بعدين `[50, 30]`، والملف فيه `[50, 30]`.
+
+الفكرة: بتقرا اللي موجود، بتضيف عليه، وبعدين بتكتب الكل من جديد. ده بسيط لكنه مش آمن لو البرنامج وقع في النص، لأن الملف ممكن يفضل نص مكتوب. الحل الحقيقي: تكتب في ملف مؤقت وتنقل فوق الأصلي بـ `Path.replace`، وده بيحصل في خطوة واحدة.
+
+`ensure_ascii=False` بتخلي العربي يتكتب عربي في الملف بدل `\u0623...`. الملف بيبقى مقروء بالإيد، بس حجمه بيكبر شوية.
+
+**تحدي:**
+
+```python
+from pathlib import Path
+
+def find_word(path, word):
+    matches = []
+    with Path(path).open(encoding="utf-8") as handle:
+        for number, line in enumerate(handle, start=1):
+            if word in line:
+                matches.append((number, line.rstrip("\n")))
+    return matches
+
+
+for number, line in find_word("big.txt", "السمك"):
+    print(number, line)
+```
+
+الفكرة إن `for line in handle` بتقرا سطر سطر مش الملف كله. لو الملف 10 جيجا، البرنامج بياخد ذاكرة قليلة، لأنه بيمسك سطر واحد في كل مرة.
+
+خد بالك من تفصيلين:
+
+`word in line` بتدوّر على النص جوه النص، فلو بتدوّر على "سمك" هتلاقيها جوه "السمك" برضه. لو عايز كلمة كاملة، لازم تقسم السطر لكلمات وتقارن: `if word in line.split()`.
+
+الترقيم بـ `enumerate(handle, start=1)` بيدي رقم السطر الحقيقي في الملف. لو الملف فيه أسطر فاضية، هتتحسب برضه، وده الصح لما بتقول للمستخدم "الكلمة في سطر 47".
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - إعدادات التطبيقات في ملفات JSON أو YAML.

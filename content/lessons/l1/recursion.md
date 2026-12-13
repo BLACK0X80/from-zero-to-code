@@ -170,6 +170,94 @@ print(fib(30))
 
 **تحدي:** اكتب دالة Recursive بتحسب عدد الملفات في مجلد جواه مجلدات (تقدر تفترض بنية قواميس).
 
+{{< solution >}}
+
+**سهل:**
+
+```python
+def total(number):
+    if number <= 0:
+        return 0
+    return number + total(number - 1)
+
+
+print(total(10))
+print(total(100))
+```
+
+الناتج `55` و`5050`.
+
+تحقق: مجموع 1 لـ 10 = 55، ومجموع 1 لـ 100 = 5050 (القاعدة `n(n+1)/2`). الرقمين متطابقين.
+
+الحالة الأساسية `number <= 0` هي اللي بتوقف العودية. من غيرها، الدالة هتفضل تنادي نفسها لحد ما الذاكرة تخلص وتطلع `RecursionError`.
+
+لاحظ إن بايثون حدها الافتراضي 1000 مستوى عودية (`sys.getrecursionlimit()`). جربت `total(1000)` عليه فطلع `RecursionError`، مش `500500`. السبب إن كل نداء بياخد مستوى، والدالة بتحتاج مستويات زيادة فوق الـ 1000. `total(990)` عدّى ورجع `490545`. فالقاعدة `n(n+1)/2` هي الحل الصح لهذا النوع من المسائل، والعودية هنا للتعليم بس.
+
+**متوسط:**
+
+```python
+def reverse(text):
+    if len(text) <= 1:
+        return text
+    return reverse(text[1:]) + text[0]
+
+
+print(reverse("مرحبا"))
+print(reverse("abc"))
+print(reverse(""))
+```
+
+الناتج `ابحرم` و`cba` وسلسلة فاضية.
+
+تحقق: عكس "مرحبا" هو "ابحرم". الفكرة إنك تشيل أول حرف، تعكس الباقي، وتلزق الحرف في الآخر. كل نداء بيقصّر النص بحرف، فبتوصل للحالة الأساسية لما يفضل حرف واحد أو صفر.
+
+`text[1:]` بتعمل نسخة جديدة من النص في كل نداء. لنص طويل، ده بيكلف وقت وذاكرة `O(n²)`. الطريقة التكرارية `text[::-1]` بتعملها في `O(n)`.
+
+**تحدي:**
+
+```python
+def count_files(node):
+    if not isinstance(node, dict):
+        return 0
+
+    total = 0
+    for key, value in node.items():
+        if isinstance(value, dict):
+            total += count_files(value)
+        else:
+            total += 1
+    return total
+
+
+tree = {
+    "main.py": 1,
+    "src": {
+        "utils.py": 1,
+        "lib": {
+            "a.py": 1,
+            "b.py": 1,
+        },
+    },
+    "tests": {
+        "test_main.py": 1,
+    },
+}
+
+print(count_files(tree))
+```
+
+الناتج `5`.
+
+العدّ: `main.py` (1) + `src/utils.py` (1) + `src/lib/a.py` (1) + `src/lib/b.py` (1) + `tests/test_main.py` (1) = 5.
+
+الفكرة: الدالة بتلف على عناصر القاموس. لو القيمة قاموس، ده مجلد فبتنادي نفسها عليه. لو مش قاموس، ده ملف فبتزود واحد. ده **Recursive traversal**، وده نفس اللي بيحصل في `os.walk`.
+
+فيه نقطة مهمة: `isinstance(value, dict)` بتفرّق المجلد من الملف. في الواقع الحقيقي، الملفات مش بتبقى قاموس، فبتستخدم `Path.is_dir()` بدلها.
+
+حالة خطر: لو فيه رابط دائري (folder جواه نفس الـ folder)، العودية مش هتخلص. في الأنظمة الحقيقية بتحدد عمق أقصى أو تتبع المسارات المزارة.
+
+{{< /solution >}}
+
 ## جرّب بنفسك
 
 {{< game name="recursion" title="شوف الـ Call Stack بعينك" >}}
