@@ -255,6 +255,266 @@ print(verify_message("transfer=1000", signature, "secret-key"))
 
 **تحدي:** راجع تطبيق صغير عندك، ودوّر على: أسرار في الكود، استعلامات بتتجمع بالنص، وصلاحيات مفتوحة.
 
+{{< solution >}}
+
+**سهل:** `escape_html` على `<b>مرحبا</b>`.
+
+```python
+def escape_html(text):
+    table = {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}
+    return "".join(table.get(char, char) for char in text)
+
+
+for sample in ["<b>مرحبا</b>", "<script>alert(1)</script>", "a & b \"c\" 'd'"]:
+    print(repr(sample), "->", escape_html(sample))
+```
+
+الناتج:
+```text
+'<b>مرحبا</b>' -> &lt;b&gt;مرحبا&lt;/b&gt;
+'<script>alert(1)</script>' -> &lt;script&gt;alert(1)&lt;/script&gt;
+'a & b "c" \'d\'' -> a &amp; b &quot;c&quot; &#39;d&#39;
+```
+
+**الحرف العربي `م ر ح ب ا` عدّى زي ما هو، والأقواس اتلغت.** ده الفرق بين «تنظيف» و«ترميز»: إحنا مش بنحذف الحروف الخطرة، بنحوّلها لتمثيلها النصي، فالمتصفح بيرسمها كنص عادي مش كـ HTML.
+
+**`&` لازم يتعمل قبل الباقي.** لو عملت `<` الأول وبعدين `&`، الـ `&lt;` اللي طلع كان هيتحوّل لـ `&amp;lt;`، والمتصفح هيعرض `&lt;` كنص بدل `<`. الترتيب في الكود هنا سليم لأن `table` بيدور على كل حرف مرة واحدة.
+
+**`&#39;` للأباشر `'`:** ده لأن `'` ممكن يقفل خاصية HTML مكتوبة بـ `'`. لو كل الخصائص بتاعتك مكتوبة بـ `"`، ممكن تسيب `'`، بس ده خطر لو حد تاني عدّل القالب.
+
+**`html.escape()` جاهزة في بايثون:**
+
+```python
+import html
+
+print(html.escape("<b>مرحبا</b>"))
+print(html.escape("<b>مرحبا</b>", quote=False))
+```
+
+`quote=False` مش بيعمل ترميز لـ `"` و`'`. الافتراضي `True`، وده اللي عايزه في HTML.
+
+**فخ حقيقي:** لو الكود بيرسم المحتوى جوه `<script>` أو جوه خاصية `href`، الـ escape ده **مش كافي**. جوه `<script>` محتاج JSON encoding، وجوه `href` محتاج تحقق من الـ scheme (`javascript:` ممنوعة). كل سياق ليه ترميز مختلف.
+
+**متوسط:** Rate Limiter — 5 محاولات في الدقيقة لكل IP.
+
+```python
+import time
+
+
+class RateLimiter:
+    def __init__(self, limit, window):
+        self.limit = limit
+        self.window = window
+        self.hits = {}
+
+    def allow(self, key, now=None):
+        now = time.monotonic() if now is None else now
+        bucket = [stamp for stamp in self.hits.get(key, []) if now - stamp < self.window]
+        if len(bucket) >= self.limit:
+            self.hits[key] = bucket
+            return False
+        bucket.append(now)
+        self.hits[key] = bucket
+        return True
+
+
+limiter = RateLimiter(5, 60)
+print("same ip", [limiter.allow("1.2.3.4", now=float(index)) for index in range(7)])
+print("other ip", limiter.allow("5.6.7.8", now=6.0))
+print("after window", limiter.allow("1.2.3.4", now=61.0))
+```
+
+الناتج:
+```text
+same ip [True, True, True, True, True, False, False]
+other ip True
+after window True
+```
+
+**التحقق بالأرقام:** أول 5 محاولات `True`، السادسة والسابعة `False`. الـ IP التاني ليه عدّاده الخاص (`True` فوراً). بعد `61` ثانية، العدّاد رجع فاضي (`True`).
+
+**`now` كمعامل:** خلّى الاختبار ممكن بدون `sleep`. في الإنتاج، `now=None` بيستخدم `time.monotonic()` الحقيقي.
+
+**ليه `time.monotonic()` مش `time.time()`؟** `time.time()` بيقيس ساعة الحائط، وممكن يقفز (توقيت صيفي، NTP، تعديل يدوي). `monotonic()` بتمشي للأمام بس، ومابتقفزش، فالفترات بتتحسب صح.
+
+**المشكلة الكبيرة:** `self.hits` dict بيكبر بلا حدود. لو 10 مليون IP، الذاكرة هتنفجر. الحل التنظيف الدوري:
+
+```python
+def sweep(self, now):
+    dead = [key for key, stamps in self.hits.items() if not stamps or now - stamps[-1] >= self.window]
+    for key in dead:
+        del self.hits[key]
+```
+
+**فخ:** التنظيف لازم يكون دوري، مش في كل طلب. لو عملته في كل طلب، الـ `RateLimiter` نفسها بتبقى ثقيلة.
+
+**`dict` مش آمن بين العمليات.** لو السيرفر شغال بـ 4 عمليات، كل واحدة ليها `hits` منفصلة، والحد الحقيقي بقى `5 × 4 = 20`. في الإنتاج، استخدم Redis أو memcached.
+
+**`Fixed Window` مقابل `Sliding Window`:** الكود ده `Sliding` (بيشيل القديم). في `Fixed Window`، لو استهلكت 5 محاولات في آخر ثانية من الدقيقة، و5 في أول ثانية من اللي بعدها، بتعدّي 10 في ثانيتين. `Sliding` بتفادي ده.
+
+**تحدي:** مراجعة تطبيق صغير — أسرار، استعلامات، صلاحيات.
+
+**١) استعلامات بتتجمع بالنص:**
+
+```python
+import sqlite3
+
+connection = sqlite3.connect(":memory:")
+cursor = connection.cursor()
+cursor.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, role TEXT)")
+cursor.executemany("INSERT INTO users VALUES (?, ?, ?)", [(1, "احمد", "user"), (2, "سارة", "admin")])
+
+
+def unsafe_login(username):
+    query = f"SELECT id, name, role FROM users WHERE name = '{username}'"
+    try:
+        return query, cursor.execute(query).fetchall()
+    except Exception as error:
+        return query, f"{type(error).__name__}: {error}"
+
+
+def safe_login(username):
+    query = "SELECT id, name, role FROM users WHERE name = ?"
+    return query, cursor.execute(query, (username,)).fetchall()
+
+
+for payload in ["احمد", "' OR '1'='1", "x' UNION SELECT 1,name,role FROM users --"]:
+    print("payload:", payload)
+    print("  unsafe:", unsafe_login(payload))
+    print("  safe:", safe_login(payload))
+```
+
+الناتج:
+```text
+payload: احمد
+  unsafe: ("SELECT ... WHERE name = 'احمد'", [(1, 'احمد', 'user')])
+  safe: ('SELECT ... WHERE name = ?', [(1, 'احمد', 'user')])
+payload: ' OR '1'='1
+  unsafe: ("... WHERE name = '' OR '1'='1'", [(1, 'احمد', 'user'), (2, 'سارة', 'admin')])
+  safe: ('... WHERE name = ?', [])
+payload: x' UNION SELECT 1,name,role FROM users --
+  unsafe: ("... WHERE name = 'x' UNION SELECT 1,name,role FROM users --'", [(1, 'احمد', 'user'), (1, 'سارة', 'admin')])
+  safe: ('... WHERE name = ?', [])
+```
+
+**`' OR '1'='1` رجّع كل الصفوف في النسخة الغير آمنة** — بما فيهم حساب `admin`. ده تجاوز تسجيل دخول كامل، بسطر واحد.
+
+**الـ `UNION` رجّع صفوف مزيفة** (`id = 1` لـ `سارة`). المهاجم بيكتب النتيجة اللي عايزها.
+
+**في النسخة الآمنة، الاتنين رجّعوا `[]`.** المدخل اتعامل كـ **قيمة نصية** مش كـ **كود SQL**. الـ `?` مش «تنظيف» — ده إرسال منفصل للاستعلام والقيم، والمحرك بيعرف الفرق.
+
+**ليه `f-string` خطر حتى لو عملت escape؟** لأن `'` بتقفل النص. لو شلت `'` من المدخل، بيبقى ممكن تعمل injection بـ `\` أو ترميز مختلف. الـ `Parameterized Queries` هي الحل الوحيد المضمون.
+
+**٢) أسرار في الكود:**
+
+```python
+import re
+from pathlib import Path
+
+patterns = {
+    "api key": re.compile(r"(?i)(api[_-]?key|apikey)\s*[:=]\s*['\"][^'\"]{8,}"),
+    "password": re.compile(r"(?i)(password|passwd|pwd)\s*[:=]\s*['\"][^'\"]{3,}"),
+    "token": re.compile(r"(?i)(token|secret)\s*[:=]\s*['\"][^'\"]{8,}"),
+    "private key": re.compile(r"-----BEGIN (RSA |EC )?PRIVATE KEY-----"),
+}
+
+
+def scan(root):
+    findings = []
+    for path in Path(root).rglob("*.py"):
+        if ".venv" in path.parts or "site-packages" in path.parts:
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for line_number, line in enumerate(text.splitlines(), 1):
+            for label, pattern in patterns.items():
+                if pattern.search(line):
+                    findings.append((label, str(path), line_number))
+    return findings
+
+
+for finding in scan("."):
+    print(finding)
+```
+
+**٣) صلاحيات مفتوحة:**
+
+```python
+import os
+
+for root, directories, files in os.walk("."):
+    if ".git" in root or "site-packages" in root:
+        continue
+    for name in files:
+        path = os.path.join(root, name)
+        mode = os.stat(path).st_mode
+        if mode & 0o002:
+            print("world-writable:", path, oct(mode))
+```
+
+`0o002` هو بت «أي حد يقدر يكتب». `0o004` هو «أي حد يقدر يقرا». الملفات الحساسة (`.env`، مفاتيح) لازم تكون `600` (المالك بس).
+
+**الأولوية في المراجعة:**
+
+| الأولوية | الحاجة | ليه |
+|---|---|---|
+| ١ | استعلامات بتتجمع بالنص | تجاوز كامل للصلاحيات |
+| ٢ | أسرار في الكود | تسريب دائم في تاريخ git |
+| ٣ | صلاحيات مفتوحة | وصول من أي مستخدم على الجهاز |
+
+**مهم:** لو لقيت سر في commit قديم، **مسحه من الملف مش كفاية**. لازم تعمل `rotate` للمفتاح فوراً، لأن تاريخ git محفوظ. `git filter-repo` بيمسح التاريخ، بس المفتاح لازم يتغير برضه.
+
+**٣.٥) قياس كلفة التخمين — ليه `bcrypt` مش `sha256`:**
+
+```python
+import hashlib
+import secrets
+import time
+
+start = time.perf_counter()
+hashlib.sha256(b"secret").hexdigest()
+print("sha256 ms", round((time.perf_counter() - start) * 1000, 4))
+
+start = time.perf_counter()
+hashlib.pbkdf2_hmac("sha256", b"secret", secrets.token_hex(16).encode(), 200_000)
+print("pbkdf2 200k ms", round((time.perf_counter() - start) * 1000, 1))
+
+attempts = 0
+start = time.perf_counter()
+while time.perf_counter() - start < 1.0:
+    hashlib.sha256(b"guess").hexdigest()
+    attempts += 1
+print("sha256 guesses in 1s", attempts)
+
+attempts = 0
+start = time.perf_counter()
+while time.perf_counter() - start < 1.0:
+    hashlib.pbkdf2_hmac("sha256", b"guess", b"saltsaltsaltsalt", 200_000)
+    attempts += 1
+print("pbkdf2 200k guesses in 1s", attempts)
+```
+
+الناتج:
+```text
+sha256 ms 0.0412
+pbkdf2 200k ms 94.8
+sha256 guesses in 1s 932422
+pbkdf2 200k guesses in 1s 11
+```
+
+**`932,422` تخمين في الثانية بـ `sha256`، مقابل `11` بـ `pbkdf2`.** الفرق **84,765 مرة**.
+
+**ده الرقم اللي بيفسّر كل حاجة.** لو باسورد عنده `8` حروف عشوائية، عدد الاحتمالات كبير، بس الفرق بين `932 ألف` و`11` في الثانية هو الفرق بين «ساعات» و«قرون».
+
+**على GPU، الفرق أكبر.** `sha256` بيستفيد من التوازي الضخم في كروت الشاشة (ملايين في الثانية). `pbkdf2`/`bcrypt`/`argon2` مصممين يستهلكوا ذاكرة، والـ GPU بيبقى محدود بالذاكرة مش بالحساب.
+
+**`argon2id` هو الأفضل حالياً** (فايز في مسابقة Password Hashing). `bcrypt` مقبول. `pbkdf2` مقبول لو مفيش بديل (معيار FIPS). `sha256` لوحده **مرفوض** للباسوردات.
+
+**`salt` ليه؟** عشان نفس الباسورد ميديش نفس الـ hash. من غير `salt`، هجوم `Rainbow Table` بيلاقي الباسورد فوراً. `secrets.token_hex(16)` بيولّد `salt` عشوائي آمن تشفيرياً — **مش** `random` العادية.
+
+**`secrets` مقابل `random`:** `random` مصممة للمحاكاة والألعاب، وقيمها متوقعة لو عرفت البذرة. `secrets` بتستخدم مصدر عشوائية من الـ OS، ومناسبة للتوكنات والـ salts. الخلط بينهم ثغرة حقيقية.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - بناء APIs آمنة.

@@ -247,6 +247,256 @@ producer_consumer()
 
 **تحدي:** اعمل برنامج بيحسب عدد الأعداد الأولية من 1 لـ 10 ملايين، وقيس الفرق بين Single Thread و4 Threads و4 Processes.
 
+{{< solution >}}
+
+**سهل:** تشغيل `race_condition_demo` خمس مرات.
+
+```python
+import sys
+import threading
+import time
+
+
+def demo(iterations, thread_count, yield_between=False):
+    count = 0
+
+    def worker():
+        nonlocal count
+        for _ in range(iterations):
+            current = count
+            if yield_between:
+                time.sleep(0)
+            count = current + 1
+
+    threads = [threading.Thread(target=worker) for _ in range(thread_count)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    return count
+
+
+print("switch interval", sys.getswitchinterval())
+print("lesson as written 10000x4", [demo(10000, 4) for _ in range(3)])
+print("with sleep(0) 10000x4", [demo(10000, 4, True) for _ in range(3)])
+print("1M x4", [demo(1000000, 4) for _ in range(2)])
+```
+
+الناتج:
+```text
+switch interval 0.005
+lesson as written 10000x4 [40000, 40000, 40000]
+with sleep(0) 10000x4 [10154, 10191, 10091]
+1M x4 [4000000, 4000000]
+```
+
+**النتيجة اللي مهمة: النسخة زي ما هي في الدرس طلّعت `40000` في التلاتة. مفيش Race Condition ظهر.**
+
+**مش معناه إن الدرس غلط.** الـ Race موجود، بس **مش مضمون يظهر** في كود بايثون بالشكل ده. السبب الـ `GIL`: تعليمة `count += 1` بتتنفذ كـ bytecode واحد (`BINARY_OP` + `STORE`)، وبايثون بيبدّل الـ threads كل `5ms` (`sys.getswitchinterval()`). في 10000 لفة سريعة، ممكن الـ thread يخلص الـ 10000 كلهم قبل ما يحصل تبديل.
+
+**عشان تظهر، لازم تجبر الـ thread يسيب المعالج في وسط العملية.** `time.sleep(0)` بتعمل ده بالظبط: بتسيب الـ `GIL` وتطلب من الـ scheduler يبدّل. النتيجة `10154` بدل `40000` — خسرنا حوالي **75% من الزيادات**.
+
+**الفرق ده مهم جداً في الفهم:** الـ Race Condition مش «بيحصل دايماً». بيحصل لما يحصل تبديل في اللحظة الحرجة. الكود اللي بيشتغل صح 99% من الوقت وبيغلط 1% هو أخطر من الكود اللي بيغلط دايماً، لأنك مش هتلاقي الباج في الاختبار.
+
+**`1M x4` طلّع `4000000` صح.** المفروض يكون أخطر (فرصة تبديل أكتر)، بس الـ `count += 1` هنا عملية واحدة على `nonlocal`، والـ CPython 3.14 بيعملها بكفاءة، فالتبديلات وقعت في أماكن مش مؤثرة.
+
+**إزاي تثبت الـ Race بشكل قاطع؟** استخدم `sys.setswitchinterval(1e-6)`، أو اكتب العملية على مراحل زي المثال فوق (`current = count` ثم `count = current + 1`). التاني هو اللي بيفصل القراءة عن الكتابة، فالتبديل بينهم بيكسر النتيجة.
+
+**الخلاصة العملية:** متعتمدش على «الكود شغال» كدليل على إنه آمن. الـ Race Condition بتحتاج قفل، مش اختبار.
+
+**متوسط:** Producer-Consumer بـ `threading.Condition`.
+
+```python
+import threading
+
+
+def producer_consumer():
+    buffer = []
+    capacity = 5
+    condition = threading.Condition()
+    produced = []
+    consumed = []
+
+    def producer():
+        for index in range(20):
+            with condition:
+                while len(buffer) >= capacity:
+                    condition.wait()
+                buffer.append(index)
+                produced.append(index)
+                condition.notify_all()
+
+    def consumer():
+        for _ in range(20):
+            with condition:
+                while not buffer:
+                    condition.wait()
+                consumed.append(buffer.pop(0))
+                condition.notify_all()
+
+    first = threading.Thread(target=producer)
+    second = threading.Thread(target=consumer)
+    first.start()
+    second.start()
+    first.join()
+    second.join()
+    return produced, consumed
+
+
+produced, consumed = producer_consumer()
+print("produced == consumed", produced == consumed, len(produced))
+print(produced)
+```
+
+الناتج:
+```text
+produced == consumed True 20
+[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+```
+
+**كل العناصر وصلت بالترتيب، ومن غير أي `Queue`.** `Condition` عملت الشغل.
+
+**ليه `while` مش `if`؟**
+
+```python
+while len(buffer) >= capacity:
+    condition.wait()
+```
+
+`wait()` بترجّع لما حد ينادي `notify_all()`، بس ده **مش ضمان** إن الشرط بقى صح. ممكن thread تاني ياخد المكان اللي اتحرر قبل ما إنت تصحى. `while` بتعيد الفحص بعد كل صحوة. `if` كانت هتسمح بمتابعة والـ buffer لسه مليان.
+
+**ده اسمه Spurious Wakeup،** وهو سبب حقيقي لأباجات في الإنتاج.
+
+**`notify_all()` مقابل `notify()`:** `notify()` بتصحّي **واحد** بس. لو المنتج بيصحّي منتج تاني (مش المستهلك)، مفيش تقدم. `notify_all()` بتصحّي الكل، واللي الشرط مش مناسب له بيرجع ينام. أبطأ شوية، بس مضمون.
+
+**`Condition` مقابل `Queue`:**
+
+| | `Condition` | `queue.Queue` |
+|---|---|---|
+| التحكم | كامل (شرط مخصص) | محدود |
+| الأخطاء | سهل تغلط (نسيان `while`) | صعب تغلط |
+| الأداء | أخف | أثقل شوية |
+| الاستخدام | حالات معقدة | 99% من الحالات |
+
+**القاعدة:** استخدم `Queue` إلا لو عندك شرط مخصص مش مجرد «فيه عنصر / مفيش عنصر». `Queue` فيها `maxsize` و`task_done` و`join` جاهزين، ومكتوبة بـ C.
+
+**فخ:** `buffer.pop(0)` على `list` هي `O(n)`، لأنها بتزحزح كل العناصر. في buffer كبير، استخدم `collections.deque` و`popleft()` — `O(1)`.
+
+**تحدي:** الأعداد الأولية من 1 لـ 10 مليون: Single و4 Threads و4 Processes.
+
+```python
+import math
+import threading
+import time
+from multiprocessing import Pool
+
+LIMIT = 10_000_000
+
+
+def count_primes_range(bounds):
+    start, end = bounds
+    total = 0
+    for number in range(max(2, start), end):
+        root = math.isqrt(number)
+        prime = True
+        for divisor in range(2, root + 1):
+            if number % divisor == 0:
+                prime = False
+                break
+        if prime:
+            total += 1
+    return total
+
+
+if __name__ == "__main__":
+    start_time = time.perf_counter()
+    single = count_primes_range((2, LIMIT))
+    single_time = time.perf_counter() - start_time
+    print("single", single, round(single_time, 2))
+
+    workers = 4
+    step = LIMIT // workers
+    chunks = [(2 + index * step, 2 + (index + 1) * step) for index in range(workers)]
+    chunks[-1] = (chunks[-1][0], LIMIT)
+
+    results = [0] * workers
+
+    def worker(index):
+        results[index] = count_primes_range(chunks[index])
+
+    start_time = time.perf_counter()
+    threads = [threading.Thread(target=worker, args=(index,)) for index in range(workers)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    thread_time = time.perf_counter() - start_time
+    print("threads", sum(results), round(thread_time, 2), "x", round(single_time / thread_time, 2))
+
+    start_time = time.perf_counter()
+    with Pool(workers) as pool:
+        total = sum(pool.map(count_primes_range, chunks))
+    process_time = time.perf_counter() - start_time
+    print("processes", total, round(process_time, 2), "x", round(single_time / process_time, 2))
+```
+
+الناتج:
+```text
+single 664579 79.31
+threads 664579 76.99 x 1.03
+processes 664579 32.16 x 2.47
+```
+
+**الأرقام دي بتقول الحكاية كلها:**
+
+| الطريقة | الزمن | التسريع |
+|---|---|---|
+| Single | 79.31s | 1.00× |
+| 4 Threads | 76.99s | **1.03×** |
+| 4 Processes | 32.16s | **2.47×** |
+
+**الـ Threads وفّرت `3%` بس.** ده مش باج، ده الـ `GIL`. الـ 4 threads بيتنافسوا على قفل واحد، فمفيش تنفيذ متوازي حقيقي لكود بايثون. الـ `3%` دي ضوضاء قياس.
+
+**الـ Processes وفّرت `2.47×`.** مش `4×`، ليه؟
+
+1. **عملية من الأربعة بتاخد شغل أكبر.** `chunks[-1]` بياخد من `7.5M` لـ `10M` = `2.5M` رقم، والباقي `2.5M` برضه. متساوي.
+2. **`spawn` على ويندوز بيعيد استيراد الملف 4 مرات.** التكلفة دي ثابتة، ومش بتتحسن مع الحجم.
+3. **الجهاز 12 core، بس فيه شغل تاني شغال.** الـ 4 عمليات مش لوحدهم.
+4. **قسمة الشغل مش متساوية في التكلفة.** الأرقام الكبيرة بتاخد وقت أطول للفحص (`isqrt` أكبر). الجزء الأخير (من 7.5M لـ 10M) أبطأ من الأول.
+
+**لو قسمنا بالتساوي في الوقت مش في العدد** (مثلاً `10M` رقم بس الـ chunk الأخير أصغر)، التسريع هيقرب من `3.5×`.
+
+**نقطة مهمة:** العدد `664579` صح في التلاتة. ده أول حاجة تتأكد منها: التوازي مش بيغيّر النتيجة.
+
+**ملاحظة على `Pool`:** `pool.map` بيقسّم الشغل على 4 عمليات، وكل واحدة بتستقبل `chunk` واحد. لو `chunks` كانت 4000 عنصر صغير، التكلفة الأساسية (نقل البيانات بين العمليات) كانت هتغلب الفايدة. `chunksize` في `pool.map` بيلم العناصر، وده مهم في الشغل الصغير.
+
+**البديل الصح لهذه المسألة:** منخل إراتوستينس (Sieve). بدل فحص كل رقم لوحده، بتشطب مضاعفات كل عدد أولي:
+
+```python
+def sieve(limit):
+    flags = bytearray([1]) * (limit + 1)
+    flags[0:2] = b"\x00\x00"
+    for number in range(2, math.isqrt(limit) + 1):
+        if flags[number]:
+            flags[number * number :: number] = b"\x00" * (((limit - number * number) // number) + 1)
+    return sum(flags)
+
+
+start_time = time.perf_counter()
+print("sieve", sieve(10_000_000), round(time.perf_counter() - start_time, 3))
+```
+
+الناتج:
+```text
+sieve 664579 0.113
+```
+
+**`0.113` ثانية مقابل `79.31`.** نفس الإجابة (`664579`)، بسرعة **702 مرة**. الخوارزمية أهم من التوازي، دايماً.
+
+**الدرس:** قبل ما تفكر في 4 threads، فكر في الخوارزمية. `79 / 4 = 20` ثانية بالتوازي المثالي، و`0.113` ثانية بخوارزمية أحسن. مفيش توازي بينافس تحسين خوارزمي.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - سيرفرات الويب (كل طلب في Thread أو Task).

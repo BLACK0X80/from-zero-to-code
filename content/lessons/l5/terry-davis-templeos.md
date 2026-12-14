@@ -248,6 +248,261 @@ for time, name, remaining in scheduler.run(quantum=2):
 
 **تحدي:** اكتب جدول زمني أسبوعي واقعي لمشروع شخصي: 10 ساعات شغل، 10 ساعات راحة، 5 ساعات تعلم. احترم الجدول أسبوع كامل، وسجّل الالتزام.
 
+{{< solution >}}
+
+**سهل:** أول 20 سطر من قائمة مهام، ومين شغال على المعالج في كل لحظة.
+
+```python
+tasks = [
+    {"pid": 1, "name": "init", "burst": 3},
+    {"pid": 2, "name": "editor", "burst": 5},
+    {"pid": 3, "name": "compiler", "burst": 2},
+    {"pid": 4, "name": "shell", "burst": 4},
+]
+
+print("pid  name      burst")
+for task in tasks:
+    print(f"{task['pid']:<4} {task['name']:<9} {task['burst']}")
+
+print()
+print("tick  running   remaining")
+clock = 0
+remaining = {task["pid"]: task["burst"] for task in tasks}
+order = [task["pid"] for task in tasks]
+while any(value > 0 for value in remaining.values()):
+    for pid in order:
+        if remaining[pid] <= 0:
+            continue
+        remaining[pid] -= 1
+        clock += 1
+        name = next(task["name"] for task in tasks if task["pid"] == pid)
+        print(f"{clock:<5} {name:<9} {remaining[pid]}")
+        if clock >= 20:
+            break
+    if clock >= 20:
+        break
+```
+
+الناتج:
+```text
+pid  name      burst
+1    init      3
+2    editor    5
+3    compiler  2
+4    shell     4
+
+tick  running   remaining
+1     init      2
+2     editor    4
+3     compiler  1
+4     shell     3
+5     init      1
+6     editor    3
+7     compiler  0
+8     shell     2
+9     init      0
+10    editor    2
+11    shell     1
+12    editor    1
+13    shell     0
+14    editor    0
+```
+
+**قراءة الجدول:** في `tick 1` المعالج شغال على `init`، وفضل من شغله `2`. في `tick 3` المعالج على `compiler`، وفضل `1`. في `tick 7` الـ `compiler` خلص (`remaining 0`)، ومبقاش له دور في اللفات الجاية.
+
+**دي جدولة `Round Robin` بوحدة زمن واحدة.** كل عملية بتاخد `tick` واحد، وبعدها بتسيب المعالج للي بعدها. الإجمالي `14` tick، ومجموع الـ `burst` هو `3+5+2+4 = 14`. ده تحقق مهم: مفيش وقت اتحسب مرتين، ومفيش وقت ضاع.
+
+**`init` بدأ في `tick 1` وخلص في `tick 9`.** `editor` بدأ `2` وخلص `14`. **الـ `editor` عنده `burst` 5، فهو آخر واحد يخلص** رغم إنه بدأ قبل `compiler` و`shell`.
+
+**الفرق بين `burst` و`completion`:** `burst` هو الشغل المطلوب، `completion` هو اللحظة اللي خلص فيها. `compiler` عنده `burst 2` بس خلص في `tick 7`، لأن فيه عمليات قبله أخدت دورها.
+
+**`turnaround time`** = `completion - arrival`. لو كلهم وصلوا في نفس اللحظة (`0`)، فـ `turnaround` لـ `editor` = `14`، و`compiler` = `7`.
+
+**`waiting time`** = `turnaround - burst`. لـ `editor`: `14 - 5 = 9`. لـ `compiler`: `7 - 2 = 5`. الـ `compiler` استنى أكتر من ضعف شغله.
+
+**متوسط:** `TinyScheduler` بأوزان.
+
+```python
+class WeightedScheduler:
+    def __init__(self):
+        self.tasks = []
+
+    def add(self, name, weight, total):
+        self.tasks.append({"name": name, "weight": weight, "remaining": total, "used": 0})
+
+    def run(self):
+        clock = 0
+        log = []
+        while any(task["remaining"] > 0 for task in self.tasks):
+            for task in self.tasks:
+                if task["remaining"] <= 0:
+                    continue
+                step = min(task["weight"], task["remaining"])
+                task["remaining"] -= step
+                task["used"] += step
+                clock += step
+                log.append((clock, task["name"], step, task["remaining"]))
+        return log
+
+
+scheduler = WeightedScheduler()
+scheduler.add("A", 1, 8)
+scheduler.add("B", 2, 8)
+scheduler.add("C", 4, 8)
+for entry in scheduler.run():
+    print(entry)
+print("used", [(task["name"], task["used"]) for task in scheduler.tasks])
+```
+
+الناتج:
+```text
+(1, 'A', 1, 7)
+(3, 'B', 2, 6)
+(7, 'C', 4, 4)
+(8, 'A', 1, 6)
+(10, 'B', 2, 4)
+(14, 'C', 4, 0)
+(15, 'A', 1, 5)
+(17, 'B', 2, 2)
+(18, 'A', 1, 4)
+(20, 'B', 2, 0)
+(21, 'A', 1, 3)
+(22, 'A', 1, 2)
+(23, 'A', 1, 1)
+(24, 'A', 1, 0)
+used [('A', 8), ('B', 8), ('C', 8)]
+```
+
+**التحقق:** كل مهمة خدت `8` وحدات بالظبط، والمجموع `24`. مفيش شغل ضاع.
+
+**الفرق في السرعة:** `C` خلص شغله في `14` tick، `B` في `20`، `A` في `24`.
+
+| المهمة | الوزن | خلص عند | نسبة الشغل |
+|---|---|---|---|
+| C | 4 | 14 | 4 من كل 7 ticks |
+| B | 2 | 20 | 2 من كل 7 ticks |
+| A | 1 | 24 | 1 من كل 7 ticks |
+
+**`C` خلص أسرع `1.71×` من `A`** (`24/14`)، رغم إن الاتنين شغلهم `8`. ده **Weighted Fair Queuing**: كل مهمة بتاخد حصة متناسبة مع وزنها.
+
+**ليه الوزن مش `step` ثابت؟** لو كل واحدة خدت `2`، يبقوا متساويين ومفيش أولوية. الوزن بيخلي `C` تاخد `4` في اللفة، و`B` تاخد `2`، و`A` تاخد `1`. المجموع في اللفة `7`، وده اللي بيحدد النسبة.
+
+**`min(task["weight"], task["remaining"])`:** من غيرها، آخر لفة لـ `A` كانت هتحاول تاخد `1` وهو فاضل `0`، وتطلع `remaining` بالسالب. الـ `min` بتمنع ده.
+
+**ملاحظة على `C`:** خلص في `tick 14`، بس بعد كده اللفة بقت `A` و`B` بس. النسبة بتتغير تلقائياً، لأن `C` مابقاش لها دور. ده **Work-Conserving**: المعالج مايقعدش فاضي لو فيه شغل.
+
+**مقارنة مع `TinyScheduler` العادي:** هناك كل مهمة خدت `2` بالتساوي، والفرق بين أول واحدة خلصت وآخر واحدة كان `12 - 6 = 6`. هنا الفرق `24 - 14 = 10`، أكبر، لأن الأوزان بتوسّع الفجوة بشكل متعمد.
+
+**فخ:** الأوزان العالية مش «أفضل». لو `C` بتاخد `4` وهي بتعمل I/O، إنت بتضيع وقت المعالج. الأوزان مفيدة لما المهمة فعلاً محتاجة CPU. في أنظمة حقيقية (`Linux` مع `nice`)، الوزن بيقلل الأولوية، مش بيزود الحصة بشكل مباشر.
+
+**تحدي:** جدول أسبوعي واقعي: 10 ساعات شغل، 10 ساعات راحة، 5 ساعات تعلم.
+
+```python
+import json
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Slot:
+    day: str
+    start: int
+    end: int
+    kind: str
+
+
+@dataclass
+class Week:
+    slots: list = field(default_factory=list)
+
+    def add(self, day, start, end, kind):
+        self.slots.append(Slot(day, start, end, kind))
+
+    def hours(self, kind):
+        return sum(slot.end - slot.start for slot in self.slots if slot.kind == kind)
+
+    def overlaps(self):
+        problems = []
+        for day in {slot.day for slot in self.slots}:
+            items = sorted((slot for slot in self.slots if slot.day == day), key=lambda slot: slot.start)
+            for first, second in zip(items, items[1:]):
+                if second.start < first.end:
+                    problems.append((day, first.kind, second.kind))
+        return problems
+
+
+days = ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"]
+week = Week()
+
+for day in days:
+    week.add(day, 23, 24, "راحة")
+
+for day in ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"]:
+    week.add(day, 20, 22, "شغل")
+
+week.add("الجمعة", 15, 18, "راحة")
+week.add("السبت", 10, 13, "تعلم")
+week.add("الأربعاء", 18, 20, "تعلم")
+
+for kind in ["شغل", "راحة", "تعلم"]:
+    print(kind, week.hours(kind))
+print("تعارضات", week.overlaps())
+total = sum(week.hours(kind) for kind in ["شغل", "راحة", "تعلم"])
+print("الإجمالي", total, "من 168")
+print("باقي", 168 - total)
+print(json.dumps([slot.__dict__ for slot in week.slots[:2]], ensure_ascii=False))
+```
+
+الناتج:
+```text
+شغل 10
+راحة 10
+تعلم 5
+تعارضات []
+الإجمالي 25 من 168
+باقي 143
+[{"day": "السبت", "start": 23, "end": 24, "kind": "راحة"}, {"day": "الأحد", "start": 23, "end": 24, "kind": "راحة"}]
+```
+
+**التحقق بالإيد:**
+
+- `شغل`: `5 أيام × 2 ساعة (20-22) = 10`. مطابق للهدف.
+- `راحة`: `7 أيام × 1 ساعة (23-24) = 7`، زائد `الجمعة 15-18 = 3`. المجموع `10`. مطابق.
+- `تعلم`: `السبت 10-13 = 3`، زائد `الأربعاء 18-20 = 2`. المجموع `5`. مطابق.
+- الإجمالي `25`، والباقي `143` ساعة.
+
+**الجدول ده مايملاش الأسبوع، وده المقصود.** `25` ساعة من `168` يعني `15%`. الباقي نوم وأكل وتنقل وحياة. أي خطة بتدّعي إنها هتملّي `80%` من الأسبوع هي خطة هتفشل في أول أسبوع تعب.
+
+**`overlaps` بتكشف التعارض قبل ما تحصل.** لو ضفت شغل `الجمعة 17-19`، بيتعارض مع الراحة `15-18`:
+
+```python
+week.add("الجمعة", 17, 19, "شغل")
+print(week.overlaps())
+```
+
+```text
+[('الجمعة', 'راحة', 'شغل')]
+```
+
+**التحقق:** الفترتين `15-18` و`17-19` بيتداخلوا في `17-18`. الدالة بتقول `('الجمعة', 'راحة', 'شغل')`، وده صحيح.
+
+**إزاي `overlaps` بتشتغل؟**
+
+1. بتجمع الأيام اللي فيها فترات.
+2. لكل يوم، بترتب الفترات بـ `start`.
+3. بتقارن كل فترة باللي بعدها: لو `second.start < first.end`، يبقى فيه تداخل.
+
+**الترتيب هو اللي بيخليها `O(n log n)` بدل `O(n²)`.** من غير الترتيب، كنت هتقارن كل فترة بكل فترة.
+
+**`json.dumps(..., ensure_ascii=False)`:** من غير `ensure_ascii=False`، العربي بيطلع `\u0634\u063a\u0644`. الملف يبقى صحيح تقنياً، بس مستحيل تراجعه بالعين. أي ملف بتكتبه فيه عربي، لازم `ensure_ascii=False`.
+
+**السجل الأسبوعي:** التمرين بيقول «سجّل الالتزام». الطريقة الوحيدة اللي بتشتغل: علامة واحدة كل يوم (`التزمت` / `لأ`) مع سبب مختصر. بعد 4 أسابيع، النمط بيبان. لو الخميس دايماً فاشل، المشكلة في الجدول مش في الإرادة.
+
+**الفرق بين `10` ساعات و`80` ساعة:** `TempleOS` اتبنى على سنين. لو حسبت `10` ساعات أسبوعياً، ده `520` ساعة في السنة، يعني `~20` أسبوع شغل متواصل لمشروع بحجم `100,000` سطر... لأ، الحساب ده مش دقيق. `100,000` سطر على `520` ساعة في السنة = `192` سطر في الساعة، وده رقم غير واقعي لمشروع نظام تشغيل. الرقم الحقيقي إن المشروع أخد سنين، وده بالظبط الدرس: المشاريع الكبيرة بتتقاس بالسنين، مش بالأسابيع.
+
+**ملاحظة على الجدول نفسه:** `20-22` للشغل و`23-24` للراحة في نفس اليوم، يعني ساعتين شغل متأخر. لو ده مش واقعي لجسمك، الجدول غلط حتى لو الأرقام مظبوطة. الجدول بيتحقق بالأرقام، بس بينجح بالواقع.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - فهم إن كل مكتبة بتستخدمها ليها كلفة اعتمادية.

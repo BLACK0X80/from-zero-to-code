@@ -280,6 +280,321 @@ print(OrderService().final_price(order))
 
 **تحدي:** خد مشروع قديم، وطبّق مبدأ Open/Closed: استخرج جزء متغير لـ abstraction منفصل.
 
+{{< solution >}}
+
+**سهل:** تقسيم دالة طويلة لدوال أصغر بأسماء واضحة.
+
+الدالة الطويلة قبل:
+
+```python
+def process(items, tax_rate=0.14, threshold=500, percent=0.05):
+    total = 0.0
+    for item in items:
+        total += item["price"] * item["quantity"]
+    with_tax = round(total * (1 + tax_rate), 2)
+    discount = 0.0
+    if total >= threshold:
+        discount = round(total * percent, 2)
+    return round(with_tax - discount, 2)
+```
+
+بعد التقسيم:
+
+```python
+def subtotal(items):
+    return sum(item["price"] * item["quantity"] for item in items)
+
+
+def with_tax(amount, rate=0.14):
+    return round(amount * (1 + rate), 2)
+
+
+def bulk_discount(amount, threshold=500, percent=0.05):
+    if amount >= threshold:
+        return round(amount * percent, 2)
+    return 0.0
+
+
+def final_price(items, tax_rate=0.14, threshold=500, percent=0.05):
+    base = subtotal(items)
+    return round(with_tax(base, tax_rate) - bulk_discount(base, threshold, percent), 2)
+```
+
+المقارنة بين النسختين على نفس المدخلات:
+
+```python
+small = [{"price": 100.0, "quantity": 3}, {"price": 50.0, "quantity": 1}]
+big = [{"price": 1000.0, "quantity": 1}]
+
+print("small", process(small), final_price(small))
+print("small parts", subtotal(small), with_tax(subtotal(small)), bulk_discount(subtotal(small)))
+print("big", process(big), final_price(big))
+print("big parts", subtotal(big), with_tax(subtotal(big)), bulk_discount(subtotal(big)))
+```
+
+الناتج:
+```text
+small 399.0 399.0
+small parts 350.0 399.0 0.0
+big 1090.0 1090.0
+big parts 1000.0 1140.0 50.0
+```
+
+**النسختين بيدوا نفس النتيجة بالظبط في الحالتين.** ده أول حاجة تتأكد منها قبل ما تعتبر التقسيم ناجح: التقسيم مش المفروض يغيّر السلوك.
+
+**التحقق بالإيد على `small`:** `100×3 + 50×1 = 350`. الضريبة `350 × 1.14 = 399.0`. الخصم صفر لأن `350 < 500`. الناتج `399.0`. مطابق.
+
+**على `big`:** `1000 × 1.14 = 1140.0`، والخصم `1000 × 0.05 = 50.0` لأن `1000 ≥ 500`. الناتج `1140 - 50 = 1090.0`. مطابق.
+
+**ليه الحالتين مهمين؟** لو جربت `small` بس، مسار الخصم (`if total >= threshold`) مكانش هيتنفذ أصلاً، ومكانش هتعرف لو التقسيم كسر. لازم مدخل بيعدي كل فرع.
+
+**الفايدة العملية:** لو الخصم بقى غلط بعد شهر، تعرف تروح لـ `bulk_discount` على طول. في النسخة القديمة، كان لازم تقرا الدالة كلها وتحسب بإيدك إيه اللي بيحصل.
+
+**ملاحظة:** `process` القديمة كانت بتطبع كمان (`print`). النسخة الجديدة بترجع القيمة بس. ده تحسين مقصود: الدالة اللي بتحسب مش المفروض تطبع. الطباعة شغل الطبقة اللي فوق.
+
+**متوسط:** 5 اختبارات لدالة معقدة، مع الحالات الحدية.
+
+```python
+def apply_discount(price, quantity, percent, minimum=0.0):
+    if price < 0:
+        raise ValueError("السعر مينفعش يكون سالب")
+    if quantity < 0:
+        raise ValueError("الكمية مينفعش تكون سالبة")
+    if not 0 <= percent <= 100:
+        raise ValueError("نسبة الخصم لازم تكون بين 0 و100")
+    total = price * quantity
+    if total < minimum:
+        return 0.0
+    return round(total * (1 - percent / 100), 2)
+
+
+def naive_total(price, quantity, percent):
+    return price * quantity * (1 - percent / 100)
+
+
+def run(name, function, expected=None, expect_error=None):
+    try:
+        result = function()
+    except Exception as error:
+        status = "ok" if expect_error and isinstance(error, expect_error) else "FAIL"
+        print(status, name, "raised", type(error).__name__, str(error))
+        return
+    if expect_error:
+        print("FAIL", name, "expected", expect_error.__name__, "got", result)
+        return
+    print("ok" if result == expected else "FAIL", name, result, "expected", expected)
+
+
+run("عادي", lambda: apply_discount(100.0, 2, 10), expected=180.0)
+run("بدون خصم", lambda: apply_discount(100.0, 2, 0), expected=200.0)
+run("خصم كامل", lambda: apply_discount(100.0, 2, 100), expected=0.0)
+run("سعر سالب", lambda: apply_discount(-1.0, 2, 10), expect_error=ValueError)
+run("كمية سالبة", lambda: apply_discount(100.0, -1, 10), expect_error=ValueError)
+run("كمية صفر", lambda: apply_discount(100.0, 0, 10), expected=0.0)
+run("خصم 150", lambda: apply_discount(100.0, 2, 150), expect_error=ValueError)
+run("أقل من الحد", lambda: apply_discount(10.0, 1, 0, minimum=50.0), expected=0.0)
+run("تقريب بدون round", lambda: naive_total(0.1, 3, 0), expected=0.3)
+run("تقريب مع round", lambda: apply_discount(0.1, 3, 0), expected=0.3)
+```
+
+الناتج:
+```text
+ok عادي 180.0 expected 180.0
+ok بدون خصم 200.0 expected 200.0
+ok خصم كامل 0.0 expected 0.0
+ok سعر سالب raised ValueError السعر مينفعش يكون سالب
+ok كمية سالبة raised ValueError الكمية مينفعش تكون سالبة
+ok كمية صفر 0.0 expected 0.0
+ok خصم 150 raised ValueError نسبة الخصم لازم تكون بين 0 و100
+ok أقل من الحد 0.0 expected 0.0
+FAIL تقريب بدون round 0.30000000000000004 expected 0.3
+ok تقريب مع round 0.3 expected 0.3
+```
+
+**تسعة من العشرة عدّوا، والفشل الوحيد كان في النسخة اللي من غير `round`.** ده أهم اكتشاف في التمرين.
+
+**`0.1 × 3 = 0.30000000000000004`** في بايثون. السبب إن `0.1` مش قابلة للتمثيل الدقيق في النظام الثنائي، فالتقريب بيتراكم. `round(..., 2)` بتخفي المشكلة في الحالة دي، بس مش بتحلها.
+
+**`round` بتخفي الأخطاء الصغيرة، ومش بتمنعها من التراكم.** جرّب:
+
+```python
+total = 0.0
+for _ in range(1000):
+    total += 0.01
+print(total, total == 10.0)
+```
+
+```text
+9.999999999999831 False
+```
+
+**بعد 1000 جمع، الخطأ بقى `1.7e-13`.** في الفواتير الصغيرة مش بيبان. في نظام محاسبي بيجمع ملايين العمليات، بيبان.
+
+**`round` في بايثون مش «نص لفوق» زي ما الناس متوقعة:**
+
+```python
+print(round(0.5), round(1.5), round(2.5), round(2.675, 2))
+```
+
+```text
+0 2 2 2.67
+```
+
+**`round(2.5)` بيدي `2`، مش `3`.** بايثون بيستخدم **Banker's Rounding**: بيقرّب للرقم الزوجي الأقرب. و`round(2.675, 2)` بيدي `2.67` لأن `2.675` نفسها مش ممثلة بدقة، فهي في الحقيقة `2.67499999...`.
+
+**الحل الصح للفلوس:** `Decimal`.
+
+```python
+from decimal import Decimal, ROUND_HALF_UP
+
+
+def apply_discount_decimal(price, quantity, percent):
+    total = Decimal(str(price)) * Decimal(quantity)
+    result = total * (Decimal(1) - Decimal(str(percent)) / 100)
+    return result.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+print(apply_discount_decimal("0.1", 3, 0))
+print(apply_discount_decimal("19.99", 3, 10))
+print(Decimal("2.675").quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+```
+
+```text
+0.30
+53.97
+2.68
+```
+
+**`Decimal` بتحفظ التمثيل العشري بالظبط،** و`ROUND_HALF_UP` بتقرّب زي ما البشر متوقعين. `Decimal(str(price))` مهمة: `Decimal(0.1)` بتحوّل الخطأ الثنائي، لكن `Decimal("0.1")` بتقرا النص العشري الصح.
+
+**الحالات الحدية اللي لازم تتغطى دايماً:**
+
+| الحالة | ليه |
+|---|---|
+| صفر | قسمة على صفر، منطق مختلف |
+| سالب | غالباً غير مسموح |
+| فارغ | `len()` صفر |
+| الحد الأدنى/الأقصى | `off-by-one` |
+| القيم المتساوية | `>=` مقابل `>` |
+| النصوص الفارغة | `""` مش `None` |
+| `None` | الحالة اللي بتكسر كتير |
+| التراكم | خطأ `float` بيتراكم مع الحجم |
+
+**تحدي:** مبدأ Open/Closed — استخراج الجزء المتغير.
+
+**قبل:**
+
+```python
+class OrderService:
+    def final_price(self, order, tax_rate=0.14):
+        subtotal = order.subtotal()
+        total = round(subtotal * (1 + tax_rate), 2)
+        if order.customer_type == "vip":
+            total = round(total * 0.9, 2)
+        elif order.customer_type == "student":
+            total = round(total * 0.85, 2)
+        elif order.coupon == "WELCOME":
+            total = round(total - 50, 2)
+        return total
+```
+
+**المشكلة:** كل نوع عميل جديد = تعديل في `OrderService`. وكل تعديل = خطر كسر نوع قديم. و`OrderService` بتعرف تفاصيل كل نوع.
+
+**بعد:**
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class OrderItem:
+    name: str
+    price: float
+    quantity: int
+
+    def total(self):
+        return self.price * self.quantity
+
+
+@dataclass
+class Order:
+    items: list
+
+    def subtotal(self):
+        return sum(item.total() for item in self.items)
+
+
+class PricingRule:
+    def apply(self, total):
+        raise NotImplementedError
+
+
+class NoRule(PricingRule):
+    def apply(self, total):
+        return total
+
+
+class PercentRule(PricingRule):
+    def __init__(self, percent):
+        self.percent = percent
+
+    def apply(self, total):
+        return round(total * (1 - self.percent / 100), 2)
+
+
+class FixedRule(PricingRule):
+    def __init__(self, amount):
+        self.amount = amount
+
+    def apply(self, total):
+        return round(max(0.0, total - self.amount), 2)
+
+
+class OrderService:
+    def __init__(self, rule=None):
+        self.rule = rule or NoRule()
+
+    def final_price(self, order, tax_rate=0.14):
+        total = round(order.subtotal() * (1 + tax_rate), 2)
+        return self.rule.apply(total)
+
+
+order = Order([OrderItem("كيبورد", 100.0, 2), OrderItem("ماوس", 50.0, 1)])
+for label, rule in [
+    ("عادي", None),
+    ("VIP 10%", PercentRule(10)),
+    ("طالب 15%", PercentRule(15)),
+    ("كوبون 50 جنيه", FixedRule(50)),
+]:
+    print(label, OrderService(rule).final_price(order))
+```
+
+الناتج:
+```text
+عادي 285.0
+VIP 10% 256.5
+طالب 15% 242.25
+كوبون 50 جنيه 235.0
+```
+
+**التحقق بالإيد:** `subtotal = 250`، مع الضريبة `250 × 1.14 = 285.0`.
+
+- `VIP 10%`: `285 × 0.9 = 256.5`. صح.
+- `طالب 15%`: `285 × 0.85 = 242.25`. صح.
+- `كوبون 50`: `285 - 50 = 235.0`. صح.
+
+**`OrderService` مابقاش بتعرف أي نوع عميل.** بتعرف `PricingRule` بس. لو عايز نوع جديد (مثلاً خصم موظف 20%)، بتضيف class أو تستخدم `PercentRule(20)`. **صفر تعديل في `OrderService`.**
+
+**`FixedRule` بتستخدم `max(0.0, ...)`** عشان لو الكوبون أكبر من الإجمالي، النتيجة متبقاش سالبة. ده باج حقيقي في النسخة القديمة: `total - 50` على طلب بـ 20 جنيه كانت بترجع `-30`.
+
+**`NoRule` بدل `None`:** `self.rule or NoRule()` بتخلي الكود في `final_price` مفيهوش `if`. الحالة الافتراضية بتتعامل زي أي حالة تانية.
+
+**فخ:** الـ Open/Closed مش معناه «ممنوع تعدّل الكود». معناه «التوسع في مكان منفصل». لو الـ abstraction نفسه غلط، هتعدّل فيه. الهدف إن التعديل يبقى **محلي**، مش في كل مكان.
+
+**علامة إنك محتاج abstraction:** `if/elif` متكرر على نوع. لما تلاقي `if customer_type ==` في 3 أماكن، الوقت جاء.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - كل فريق برمجي محترم.

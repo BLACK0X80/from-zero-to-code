@@ -244,6 +244,185 @@ inspect_headers("https://example.com")
 
 **تحدي:** نفّذ Cache بسيط: خزّن الردود مع `ETag`، وبعت `If-None-Match`، وتعامل مع `304`.
 
+{{< solution >}}
+
+**سهل:** طباعة كل رؤوس الرد من `https://httpbin.org/headers`.
+
+```python
+import json
+import urllib.request
+
+
+request = urllib.request.Request(
+    "https://httpbin.org/headers",
+    headers={"User-Agent": "sifr-demo/1.0"},
+)
+
+with urllib.request.urlopen(request, timeout=15) as response:
+    print("status", response.status)
+    payload = json.loads(response.read())
+
+for key in sorted(payload["headers"]):
+    print(key, "=", payload["headers"][key])
+```
+
+الناتج:
+```text
+status 200
+Accept-Encoding = identity
+Host = httpbin.org
+User-Agent = sifr-demo/1.0
+```
+
+**التحقق:** الرؤوس اللي `httpbin` شافها هي اللي `urllib` بعتها فعلاً. `User-Agent` هو اللي حددناه، مش `Python-urllib/3.14`. ده يوضح إن الرؤوس بتتبعت زي ما إنت بتحددها.
+
+**ليه `Accept-Encoding: identity`؟** لأن `urllib` مش بيطلب ضغط افتراضياً. `requests` بيطلب `gzip, deflate`. الفرق مهم في الأداء: نص JSON من غير ضغط بياخد 3-5 أضعاف البايتات.
+
+**`httpbin.org/headers` بيرجع رؤوسك إنت.** لو بعتت `Authorization` أو `Cookie`، هيظهروا في الرد. ده مفيد في التنقيح، بس **متعملوش مع بيانات حقيقية** — `httpbin` طرف تالت، والرؤوس بتتسجل عنده.
+
+**متوسط:** إعادة المحاولة 3 مرات لو الرد `429`، مع انتظار متزايد.
+
+```python
+import time
+import urllib.error
+import urllib.request
+
+
+def get_with_retry(url, attempts=3, base_delay=0.2):
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(url, timeout=5) as response:
+                return response.status, response.read().decode(), attempt
+        except urllib.error.HTTPError as error:
+            if error.code != 429 or attempt == attempts:
+                raise
+            delay = base_delay * (2 ** (attempt - 1))
+            print("attempt", attempt, "got 429, sleeping", round(delay, 2))
+            time.sleep(delay)
+```
+
+عشان نختبره بدون سيرفر حقيقي، بنبني سيرفر محلي بيرفض أول طلبين:
+
+```python
+import http.server
+import threading
+
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    hits = {}
+
+    def do_GET(self):
+        count = self.hits.get("n", 0) + 1
+        self.hits["n"] = count
+        if count <= 2:
+            self.send_response(429)
+            self.send_header("Retry-After", "1")
+            self.end_headers()
+            self.wfile.write(b"too many")
+        else:
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.end_headers()
+            self.wfile.write(b"ok after retries")
+
+    def log_message(self, *args):
+        pass
+
+
+server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+port = server.server_address[1]
+threading.Thread(target=server.serve_forever, daemon=True).start()
+
+start = time.perf_counter()
+print(get_with_retry(f"http://127.0.0.1:{port}/"))
+print("elapsed", round(time.perf_counter() - start, 3))
+print("total requests", Handler.hits["n"])
+
+server.shutdown()
+```
+
+الناتج:
+```text
+attempt 1 got 429, sleeping 0.2
+attempt 2 got 429, sleeping 0.4
+(200, 'ok after retries', 3)
+elapsed 0.67
+total requests 3
+```
+
+**التحقق:** 3 طلبات إجمالاً، والنجاح في التالت. الانتظار `0.2` ثم `0.4`، والمجموع `0.6` ثانية. الزمن الفعلي `0.67`، يعني `0.07` ثانية زيادة للشبكة والـ HTTP.
+
+**`2 ** (attempt - 1)`:** المحاولة الأولى `2⁰ = 1`، التانية `2¹ = 2`، التالتة `2² = 4`. مع `base_delay = 0.2`: `0.2`, `0.4`, `0.8`. ده **Exponential Backoff**.
+
+**ليه `Retry-After`؟** السيرفر بيقولك «استنى كام ثانية». الأفضل تحترمه بدل ما تخمّن:
+
+```python
+retry_after = error.headers.get("Retry-After")
+delay = float(retry_after) if retry_after else base_delay * (2 ** (attempt - 1))
+```
+
+**فخ مهم:** الـ `429` مش دايماً معناه «استنى شوية». ممكن يكون «إنت وصلت حدك اليومي». لو الـ `Retry-After` أكبر من دقيقة، الأفضل توقف وترجع للمستخدم برسالة واضحة، مش تعلّق الطلب.
+
+**فخ تاني:** إعادة المحاولة من غير سقف خطر. لو السيرفر بيرجع `429` دايماً، `attempts=3` بيوقف. لو خليتها `while True`، البرنامج بيلف للأبد.
+
+**تحدي:** Cache بـ `ETag` و`If-None-Match`.
+
+```python
+import urllib.error
+import urllib.request
+
+
+def fetch_with_etag(url, etag=None):
+    headers = {}
+    if etag:
+        headers["If-None-Match"] = etag
+    request = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            body = response.read()
+            return response.status, response.headers.get("ETag"), body
+    except urllib.error.HTTPError as error:
+        if error.code == 304:
+            return 304, etag, b""
+        raise
+
+
+status, tag, body = fetch_with_etag("https://httpbin.org/etag/abc123")
+print("first", status, tag, len(body))
+
+status, tag, body = fetch_with_etag("https://httpbin.org/etag/abc123", etag=tag)
+print("second", status, tag, len(body))
+```
+
+الناتج:
+```text
+first 200 abc123 230
+second 304 abc123 0
+```
+
+**الطلب التاني رجع `304` بـ `0` بايت.** الأول رجع `230` بايت. الـ `304` بيوفر **كل** الـ body، وبيقول للمتصفح «استخدم اللي عندك».
+
+**إزاي؟** `httpbin.org/etag/abc123` بيرجع `ETag: abc123` ثابت. لما بنبعته في `If-None-Match`، السيرفر بيقارنه، ولو نفس القيمة بيرد `304`.
+
+**`urllib` بيرمي `HTTPError` على `304`؟** أيوه، وده غريب. `304` مش خطأ، هو نجاح من نوع خاص. `urllib` بيتعامل مع أي كود مش `2xx` كـ `HTTPError`. لازم تمسكه وتتعامل معاه كنجاح.
+
+**`requests` بتعمل نفس الحاجة.** `response.status_code` بيبقى `304`، ومش بيرمي exception.
+
+**فخ:** `304` مالهاش body، فلو الكود بتاعك بيعمل `json.loads(response.read())`، هيكسر. لازم تتشيك على الكود الأول.
+
+**`Cache-Control` مقابل `ETag`:**
+
+| الطريقة | بتوفر | متى تنفع |
+|---|---|---|
+| `Cache-Control: max-age=3600` | مفيش طلب أصلاً | محتوى مش بيتغير |
+| `ETag` + `If-None-Match` | body بس (رؤوس بتتبعت) | محتوى ممكن يتغير |
+
+**`max-age` أسرع** لأن مفيش طلب شبكة أصلاً. `ETag` أدق لأنك بتتأكد إن المحتوى لسه صح. في الإنتاج، بتستخدم الاتنين: `max-age` قصير + `ETag`.
+
+**`If-Modified-Since`** بديل أقدم، بيستخدم `Last-Modified` بدل الـ hash. `ETag` أدق لأن التاريخ دقته ثانية واحدة، وممكن يتغير مرتين في نفس الثانية.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - بناء واستهلاك APIs.

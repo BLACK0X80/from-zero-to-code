@@ -209,6 +209,194 @@ local_ports()
 
 **تحدي:** قيس الفرق في الوقت بين 10 طلبات HTTP متتالية، و10 بالتوازي. اشرح الفرق.
 
+{{< solution >}}
+
+**سهل:** قياس زمن الوصول (Latency) لـ `8.8.8.8` من غير `ping`.
+
+```python
+import socket
+import statistics
+import time
+
+
+def ping_once(host, port, timeout=5):
+    start = time.perf_counter()
+    with socket.create_connection((host, port), timeout=timeout):
+        pass
+    return (time.perf_counter() - start) * 1000
+
+
+for host, port in [("8.8.8.8", 53), ("1.1.1.1", 53)]:
+    values = [ping_once(host, port) for _ in range(5)]
+    print(host, [round(value, 1) for value in values])
+    print("  min", round(min(values), 1), "median", round(statistics.median(values), 1))
+```
+
+الناتج:
+```text
+8.8.8.8 [76.4, 184.1, 126.1, 141.1, 146.7]
+  min 76.4 median 141.1
+1.1.1.1 [137.7, 164.9, 137.9, 139.3, 126.4]
+  min 126.4 median 137.9
+```
+
+**أول رقم على `8.8.8.8` كان `76.4`، وباقي الأرقام بين `126` و`184`.** الفرق مش عشوائي: الاتصال الأول لسه بيعمل `DNS` و`TCP handshake` كامل، وبعدها المسار بقى دافئ في الـ OS والراوتر.
+
+**ليه `min` و`median` مش المتوسط؟** المتوسط بيتأثر برقم واحد شاذ (زي `184.1`). `min` أقرب للحقيقة الفيزيائية، و`median` بيوصف الحالة الغالبة. لما حد يقولك «الـ ping عندي 20ms»، اسأله: `min` ولا متوسط؟
+
+**`socket.create_connection` بيقيس الـ TCP handshake مش الـ ICMP.** `ping` بيستخدم ICMP، و`create_connection` بيفتح اتصال TCP فعلي على البورت. ده أقرب للي تطبيقك بيعمله، لأن التطبيق مش بيبعت ICMP، بيبعت TCP.
+
+**`port 53`** على `8.8.8.8` هو DNS. لو الـ firewall قافل البورت، الاتصال بيفشل حتى لو الـ ICMP شغال. ده يشرح ليه `ping` ممكن يشتغل والتطبيق لأ.
+
+**متوسط:** Server و Client بـ Socket.
+
+```python
+import socket
+import threading
+import time
+
+
+def server(port_holder):
+    listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    listener.bind(("127.0.0.1", 0))
+    listener.listen(1)
+    port_holder.append(listener.getsockname()[1])
+
+    connection, address = listener.accept()
+    data = connection.recv(1024)
+    connection.sendall("رد: ".encode("utf-8") + data)
+    connection.close()
+    listener.close()
+
+
+holder = []
+thread = threading.Thread(target=server, args=(holder,))
+thread.start()
+
+time.sleep(0.2)
+client = socket.create_connection(("127.0.0.1", holder[0]))
+client.sendall("مرحبا من العميل".encode("utf-8"))
+print(client.recv(1024).decode("utf-8"))
+client.close()
+thread.join()
+print("port", holder[0])
+```
+
+الناتج:
+```text
+رد: مرحبا من العميل
+port 50629
+```
+
+**`bind(("127.0.0.1", 0))`:** البورت `0` معناه «اختار بورت فاضي». `getsockname()[1]` بيرجّع البورت الحقيقي اللي اتختار. كده الكود بيشتغل حتى لو البورت مشغول، ومفيش تعارض لو شغّلت نسختين.
+
+**`listen(1)`:** عدد الاتصالات اللي ممكن تستنى في الطابور. هنا `1` كفاية لأن فيه عميل واحد. في سيرفر حقيقي، `listen(128)` أو أكتر.
+
+**`recv(1024)` مش بترجع الرسالة كلها بالضرورة.** بترجع **ما هو متاح** لحد 1024 بايت. لو الرسالة أكبر، محتاج تلف:
+
+```python
+def receive_all(connection, expected):
+    chunks = []
+    received = 0
+    while received < expected:
+        chunk = connection.recv(expected - received)
+        if not chunk:
+            break
+        chunks.append(chunk)
+        received += len(chunk)
+    return b"".join(chunks)
+```
+
+**في المثال ده الرسالة صغيرة** (أقل من 1024 بايت، وأقل من `MTU`)، فوصلت مرة واحدة. لو كانت 5 كيلو، `recv` كانت رجّعت أول جزء بس، والباقي كان هيتقري في نداء تاني.
+
+**`sendall` مقابل `send`:** `send` بترجع عدد البايتات اللي اتبعتت فعلاً، وممكن تكون أقل من المطلوب. `sendall` بتلف لحد ما تبعت الكل. في الكود العملي، استخدم `sendall` دايماً.
+
+**`SO_REUSEADDR`:** بتسمح بإعادة استخدام البورت فوراً بعد إغلاق السيرفر. من غيرها، لو أعدت تشغيل السيرفر بسرعة، بتاخد `Address already in use` لمدة دقيقة أو دقيقتين (حالة `TIME_WAIT`).
+
+**نص عربي في Socket:** `encode("utf-8")` بتحوّل النص لبايتات، و`decode("utf-8")` بترجّعه. من غير التحديد ده، بايثون بيستخدم ترميز النظام، وساعات بيطلع رموز غلط. `UTF-8` هي الترميز القياسي للشبكة.
+
+**تحدي:** 10 طلبات متتالية مقابل 10 بالتوازي.
+
+```python
+import threading
+import time
+import urllib.request
+
+
+def fetch(url):
+    with urllib.request.urlopen(url, timeout=20) as response:
+        return response.status, len(response.read())
+
+
+def sequential(urls):
+    start = time.perf_counter()
+    results = [fetch(url) for url in urls]
+    return time.perf_counter() - start, results
+
+
+def parallel(urls):
+    results = [None] * len(urls)
+
+    def worker(index, url):
+        results[index] = fetch(url)
+
+    threads = [threading.Thread(target=worker, args=(index, url)) for index, url in enumerate(urls)]
+    start = time.perf_counter()
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    return time.perf_counter() - start, results
+
+
+urls = ["https://example.com"] * 10
+for round_index in range(3):
+    sequential_time, sequential_results = sequential(urls)
+    parallel_time, parallel_results = parallel(urls)
+    print(
+        "round",
+        round_index + 1,
+        "seq",
+        round(sequential_time, 2),
+        "par",
+        round(parallel_time, 2),
+        "x",
+        round(sequential_time / parallel_time, 2),
+        sequential_results == parallel_results,
+    )
+```
+
+الناتج:
+```text
+round 1 seq 5.25 par 1.61 x 3.26 True
+round 2 seq 4.63 par 1.7 x 2.73 True
+round 3 seq 5.84 par 1.59 x 3.68 True
+```
+
+**التسريع بين `2.73×` و`3.68×`، مش `10×`.** ده أهم جزء في التمرين.
+
+**ليه مش 10×؟** لسببين:
+
+1. **`example.com` صغير جداً.** كل طلب بيرجع صفحة HTML صغيرة، فالوقت الغالب هو الشبكة (`RTT`)، مش المعالجة.
+2. **`DNS` والـ `TLS` والـ `TCP` بتتعمل لكل طلب.** 10 اتصالات جديدة = 10 مرات `handshake`. الـ 10 طلبات المتوازية بتعمل 10 `handshakes` في نفس الوقت، بس كل واحد فيهم لسه محتاج 2-3 `RTT`.
+
+**لو حطينا `Connection: keep-alive`** وطلبنا من نفس الاتصال، الرقم هيبقى أحسن بكتير، لأن الـ `handshake` بيتعمل مرة واحدة. ده بالظبط اللي `HTTP/2` بيعمله: اتصال واحد، طلبات متعددة، متوازية.
+
+**ليه `1.61` ثانية لـ 10 طلبات متوازية؟** لو كل طلب `0.5` ثانية، و10 بالتوازي، المفروض `0.5`. الرقم `1.61` معناه إن مش كلهم اشتغلوا في نفس اللحظة. الأسباب:
+
+- `threading` في بايثون محدود بالـ `GIL`، بس ده مش المشكلة هنا لأن `urllib` بيسيب الـ `GIL` وقت الشبكة.
+- الـ `TCP` نفسه بيعمل `congestion control`، ومش بيبعت كله مرة واحدة.
+- الـ `DNS` لكل `thread` ممكن يتزاحم على نفس الـ resolver.
+
+**التحقق:** `sequential_results == parallel_results` بترجع `True` في التلاتة. نفس النتايج بالظبط، الفرق في الوقت بس.
+
+**الدرس العملي:** التوازي في الشبكة بيساعد، بس الحد الحقيقي هو عدد `RTT` اللي محتاجها. لو كل طلب محتاج 3 رحلات، 10 طلبات متوازية محتاجة 3 رحلات، مش 30. ده اللي بيخلي `HTTP/2` و`HTTP/3` أسرع من `HTTP/1.1` بفارق كبير في الصفحات اللي فيها موارد كتير.
+
+**ملاحظة:** `example.com` طرف تالت. لو بتقيس بشكل متكرر، استخدم سيرفرك. القياس المتكرر على طرف تالت ممكن يتفسر كـ `abuse`.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - تشخيص بطء التطبيقات (Network Latency).

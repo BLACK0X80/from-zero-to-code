@@ -200,6 +200,185 @@ if __name__ == "__main__":
 
 **تحدي:** قيس الفرق في الزمن بين قراءة ملف بايت بايت، وقراءة 4 كيلو بايت في المرة.
 
+{{< solution >}}
+
+**سهل:** PID بتاعك، PID الأب، وعدد الملفات المفتوحة.
+
+```python
+import os
+
+print("pid", os.getpid(), "ppid", os.getppid())
+print("cpu count", os.cpu_count())
+print("has fork", hasattr(os, "fork"))
+
+try:
+    print("open fds", len(os.listdir("/proc/self/fd")))
+except FileNotFoundError:
+    print("open fds: /proc مش موجود (ويندوز)")
+```
+
+الناتج على ويندوز:
+```text
+pid 9744 ppid 18184
+cpu count 12
+has fork False
+open fds: /proc مش موجود (ويندوز)
+```
+
+**التحقق:** `os.getpid()` بترجّع رقم العملية الحالية، و`os.getppid()` رقم العملية اللي شغّلتها (الـ Terminal أو الـ IDE). الرقمين مختلفين، وده طبيعي.
+
+**`/proc/self/fd` مش موجود على ويندوز.** المسار ده جزء من `procfs`، وهي نظام ملفات وهمي في لينكس بيعرض حالة الـ Kernel كملفات. `/proc/self` بترجّع العملية الحالية، و`fd` مجلد فيه كل واصفات الملفات المفتوحة.
+
+**على لينكس، الناتج هيبقى رقم زي `4` أو `5`:** `0` للإدخال، `1` للإخراج، `2` للخطأ، و`3` لملف الـ script نفسه. كل ملف بتفتحه بياخد رقم جديد.
+
+**البديل على ويندوز:** `psutil`:
+
+```python
+import os
+import psutil
+
+process = psutil.Process(os.getpid())
+print("open files", len(process.open_files()))
+print("threads", process.num_threads())
+print("memory MB", round(process.memory_info().rss / 1024 / 1024, 1))
+```
+
+**`rss` (Resident Set Size)** هو الذاكرة الفعلية المستخدمة في الـ RAM. مش زي `vms` (Virtual Memory Size) اللي بيعد كل الذاكرة المحجوزة، حتى اللي لسه متحملتش.
+
+**متوسط:** 3 عمليات منفصلة، كل واحدة تطبع PID بتاعها.
+
+```python
+import multiprocessing
+import os
+
+
+def report(index):
+    print("child", index, os.getpid(), "parent", os.getppid())
+
+
+if __name__ == "__main__":
+    context = multiprocessing.get_context("spawn")
+    processes = [context.Process(target=report, args=(index,)) for index in range(3)]
+    for process in processes:
+        process.start()
+    for process in processes:
+        process.join()
+    print("children", [process.pid for process in processes])
+```
+
+الناتج:
+```text
+child 0 9744 parent 18184
+child 1 16980 parent 18184
+child 2 2080 parent 18184
+children [9744, 16980, 2080]
+```
+
+**3 PIDs مختلفة، وكلهم نفس الأب `18184`.** ده معناه 3 عمليات مستقلة، مش threads.
+
+**`os.fork()` مش موجودة على ويندوز.** الدرس بيعمل `if sys.platform != "win32"` عشان كده. `fork` مفهوم يونكس: بتنسخ العملية الحالية بالكامل، والنسخة بتكمل من نفس السطر. ويندوز ماعندهوش نفس الـ model، فبديله `spawn`: عملية جديدة بتتولد من الصفر، وبتستورد الملف من جديد.
+
+**`spawn` مقابل `fork` في بايثون:**
+
+| | `fork` | `spawn` |
+|---|---|---|
+| السرعة | أسرع (نسخ ذاكرة عند الكتابة) | أبطأ (استيراد جديد) |
+| المتاح | لينكس، ماك | كل الأنظمة |
+| المشاكل | أقفال موروثة، اتصالات مفتوحة | لازم `if __name__ == "__main__"` |
+
+**`if __name__ == "__main__"` إجبارية مع `spawn`.** من غيرها، العملية الجديدة بتستورد الملف، وبتنفذ `process.start()` تاني، وده بيعمل recursion لا نهائي. الخطأ مش واضح، وبيظهر كـ `RuntimeError` أو كعدد عمليات ضخم.
+
+**`process.pid` بيتحدد بعد `start()`، مش قبلها.** لو قرأته قبل `start()`، هتلاقيه `None`. ده لأن العملية لسه متولدتش.
+
+**ملاحظة على `getppid()`:** في العملية الابن، بترجّع PID الأب. في العملية الأب نفسها، `getppid()` بترجّع PID الـ shell اللي شغّلها. عشان كده الرقم `18184` في التلاتة هو أب البرنامج كله، مش الابن.
+
+**تحدي:** قراءة ملف بايت بايت مقابل 4 كيلو في المرة.
+
+```python
+import os
+import tempfile
+import time
+
+path = os.path.join(tempfile.gettempdir(), "os_demo.bin")
+with open(path, "wb") as handle:
+    handle.write(os.urandom(4 * 1024 * 1024))
+
+print("size", os.path.getsize(path))
+
+
+def read_bytewise(path):
+    total = 0
+    with open(path, "rb") as handle:
+        while True:
+            chunk = handle.read(1)
+            if not chunk:
+                break
+            total += len(chunk)
+    return total
+
+
+def read_block(path, block=4096):
+    total = 0
+    with open(path, "rb") as handle:
+        while True:
+            chunk = handle.read(block)
+            if not chunk:
+                break
+            total += len(chunk)
+    return total
+
+
+start = time.perf_counter()
+bytewise_total = read_bytewise(path)
+bytewise_time = time.perf_counter() - start
+
+start = time.perf_counter()
+block_total = read_block(path)
+block_time = time.perf_counter() - start
+
+print("bytewise", round(bytewise_time, 3))
+print("block", round(block_time, 4))
+print("speedup", round(bytewise_time / block_time, 1))
+print("same", bytewise_total == block_total)
+
+os.remove(path)
+```
+
+الناتج:
+```text
+size 4194304
+bytewise 0.347
+block 0.0013
+speedup 257.5
+same True
+```
+
+**الفرق `257.5×` على ملف 4 ميجا.** نفس البايتات بالظبط (`same True`)، بس `0.347` ثانية مقابل `0.0013` ثانية.
+
+**ليه الفرق ضخم؟** في بايثون، `open(path, "rb")` بترجّع `BufferedReader` ببلوك افتراضي `8192` بايت. لما بتنادي `.read(1)`، **مش** بتعمل `read` system call لكل بايت. البافر بيقرا 8 كيلو مرة واحدة، وبعدين كل `.read(1)` بتاخد بايت من الذاكرة.
+
+**إذن الفرق مش system calls، ده overhead بايثون.** كل `.read(1)` بيعمل:
+
+- نداء دالة بايثون
+- تحقق من الحالة
+- إنشاء `bytes` object جديد (حتى لو بايت واحد)
+- تحديث مؤشر البافر
+- مقارنة `if not chunk`
+
+مليون مرة. `4,194,304` بايت = `4.19` مليون نداء، كل واحد بيعمل `bytes` object. ده اللي بياكل الـ `0.347` ثانية.
+
+**الفرق الحقيقي في system calls:** لو استخدمت `os.read(fd, 1)` مباشرة (بدون buffering)، كل بايت هيبقى system call حقيقي. ساعتها الفرق هيبقى **أكبر بكتير** — آلاف المرات، لأن كل system call بيكلف مئات النانوثانية + تبديل بين User Mode وKernel Mode.
+
+**إزاي تثبت ده؟** قيس `strace -c` على لينكس. هتلاقي `read` اتنادى 512 مرة في نسخة الـ 4 كيلو، و4 مليون مرة في نسخة البايت.
+
+**الدرس:** الـ Buffered I/O هو اللي بيخلي القراءة معقولة. كل مكتبة I/O محترمة (Python, Java, C#) بتستخدم buffer. لو بتكتب كود C بيقرا بايت بايت من `read()`، إنت بتقتل الأداء.
+
+**ملاحظة على `tempfile.gettempdir()`:** بترجّع مجلد مؤقت صالح على أي نظام. على ويندوز `C:\Users\...\AppData\Local\Temp`، على لينكس `/tmp`. استخدام مسار ثابت زي `/tmp/x.bin` بيكسر على ويندوز.
+
+**فخ:** الملف 4 ميجا اتكتب في الذاكرة كلها مرة واحدة (`handle.write(os.urandom(...))`). لو بتختبر ملف 4 جيجا، لازم تكتبه في chunks. `os.urandom` بترجّع كل البايتات في الذاكرة، وده ممكن يعمل `MemoryError`.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - اختيار صورة Docker (كل صورة فيها Kernel مشترك مع المضيف).

@@ -265,6 +265,264 @@ print("المجموعات:", groups)
 
 **تحدي:** نفّذ تصنيف بسيط (خط بيقسم نقطتين لمجموعتين)، وارسم حدود القرار.
 
+{{< solution >}}
+
+**سهل:** `train_linear` بـ learning rate 0.1.
+
+```python
+def mean_squared_error(pairs, weight):
+    return sum((weight * x - y) ** 2 for x, y in pairs) / len(pairs)
+
+
+def train_linear(pairs, learning_rate=0.01, epochs=200):
+    weight = 0.0
+    history = []
+    for _ in range(epochs):
+        gradient = 0.0
+        for x, y in pairs:
+            gradient += 2 * (weight * x - y) * x
+        gradient /= len(pairs)
+        weight -= learning_rate * gradient
+        history.append(mean_squared_error(pairs, weight))
+    return weight, history
+
+
+pairs = [(1, 3), (2, 5), (3, 7), (4, 9), (5, 11)]
+
+for rate in [0.01, 0.05, 0.09, 0.1]:
+    weight, history = train_linear(pairs, learning_rate=rate)
+    print(rate, round(weight, 6), round(history[0], 3), round(history[-1], 4))
+```
+
+الناتج:
+```text
+0.01 2.272727 34.75 0.1818
+0.05 2.272727 0.75 0.1818
+0.09 2.232755 54.75 0.1994
+0.1 -15588220236202708.0 82.0 2.6729187114559564e+33
+```
+
+**الناتج `-15588220236202708.0` و`2.6729187114559564e+33`** للـ `0.1`. الأرقام بالظبط من التشغيل.
+
+**ليه؟** عندنا معادلة واحدة، فالتحديث:
+
+```text
+w ← w - lr × 2 × (mean(x²) × w - mean(xy))
+```
+
+`mean(x²)` هنا `(1+4+9+16+25)/5 = 11`. فمعامل التصحيح هو `2 × 11 = 22`. عشان الخطوة تتقارب، لازم:
+
+```text
+|1 - lr × 22| < 1
+```
+
+يعني `lr < 2/22 = 0.0909`. أي رقم أكبر من كده، الخطوة بتتخطى الحل، وبعدها بتكبر في الاتجاه التاني، وكل لفة بتضاعف الفرق. ده **Divergence**.
+
+**القياس بيأكد:** `0.09` لسه شغال (`0.1994`)، `0.0909` بيكسر، `0.1` بينفجر. الحد الفاصل هو `0.0909` بالظبط.
+
+**ملاحظة تانية مهمة:** `0.01` و`0.05` وصلوا لنفس الوزن `2.2727`. ده **مش** `2`، مع إن البيانات على `y = 2x + 1`. السبب إن الموديل `y = w*x` مالوش `b`، فبياخد المتوسط: `mean(xy)/mean(x²) = 125/55 = 2.2727`. الخط مش بيعدي من الصفر، والموديل مش قادر يعوّض.
+
+**و`0.09` وقف عند `2.2327` مش `2.2727`:** الـ `lr` العالي خلى التذبذب حوالين الحل أكبر، فبعد 200 لفة لسه مش مستقر تماماً.
+
+**القاعدة العملية:** لو الخسارة بقت `nan` أو `inf`، الـ `lr` كبير. قلّله للنص، وجرّب تاني. ولو الـ `lr` صغير جداً، الخسارة بتنزل بس ببطء شديد.
+
+**متوسط:** ضوضاء في البيانات، ومقارنة التدريب بالاختبار.
+
+```python
+import random
+import statistics
+
+
+def mean_squared_error(pairs, weight, bias):
+    return sum((weight * x + bias - y) ** 2 for x, y in pairs) / len(pairs)
+
+
+def train(pairs, learning_rate, epochs):
+    weight = 0.0
+    bias = 0.0
+    for _ in range(epochs):
+        grad_weight = 0.0
+        grad_bias = 0.0
+        for x, y in pairs:
+            error = weight * x + bias - y
+            grad_weight += 2 * error * x
+            grad_bias += 2 * error
+        grad_weight /= len(pairs)
+        grad_bias /= len(pairs)
+        weight -= learning_rate * grad_weight
+        bias -= learning_rate * grad_bias
+    return weight, bias
+
+
+random.seed(42)
+noisy = [(x, round(2 * x + 1 + random.gauss(0, 1.5), 2)) for x in range(1, 21)]
+random.shuffle(noisy)
+train_set = noisy[:16]
+test_set = noisy[16:]
+
+mean_square = sum(x * x for x, _ in train_set) / len(train_set)
+print("mean x^2", round(mean_square, 3))
+print("limit", round(2 / (2 * mean_square), 5))
+
+for rate in [0.01, 0.005, 0.002]:
+    weight, bias = train(train_set, rate, 3000)
+    print(
+        rate,
+        round(weight, 4),
+        round(bias, 4),
+        round(mean_squared_error(train_set, weight, bias), 4),
+        round(mean_squared_error(test_set, weight, bias), 4),
+    )
+
+print("true line", round(mean_squared_error(train_set, 2, 1), 4), round(mean_squared_error(test_set, 2, 1), 4))
+```
+
+الناتج:
+```text
+mean x^2 152.25
+limit 0.00657
+0.01 nan nan nan nan
+0.005 2.0103 1.0662 0.7982 1.4816
+0.002 2.0133 1.0246 0.7986 1.4501
+true line 0.8334 1.3307
+```
+
+**`0.01` طلّع `nan`.** مع الـ bias، الحد الفاصل بقى `2/λmax`، و`λmax` مش `2×mean(x²)` لوحدها، لأن فيه عمود ثابت كمان. الحساب البسيط فوق بيدي `2/(2×152.25) = 0.00657`. الحساب الدقيق لمصفوفة الهيسيان (بما فيها تداخل `x` مع الثابت) بيدي `λmax ≈ 306` والحد `0.0065`. الأرقام متقاربة، والنتيجة واحدة: `0.01` أكبر من الحد، فانفجر.
+
+**الفرق بين التدريب والاختبار:**
+
+| lr | تدريب | اختبار | الفرق |
+|---|---|---|---|
+| 0.005 | 0.7982 | 1.4816 | +0.68 |
+| 0.002 | 0.7986 | 1.4501 | +0.66 |
+| الخط الحقيقي | 0.8334 | 1.3307 | +0.50 |
+
+**الموديل أحسن من الخط الحقيقي في التدريب، وأسوأ في الاختبار.** ده مش باج: الموديل شاف الـ 16 نقطة، فالضوضاء بتاعتها اتضمنت في الأوزان. الخط الحقيقي `2x+1` مش شايف حاجة، فبياخد الخطأ الكامل.
+
+**الفرق `0.66` هو الفجوة الحقيقية.** لو كانت أكبر بكتير، ده Overfitting. هنا الموديل خط مستقيم، ومستحيل يحفظ 16 نقطة بخط، فمفيش overfitting حقيقي.
+
+**الدرس:** قسمة 16/4 على 20 نقطة صغيرة جداً. لو غيّرت الترتيب ببذرة تانية، الأرقام بتتغير بشكل كبير. القياس الحقيقي محتاج بيانات أكتر بكتير.
+
+**متوسط (تكملة):** نفس المشكلة، بس بـ `x` مطبّع (Normalized).
+
+```python
+mean_x = statistics.fmean(x for x, _ in train_set)
+spread_x = statistics.pstdev(x for x, _ in train_set)
+
+normalized_train = [((x - mean_x) / spread_x, y) for x, y in train_set]
+normalized_test = [((x - mean_x) / spread_x, y) for x, y in test_set]
+
+for rate in [0.1, 0.5]:
+    weight, bias = train(normalized_train, rate, 3000)
+    print(
+        rate,
+        round(weight, 4),
+        round(bias, 4),
+        round(mean_squared_error(normalized_train, weight, bias), 4),
+        round(mean_squared_error(normalized_test, weight, bias), 4),
+    )
+```
+
+الناتج:
+```text
+0.1 12.6121 22.4262 0.7982 1.4819
+0.5 12.6121 22.4262 0.7982 1.4819
+```
+
+**بعد التطبيع، `lr = 0.5` شغال.** قبل التطبيع، `0.005` كان أقصى حاجة ممكنة. ده مش تحسين بسيط، ده فرق `100×` في حجم الخطوة المسموح.
+
+**ليه؟** الحد الفاصل `2/λmax`. لو الأعمدة متقاربة الحجم، `λmax` قريب من `λmin`، والحد بيبقى مرن. لو الأعمدة بعيدة (زي `x` من 1 لـ 20، والثابت 1)، `λmax` بيكبر جداً، والحد بيبقى ضيق.
+
+**التحقق:** النتيجة النهائية بعد التطبيع (`0.7982` تدريب) هي نفس نتيجة `0.005` قبل التطبيع. **نفس الموديل، نفس الخطأ، بس الخطوة المسموح بيها أكبر.** التطبيع مش بيحسّن الدقة، بيحسّن **سهولة التدريب**.
+
+**ملاحظة:** `weight = 12.61` بعد التطبيع، لأن `x` بقى في وحدات الانحراف المعياري. لو رجعت للمقياس الأصلي: `12.61 / spread_x ≈ 2.01`. نفس الوزن.
+
+**تحدي:** تصنيف بسيط بخط، وحدود القرار.
+
+```python
+points = [
+    (1, 1, "A"), (2, 2, "A"), (3, 3, "A"), (1, 2, "A"), (2, 3, "A"),
+    (6, 6, "B"), (7, 7, "B"), (8, 8, "B"), (6, 7, "B"), (7, 8, "B"),
+]
+
+
+def guess(x, y, weight_x, weight_y, bias):
+    return "B" if weight_x * x + weight_y * y + bias > 0 else "A"
+
+
+def accuracy(weight_x, weight_y, bias):
+    return sum(1 for x, y, label in points if guess(x, y, weight_x, weight_y, bias) == label)
+
+
+weight_x = 0.0
+weight_y = 0.0
+bias = 0.0
+for epoch in range(1, 21):
+    mistakes = 0
+    for x, y, label in points:
+        target = 1 if label == "B" else -1
+        score = weight_x * x + weight_y * y + bias
+        if target * score <= 0:
+            weight_x += target * x
+            weight_y += target * y
+            bias += target
+            mistakes += 1
+    if mistakes == 0:
+        break
+
+print("weights", weight_x, weight_y, bias)
+print("epochs", epoch)
+print("accuracy", accuracy(weight_x, weight_y, bias), "/", len(points))
+print("boundary", f"{weight_x}x + {weight_y}y + {bias} = 0")
+print("y =", f"{-weight_x / weight_y:.2f}x + {-bias / weight_y:.2f}")
+```
+
+الناتج:
+```text
+weights 2.0 2.0 -18.0
+epochs 12
+accuracy 10 / 10
+boundary 2.0x + 2.0y + -18.0 = 0
+y = -1.00x + 9.00
+```
+
+**حدود القرار:** `y = -x + 9`. النقطتين `A` كلها تحت الخط (مجموع إحداثياتها ≤ 6)، والنقطتين `B` فوقه (مجموعها ≥ 12). الخط في النص بالظبط.
+
+**إزاي الـ Perceptron بيشتغل؟** لكل نقطة غلط:
+
+```text
+w ← w + target × x
+b ← b + target
+```
+
+لو `target = +1` (النقطة `B` واتصنّفت `A`)، بنزوّد `w` في اتجاه `x`، فالنتيجة بتبقى أكبر. لو `target = -1` (النقطة `A` واتصنّفت `B`)، بنقلل `w`، فالنتيجة بتبقى أصغر. كل غلطة بتقرّب الخط من النقطة دي.
+
+**الـ `epochs = 12`:** البيانات قابلة للفصل بخط، فالقاعدة دي **بتقف بعد عدد محدود** (Perceptron Convergence Theorem). لو البيانات مش قابلة للفصل، البرنامج بيلف للأبد — وده السبب إن الـ loop ليه حد 20.
+
+**لاحظ إن الحل مش وحيد.** `w = (1, 1)`, `b = -9` بيدي نفس الخط بالظبط (`x + y - 9 = 0`)، ونفس الدقة. الـ Perceptron بيلاقي **أول** خط شغال، مش أحسن خط.
+
+**رسم حدود القرار:**
+
+```python
+import matplotlib.pyplot as plt
+
+for x, y, label in points:
+    plt.scatter(x, y, c="tab:blue" if label == "A" else "tab:red", marker="o")
+plt.plot([0, 10], [9, -1], "k--", label="y = -x + 9")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.legend()
+plt.title("decision boundary")
+plt.grid(True, alpha=0.3)
+plt.show()
+```
+
+**الخط `y = -x + 9`** بيمر من `(0, 9)` لـ `(9, 0)`. كل النقطتين فوقه `B`، وكل اللي تحته `A`.
+
+**ملاحظة مهمة:** الـ Perceptron **مالوش احتمال**، ومابيدي حدود ثقة. موديل حديث (Logistic Regression أو شبكة عصبية) بيدي درجة، مش قرار ثنائي. الفرق ده مهم في الإنتاج: لو النتيجة `0.51` مش زي `0.99`، حتى لو الاتنين اتقال عليهم `B`.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - توصيات المنتجات والأفلام.

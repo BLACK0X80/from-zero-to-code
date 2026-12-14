@@ -257,6 +257,209 @@ connection.close()
 
 **تحدي:** نفّذ Transfer بين حسابين، وتأكد إن `ROLLBACK` بيشتغل لو حصل خطأ.
 
+{{< solution >}}
+
+**سهل:** جدولين بعلاقة، 5 صفوف، و`JOIN`.
+
+```python
+import sqlite3
+
+
+connection = sqlite3.connect(":memory:")
+cursor = connection.cursor()
+
+cursor.executescript(
+    """
+    CREATE TABLE authors (
+        id INTEGER PRIMARY KEY,
+        name TEXT NOT NULL
+    );
+    CREATE TABLE books (
+        id INTEGER PRIMARY KEY,
+        author_id INTEGER NOT NULL,
+        title TEXT NOT NULL,
+        year INTEGER NOT NULL,
+        FOREIGN KEY (author_id) REFERENCES authors(id)
+    );
+    INSERT INTO authors VALUES (1, 'نجيب محفوظ'), (2, 'طه حسين');
+    INSERT INTO books VALUES
+        (1, 1, 'الثلاثية', 1956),
+        (2, 1, 'أولاد حارتنا', 1959),
+        (3, 1, 'الحرافيش', 1977),
+        (4, 2, 'الأيام', 1929),
+        (5, 2, 'الأيام', 1929);
+    """
+)
+connection.commit()
+
+for row in cursor.execute(
+    """
+    SELECT a.name, COUNT(b.id) AS books, MIN(b.year) AS first_year
+    FROM authors a
+    JOIN books b ON b.author_id = a.id
+    GROUP BY a.id, a.name
+    ORDER BY books DESC
+    """
+):
+    print(row)
+
+connection.close()
+```
+
+الناتج:
+```text
+('نجيب محفوظ', 3, 1956)
+('طه حسين', 2, 1929)
+```
+
+**5 صفوف في `books`، و2 في `authors`.** الـ `JOIN` بيربطهم بالـ `author_id`. النتيجة: نجيب محفوظ عنده 3 كتب، طه حسين عنده 2 (فيهم كتاب مكرر، وده مقصود عشان تشوف إن `COUNT` بيعدّ الصفوف مش العناوين).
+
+**لو عايز عدد الكتب المختلفة:** `COUNT(DISTINCT b.title)`. طه حسين هيبقى 1 بدل 2.
+
+**متوسط:** استعلام على 100 ألف صف، بدون Index ومع Index.
+
+```python
+import random
+import sqlite3
+import time
+
+
+def build(create_index):
+    connection = sqlite3.connect(":memory:")
+    cursor = connection.cursor()
+    cursor.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL)")
+    cursor.execute(
+        "CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, total REAL NOT NULL, created_at TEXT NOT NULL)"
+    )
+    cursor.executemany(
+        "INSERT INTO users VALUES (?, ?)",
+        [(index, f"user{index}") for index in range(1, 1001)],
+    )
+    random.seed(0)
+    rows = [
+        (
+            index,
+            random.randint(1, 1000),
+            round(random.uniform(10, 500), 2),
+            f"2026-{random.randint(1, 12):02d}-{random.randint(1, 28):02d}",
+        )
+        for index in range(1, 100_001)
+    ]
+    cursor.executemany("INSERT INTO orders VALUES (?, ?, ?, ?)", rows)
+    if create_index:
+        cursor.execute("CREATE INDEX idx_orders_user ON orders(user_id)")
+    connection.commit()
+    return connection
+
+
+for label, has_index in [("without", False), ("with", True)]:
+    connection = build(has_index)
+    cursor = connection.cursor()
+    query = "SELECT COUNT(*), COALESCE(SUM(total), 0) FROM orders WHERE user_id = 777"
+    timings = []
+    for _ in range(5):
+        start = time.perf_counter()
+        result = cursor.execute(query).fetchone()
+        timings.append(time.perf_counter() - start)
+    plan = [row[3] for row in cursor.execute("EXPLAIN QUERY PLAN " + query)]
+    print(label, round(min(timings) * 1000, 2), "ms", result, plan)
+    connection.close()
+```
+
+الناتج:
+```text
+without 4.1 ms (98, 28228.9) ['SCAN orders']
+with 0.03 ms (98, 28228.9) ['SEARCH orders USING INDEX idx_orders_user (user_id=?)']
+```
+
+**الفرق 137 مرة** (4.1ms مقابل 0.03ms)، والنتيجة نفسها بالظبط.
+
+**الخطة اتغيرت من `SCAN` لـ `SEARCH`.** `SCAN` معناها «اقرا كل الصفوف»، و`SEARCH` معناها «اقفز للصفوف المطلوبة بالـ Index». `EXPLAIN QUERY PLAN` هو اللي بيقولك إيه اللي بيحصل، من غير تخمين.
+
+**ليه 4.1ms مش أكتر؟** لأن 100 ألف صف صغيرة، والجدول كله في الذاكرة. على القرص مع 10 مليون صف، الفرق بيبقى ثواني.
+
+**الـ Index هنا على `user_id`**، والاستعلام بيفلتر بـ `WHERE user_id = 777`. لو الاستعلام اتغير لـ `WHERE total > 400`، الـ Index ده مش هيتستخدم، ولازم Index على `total`.
+
+**ملاحظة:** 98 صف مطابق لـ `user_id = 777` من 100 ألف، يعني 0.1%. لو الفلتر بيرجع 50% من الجدول، الـ Index مش هيساعد، والمحرك هيرجع لـ `SCAN` لأنه أرخص.
+
+**تحدي:** `Transfer` مع `ROLLBACK`.
+
+```python
+import sqlite3
+
+
+def show(cursor):
+    for row in cursor.execute("SELECT id, owner, balance FROM accounts ORDER BY id"):
+        print(" ", row)
+
+
+def transfer(cursor, connection, from_id, to_id, amount):
+    try:
+        cursor.execute("BEGIN")
+        cursor.execute("UPDATE accounts SET balance = balance - ? WHERE id = ?", (amount, from_id))
+        cursor.execute("UPDATE accounts SET balance = balance + ? WHERE id = ?", (amount, to_id))
+        connection.commit()
+        return "committed"
+    except Exception as error:
+        connection.rollback()
+        return f"rolled back: {type(error).__name__}: {error}"
+
+
+connection = sqlite3.connect(":memory:")
+cursor = connection.cursor()
+cursor.executescript(
+    """
+    CREATE TABLE accounts (
+        id INTEGER PRIMARY KEY,
+        owner TEXT NOT NULL,
+        balance REAL NOT NULL CHECK (balance >= 0)
+    );
+    INSERT INTO accounts VALUES (1, 'احمد', 500.0), (2, 'سارة', 100.0);
+    """
+)
+connection.commit()
+
+print("before")
+show(cursor)
+
+print(transfer(cursor, connection, 1, 2, 100))
+print("after valid transfer")
+show(cursor)
+
+print(transfer(cursor, connection, 1, 2, 10_000))
+print("after invalid transfer")
+show(cursor)
+
+connection.close()
+```
+
+الناتج:
+```text
+before
+  (1, 'احمد', 500.0)
+  (2, 'سارة', 100.0)
+committed
+after valid transfer
+  (1, 'احمد', 400.0)
+  (2, 'سارة', 200.0)
+rolled back: IntegrityError: CHECK constraint failed: balance >= 0
+after invalid transfer
+  (1, 'احمد', 400.0)
+  (2, 'سارة', 200.0)
+```
+
+**التحويل التاني فشل، والأرصدة رجعت زي ما كانت.** `احمد` لسه `400`، `سارة` لسه `200`. من غير `ROLLBACK`، كان `احمد` هيبقى `-9600`، و`سارة` `10200`.
+
+**`CHECK (balance >= 0)` هي اللي رمت الخطأ.** من غيرها، التحويل كان هيكمل بـ رصيد سالب، وده مش خطأ في قاعدة البيانات، ده خطأ في منطق التطبيق. القيد في الجدول بيحمي من الحالتين.
+
+**ليه `BEGIN` صريحة؟** في `sqlite3`، بايثون بيفتح معاملة ضمنياً قبل أي `INSERT/UPDATE/DELETE`. بس `BEGIN` الصريحة بتخلي النية واضحة، وبتضمن إن العمليتين في نفس المعاملة. الأفضل من كده: `with connection:` اللي بتعمل `commit` عند النجاح و`rollback` عند الخطأ تلقائياً.
+
+**فخ مهم:** `transfer` هنا بتفشل بـ `IntegrityError` لأن `CHECK` اتحقق عند `UPDATE`. لو كان الخطأ في التطبيق (زي إن الحساب مش موجود)، الـ `UPDATE` الأول ممكن ينجح والتاني لا، و`ROLLBACK` بترجع الاتنين. عشان كده `try/except` حوالين **كل** العمليات، مش الأولى بس.
+
+**ملاحظة على `sqlite3`:** المعاملة الافتراضية `DEFERRED`، يعني القفل بيتأخد عند أول كتابة. للتحويلات المالية في سيرفر، محتاج `BEGIN IMMEDIATE` عشان تمنع معاملتين من قراءة نفس الرصيد في نفس الوقت.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - أي تطبيق فيه بيانات دائمة.

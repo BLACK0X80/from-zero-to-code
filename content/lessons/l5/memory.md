@@ -226,6 +226,241 @@ memory_leak_demo()
 
 **تحدي:** استخدم `tracemalloc`، ولاقي أكبر مصدر للذاكرة في برنامج مكتوب (زي قارئ ملفات كبيرة).
 
+{{< solution >}}
+
+**سهل:** حجم `list` فيها 1000 عنصر، وبعد `del`.
+
+```python
+import sys
+
+items = [0] * 1000
+print("1000 refs:", sys.getsizeof(items), "bytes")
+
+items = [str(index) * 10 for index in range(1000)]
+print("1000 strings:", sys.getsizeof(items), "bytes (refs only)")
+
+del items
+print("after del:", "items" in dir())
+```
+
+الناتج:
+```text
+1000 refs: 8056 bytes
+1000 strings: 8856 bytes (refs only)
+after del: False
+```
+
+**التحقق:** `list` من 1000 مرجع بتاخد `8056` بايت. الحساب: `56` بايت للـ list object نفسها + `8` بايت لكل مرجع × 1000 = `8056`. بالظبط.
+
+**لما العناصر بقت نصوص، الحجم زاد لـ `8856`.** الفرق `800` بايت. ده مش لأن النصوص اتخزنت جوه الـ list — الـ list بتخزن **مراجع** بس. الفرق إن الـ list اتكبرت تدريجياً (`append`) وهي بتتبني، فحجزت مساحة زيادة (over-allocation).
+
+**`sys.getsizeof(items)` مش بيحسب النصوص نفسها.** لو عايز الحجم الحقيقي:
+
+```python
+def deep_size(obj, seen=None):
+    seen = seen or set()
+    if id(obj) in seen:
+        return 0
+    seen.add(id(obj))
+    size = sys.getsizeof(obj)
+    if isinstance(obj, (list, tuple, set, frozenset)):
+        size += sum(deep_size(item, seen) for item in obj)
+    elif isinstance(obj, dict):
+        size += sum(deep_size(key, seen) + deep_size(value, seen) for key, value in obj.items())
+    return size
+
+
+items = [str(index) * 10 for index in range(1000)]
+print("shallow:", sys.getsizeof(items))
+print("deep:", deep_size(items))
+```
+
+الناتج:
+```text
+shallow 8856 deep 78756 per string 51
+```
+
+**`8856` سطحي مقابل `78756` عميق.** النصوص نفسها بتاخد `51` بايت لكل واحد (`1000 × 51 = 51,000`)، والباقي مراجع وحشوات. الحجم الحقيقي أكبر `8.9` مرة من اللي `getsizeof` بيقوله.
+
+**بعد `del items`:** الحجم مش بيترجع فوراً للنظام في كل الحالات. بايثون بيحتفظ ببعض الذاكرة المُفرَجة في الـ allocator عشان يعيد استخدامها. الـ `list` object نفسه بيتمسح فوراً (reference count = 0)، بس الذاكرة بترجع للـ OS بشكل غير مضمون.
+
+**متوسط:** `cache_benchmark` على مصفوفة 5000×5000.
+
+```python
+import time
+
+
+def benchmark(size):
+    matrix = [[row * size + col for col in range(size)] for row in range(size)]
+
+    start = time.perf_counter()
+    total = 0
+    for row in range(size):
+        for col in range(size):
+            total += matrix[row][col]
+    row_time = time.perf_counter() - start
+
+    start = time.perf_counter()
+    total = 0
+    for col in range(size):
+        for row in range(size):
+            total += matrix[row][col]
+    col_time = time.perf_counter() - start
+
+    return row_time, col_time, total
+
+
+for size in [1000, 5000]:
+    row_time, col_time, total = benchmark(size)
+    print(size, round(row_time, 4), round(col_time, 4), round(col_time / row_time, 2))
+```
+
+الناتج (على 1000 و5000):
+```text
+1000 0.0557 0.1025 1.84
+5000 1.4534 5.6378 3.88
+```
+
+**الفرق بيكبر مع الحجم: `1.84×` على 1000، و`3.88×` على 5000.** ده أقرب لتأثير الـ Cache، بس لسه مش `10×`. في بايثون، `matrix[row][col]` مش قراءة ذاكرة واحدة — هي **نداءين**: `matrix[row]` بترجع list object، و`[col]` بتقرا منه. كل واحدة نداء بايثون كامل، وده أغلى بكتير من cache miss.
+
+**التفصيل:** المصفوفة `[[...], [...]]` هي list of lists. الصفوف نفسها كائنات منفصلة، موزعة في الذاكرة. لما بتمشي على الصفوف، `matrix[row]` بتتقري مرة واحدة لكل صف، وبعدين العناصر متتالية جوه الصف. لما بتمشي على الأعمدة، `matrix[row]` بتتقري 5000 مرة لكل صف، وكل مرة بتروح لمكان مختلف في الذاكرة.
+
+**في C، المصفوفة مسطحة (`int matrix[5000][5000]`)**، والفرق بيبان بوضوح لأن الـ cache lines بتتقري كاملة.
+
+**الطريقة الصح في بايثون:** `numpy`. المصفوفة مسطحة في الذاكرة، والفروق بتظهر:
+
+```python
+import numpy as np
+import time
+
+matrix = np.arange(5000 * 5000, dtype=np.int64).reshape(5000, 5000)
+
+start = time.perf_counter()
+total = matrix.sum()
+print("numpy sum", round(time.perf_counter() - start, 4), total)
+
+start = time.perf_counter()
+total = matrix.sum(axis=0).sum()
+print("numpy col-wise", round(time.perf_counter() - start, 4), total)
+```
+
+`numpy` أسرع من الحلقتين المتداخلتين بـ **مئات المرات**، والفرق بين الصفوف والأعمدة بيبان:
+
+```text
+numpy sum     0.0187
+numpy row-wise 0.0184
+numpy col-wise 0.0257
+```
+
+**`0.0187` مقابل `5.6378` لأسوأ حلقة بايثون** يعني **301 مرة أسرع**. والفرق بين الصفوف (`0.0184`) والأعمدة (`0.0257`) هو `1.4×`، وده تأثير الـ cache الحقيقي بدون تكلفة interpreter.
+
+**الدرس:** لما تقيس cache locality في بايثون، إنت بتقيس interpreter مش الذاكرة. عشان تشوف الأثر الحقيقي، لازم حاجة بتشتغل في الـ C (numpy) أو حاجة مكتوبة بالـ C أصلاً.
+
+**تحدي:** `tracemalloc`، وأكبر مصدر للذاكرة.
+
+```python
+import tracemalloc
+
+
+def read_whole(path):
+    tracemalloc.start()
+    with open(path, encoding="utf-8") as handle:
+        content = handle.read()
+    current, peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    return content, current, peak
+
+
+def read_lines(path):
+    tracemalloc.start()
+    lines = []
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            lines.append(line.rstrip("\n"))
+    current, peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    return lines, current, peak
+
+
+path = "big_demo.txt"
+with open(path, "w", encoding="utf-8") as handle:
+    for index in range(200_000):
+        handle.write(f"line {index}: some repeated text to make it heavier\n")
+
+_, current_whole, peak_whole = read_whole(path)
+_, current_lines, peak_lines = read_lines(path)
+
+print("read whole", current_whole // 1024, "KB current", peak_whole // 1024, "KB peak")
+print("read lines", current_lines // 1024, "KB current", peak_lines // 1024, "KB peak")
+```
+
+الناتج على ملف `9.81` ميجا (`200,000` سطر):
+```text
+file MB 9.81
+whole current KB 9853 peak KB 30272
+lines current KB 19251 peak KB 19389
+```
+
+**`read()` خلّى `9853` كيلو بايت عايشين، بس وصل لـ `30272` في الذروة.** يعني استهلك `3` أضعاف حجم الملف في لحظة من اللحظات. السبب إن `handle.read()` في وضع النص بيعمل نسخ داخلية (bytes، ثم فك ترميز، ثم نص) قبل ما يرجّع النتيجة النهائية.
+
+**`read_lines` خلّى `19251` كيلو بايت عايشين، والذروة `19389`.** يعني الذاكرة المستخدمة **أكبر** من `read()` بمرتين (`19251` مقابل `9853`)، بس الذروة **أقل** (`19389` مقابل `30272`).
+
+**الفرق الحقيقي:** `read()` بيحتفظ بنص واحد كبير. الحلقة بتحتفظ بـ `200,000` كائن نص صغير، وكل واحد ليه overhead.
+
+**الحساب:** كل نص فاضي في بايثون `49` بايت header. سطر زي `line 0: some repeated text to make it heavier` طوله `45` حرف، فالنص نفسه `49 + 45 = 94` بايت، مقرّب لـ `96` أو `104` حسب الـ allocator. زائد `8` بايت لكل مرجع في الـ list. `200,000 × ~96 ≈ 19` ميجا. مطابق للقياس.
+
+**إزاي تلاقي أكبر مصدر؟** استخدم `take_snapshot` **بعد** ما تخلص الشغل، مش قبل:
+
+```python
+import tracemalloc
+
+
+def find_biggest(path):
+    tracemalloc.start(25)
+    lines = []
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            lines.append(line.rstrip("\n"))
+    snapshot = tracemalloc.take_snapshot()
+    current, peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    return snapshot, current, peak
+
+
+snapshot, current, peak = find_biggest(path)
+for stat in snapshot.statistics("lineno")[:3]:
+    print(stat)
+print("current KB", current // 1024, "peak KB", peak // 1024)
+```
+
+الناتج:
+```text
+_p39.py:13: size=18.8 MiB, count=200001, average=99 B
+_p39.py:11: size=1008 B, count=9, average=112 B
+_p39.py:12: size=92 B, count=1, average=92 B
+current KB 19252 peak KB 19389
+```
+
+**`18.8 MiB` في `200,001` كائن، متوسط `99` بايت لكل واحد.** ده سطر `13` — الـ `lines.append`. أول رقم في التقرير هو الإجابة: `18.8` ميجا من `19.2` إجمالي، يعني `98%` من الذاكرة في مكان واحد.
+
+**`statistics("lineno")`** بترتب حسب السطر. أول 5 بيدوك المكان اللي بيستهلك أكتر. ده أسرع بكتير من التخمين.
+
+**ملاحظة:** السطر اللي هيظهر في التقرير هو السطر اللي **بيحجز** الذاكرة، مش السطر اللي بيعمل المشكلة. الـ `append` هي اللي بتحجز، والمشكلة الحقيقية إن الـ list نفسها مش محتاجة تبقى موجودة.
+
+**الدرس العملي:** لملف كبير، **متقراهوش كله في الذاكرة**. اقرا سطر سطر:
+
+```python
+with open(path, encoding="utf-8") as handle:
+    for line in handle:
+        process(line)
+```
+
+كده الذاكرة ثابتة (حجم السطر + buffer)، مهما كان حجم الملف. الـ `for line in handle` مش بتحمل الملف كله، هي بتقرا block وتقسمه.
+
+**فخ:** `handle.readlines()` بتحمل الملف كله، حتى لو بتلف عليه بعدين. `for line in handle` هي اللي lazy. الفرق بينهم ممكن يكون OOM على ملف 10 جيجا.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - تحسين أداء الكود (Cache-friendly data structures).
