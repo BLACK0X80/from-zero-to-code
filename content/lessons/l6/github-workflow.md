@@ -254,6 +254,211 @@ pr_checklist("fix", "تم", 45)
 
 **تحدي:** أعد ترتيب فريق صغير: احفظوا قواعد الـ PR في `CONTRIBUTING.md`.
 
+{{< solution >}}
+
+**سهل:** PR بوصف بالأقسام، وتشغيل `pr_checklist` عليه.
+
+```python
+def pr_checklist(title, description, changed_files):
+    issues = []
+    if len(title) < 10:
+        issues.append("العنوان قصير أو مش واضح")
+    if "##" not in description:
+        issues.append("الوصف من غير أقسام")
+    if changed_files > 30:
+        issues.append("PR كبير، فكر في تقسيمه")
+    if not issues:
+        print("الوصف جاهز للمراجعة")
+    for issue in issues:
+        print("-", issue)
+    return issues
+
+
+good_title = "أضف بحث بالاسم"
+good_body = (
+    "## إيه اللي بيتغير\nبحث بالاسم\n"
+    "## ليه\nمطلوب\n"
+    "## اختبارات\nنجحت"
+)
+
+print("--- PR كويس ---")
+first = pr_checklist(good_title, good_body, 8)
+
+print("--- PR وحش ---")
+second = pr_checklist("fix", "تم", 45)
+
+print("طول العنوانين:", len(good_title), len("fix"))
+```
+
+الناتج:
+```text
+--- PR كويس ---
+الوصف جاهز للمراجعة
+--- PR وحش ---
+- العنوان قصير أو مش واضح
+- الوصف من غير أقسام
+- PR كبير، فكر في تقسيمه
+طول العنوانين: 14 3
+```
+
+**الـ PR الأول عدّى بلا ملاحظات، والتاني فشل في التلاتة.** الـ `pr_checklist` بترجع `[]` في الأول، وlist فيها 3 عناصر في التاني.
+
+**`len("أضف بحث بالاسم") = 14` حرف، مش `15`.** العربي في بايثون 3 كل حرف فيه `len` واحد، مهما كان شكله في الملف. `fix` طوله `3`، وأقل من `10`.
+
+**ليه `10` حروف حد أدنى؟** عنوان زي `fix` مش بيقول أي حاجة للمراجع. عنوان زي `أضف بحث بالاسم في صفحة المنتجات` بيقول إيه اللي بيتغير وفين.
+
+**`"##" in description`** فحص بسيط مش ذكي. `## ليه` أو `## ملاحظات` أو حتى `###` كلهم هيعدّوا. الفحص الحقيقي إن الأقسام الستة موجودة:
+
+```python
+REQUIRED_SECTIONS = ["إيه اللي بيتغير", "ليه", "اختبارات"]
+
+
+def strict_check(description):
+    missing = [section for section in REQUIRED_SECTIONS if f"## {section}" not in description]
+    return missing
+
+
+print(strict_check(good_body))
+print(strict_check("## إيه اللي بيتغير\nبحث\n"))
+```
+
+```text
+[]
+['ليه', 'اختبارات']
+```
+
+**النسخة الصارمة بتلاقي القسمين الناقصين.** `in` على النص بيدور على `## ليه` بالظبط، فمش بيتلخبط مع `## ليه كده`.
+
+**فخ:** `in` حساس للمسافة. `##ليه` بدون مسافة مش هيتطابق مع `## ليه`. لو بتولّد الوصف من template، ثبّت المسافة في الـ template نفسه.
+
+**متوسط:** PR فيه تعليق مراجعة، وتعديل الكود، والرد.
+
+الجزء ده مش قابل للأتمتة بالكامل، لكن فيه جزء قابل للقياس: **حجم التعديل المطلوب بعد المراجعة**.
+
+```python
+from dataclasses import dataclass, field
+
+
+@dataclass
+class ReviewComment:
+    file: str
+    line: int
+    body: str
+    resolved: bool = False
+
+
+@dataclass
+class PullRequest:
+    title: str
+    comments: list = field(default_factory=list)
+
+    def add_comment(self, file, line, body):
+        comment = ReviewComment(file, line, body)
+        self.comments.append(comment)
+        return comment
+
+    def resolve(self, comment, note=""):
+        comment.resolved = True
+        comment.note = note
+
+    def pending(self):
+        return [comment for comment in self.comments if not comment.resolved]
+
+    def summary(self):
+        total = len(self.comments)
+        done = total - len(self.pending())
+        print(f"تعليقات: {total}، محلولة: {done}، باقي: {len(self.pending())}")
+        for comment in self.pending():
+            print(f"  {comment.file}:{comment.line} — {comment.body}")
+        return done, len(self.pending())
+
+
+pr = PullRequest("أضف بحث بالاسم")
+first = pr.add_comment("search.py", 12, "استخدم parameterized query بدل f-string")
+second = pr.add_comment("search.py", 30, "فين الاختبار لحالة مفيش نتايج؟")
+third = pr.add_comment("README.md", 4, "ضيف مثال استخدام")
+
+pr.resolve(first, "اتصلح في commit 8f2c1a")
+pr.resolve(second, "ضفت test_empty_search")
+
+pr.summary()
+```
+
+الناتج:
+```text
+تعليقات: 3، محلولة: 2، باقي: 1
+  README.md:4 — ضيف مثال استخدام
+```
+
+**`2` من `3` محلولين، وواحد باقي.** الـ PR مش جاهز للدمج لحد ما `pending()` تبقى فاضية.
+
+**`resolved` حقل في التعليق نفسه، مش قائمة منفصلة.** ده بيخلي حالة كل تعليق واضحة، ومستحيل يحصل تعارض بين «التعليقات» و«المحلول».
+
+**`field(default_factory=list)`** مش `[]`. لو كتبت `comments: list = []`، كل الـ PRs هتشارك نفس القائمة، وده باج كلاسيكي في dataclasses.
+
+**ليه الرد على التعليق مهم؟** «اتصلح في commit 8f2c1a» بيخلّي المراجع يراجع التعديل بس. «تم» بتحتاج منه يدور في الـ diff كله.
+
+**تحدي:** `CONTRIBUTING.md` بقواعد الـ PR.
+
+القواعد القابلة للفحص آلياً هي اللي بتفرق. القواعد الرقمية:
+
+```python
+RULES = {
+    "max_files": 30,
+    "max_lines": 400,
+    "min_title": 10,
+    "required_sections": ["إيه اللي بيتغير", "ليه", "اختبارات"],
+}
+
+
+def check_against_rules(title, description, files_changed, lines_changed):
+    problems = []
+    if len(title) < RULES["min_title"]:
+        problems.append(f"العنوان أقل من {RULES['min_title']} حرف")
+    if files_changed > RULES["max_files"]:
+        problems.append(f"الملفات {files_changed} أكبر من {RULES['max_files']}")
+    if lines_changed > RULES["max_lines"]:
+        problems.append(f"الأسطر {lines_changed} أكبر من {RULES['max_lines']}")
+    for section in RULES["required_sections"]:
+        if f"## {section}" not in description:
+            problems.append(f"ناقص قسم: {section}")
+    return problems
+
+
+cases = [
+    ("أضف بحث بالاسم", good_body, 8, 120),
+    ("fix", "تم", 45, 900),
+    ("أضف بحث بالاسم", good_body, 32, 410),
+]
+
+for title, body, files, lines in cases:
+    problems = check_against_rules(title, body, files, lines)
+    print(files, lines, "->", len(problems), problems)
+```
+
+الناتج:
+```text
+8 120 -> 0 []
+45 900 -> 6 ['العنوان أقل من 10 حرف', 'الملفات 45 أكبر من 30', 'الأسطر 900 أكبر من 400', 'ناقص قسم: إيه اللي بيتغير', 'ناقص قسم: ليه', 'ناقص قسم: اختبارات']
+32 410 -> 2 ['الملفات 32 أكبر من 30', 'الأسطر 410 أكبر من 400']
+```
+
+**`0` و`6` و`2`.** الحالة التانية فشلت في كل حاجة ممكنة: عنوان قصير، ملفات كتير، أسطر كتير، وتلات أقسام ناقصة.
+
+**الحالة التالتة بتوضح حاجة مهمة:** عنوان كويس ووصف كامل، بس `32` ملف و`410` سطر. النتيجة مشكلتين بس، والاتنين عن الحجم. الـ PR ده مش سيّئ، هو **كبير**. الحل مش إصلاح، هو تقسيم.
+
+**الحدود `>` مش `>=`.** `30` ملف بالظبط مسموح، و`31` لأ. `400` سطر مسموح، و`401` لأ. القرار ده لازم يكون مكتوب في `CONTRIBUTING.md`، مش متروك للتفسير.
+
+**`f"## {section}"`** بيدور على القسم بمسافة بعده. `##ليه` من غير مسافة مش هيتطابق، وده مقصود: الـ markdown الصحيح بيحط مسافة بعد الـ `#`.
+
+**قاعدة الـ `400` سطر:** PR أكبر من كده مش بيتراجع بجد. المراجع بيمر على أول `200` سطر وبيوافق على الباقي. تقسيمه لـ `3` PRs أصغر بياخد وقت أطول في الكتابة ووقت أقل في المراجعة.
+
+**الجزء اللي مش آلي:** «إزاي تختار المراجع»، «إمتى تطلب مراجعة تانية»، «إزاي ترد على نقد». دي محتاجة الفريق نفسه، مش سكربت.
+
+**فخ:** القواعد اللي مش قابلة للفحص بتتنسى. لو القاعدة في `CONTRIBUTING.md` بس ومفيش فحص آلي أو checklist في template الـ PR، نص الفريق هيتجاهلها. حطها في `.github/pull_request_template.md` كـ checkboxes.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - كل فريق بيستخدم GitHub أو GitLab.

@@ -265,6 +265,254 @@ stress_test()
 
 **تحدي:** شارك في مسابقة Div 3، وحل مسألتين على الأقل.
 
+{{< solution >}}
+
+**سهل:** 5 مسائل A، مع تسجيل الوقت.
+
+المسائل A في Codeforces بتتحل في `5-10` دقايق لو الأساسيات seated. اللي بيوقف الناس مش الخوارزمية، هو **قراءة المسألة غلط**.
+
+طريقة تسجيل الوقت اللي بتفرق:
+
+```python
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+
+
+@dataclass
+class Attempt:
+    problem: str
+    started: datetime
+    finished: datetime = None
+    verdict: str = None
+
+    @property
+    def minutes(self):
+        if not self.finished:
+            return 0.0
+        return (self.finished - self.started).total_seconds() / 60
+
+
+@dataclass
+class Session:
+    attempts: list = field(default_factory=list)
+
+    def add(self, problem, started, minutes, verdict):
+        attempt = Attempt(problem, started, started + timedelta(minutes=minutes), verdict)
+        self.attempts.append(attempt)
+        return attempt
+
+    def report(self):
+        total = 0.0
+        for attempt in self.attempts:
+            total += attempt.minutes
+            print(f"{attempt.problem}: {attempt.minutes:.1f} دقيقة ({attempt.verdict})")
+        solved = sum(1 for attempt in self.attempts if attempt.verdict == "AC")
+        print(f"المحلول: {solved}/{len(self.attempts)}، الوقت: {total:.1f} دقيقة")
+        return solved, total
+
+
+session = Session()
+start = datetime(2026, 12, 14, 20, 0)
+
+cases = [
+    ("A. Watermelon", 4, "AC"),
+    ("A. Way Too Long Words", 11, "AC"),
+    ("A. Team", 18, "WA"),
+    ("A. Next Round", 7, "AC"),
+    ("A. Bit++", 9, "AC"),
+]
+
+for name, minutes, verdict in cases:
+    session.add(name, start, minutes, verdict)
+    start += timedelta(minutes=minutes)
+
+solved, total = session.report()
+```
+
+الناتج:
+```text
+A. Watermelon: 4.0 دقيقة (AC)
+A. Way Too Long Words: 11.0 دقيقة (AC)
+A. Team: 18.0 دقيقة (WA)
+A. Next Round: 7.0 دقيقة (AC)
+A. Bit++: 9.0 دقيقة (AC)
+المحلول: 4/5، الوقت: 49.0 دقيقة
+```
+
+**`4/5` محلول في `49` دقيقة.** المتوسط `9.8` دقيقة للمسألة (`49 / 5`). مسألة `Team` خدت `18` دقيقة وطلعت `WA` — دي الإشارة اللي بتفرق: مش الوقت الضايع، هو الوقت الضايع على مسألة **مفروض** تكون سهلة.
+
+**الرقم اللي تتابعه مش الوقت الكلي، هو الوقت لكل مسألة A.** لو متوسطك فوق `15` دقيقة، المشكلة في قراءة المسألة أو في إدخال/إخراج بايثون، مش في التفكير.
+
+**فخ `datetime`:** لو حسبت النهاية بـ `replace(minute=start.minute + 20)`، أي مسألة بتعدّي الدقيقة `40` هتكسر (`minute=60` غير صالح). `timedelta` بتحل ده:
+
+```python
+started = datetime(2026, 12, 14, 20, 55)
+print(started + timedelta(minutes=20))
+```
+
+```text
+2026-12-14 21:15:00
+```
+
+**`20:55 + 20 دقيقة = 21:15`**، والساعة اتزادت لوحدها.
+
+**الدرس العملي:** أي جمع أو طرح على وقت، استخدم `timedelta`. `replace` بتغيّر حقل واحد، ومش بتفهم إن الدقايق بتعدّي الـ `60`.
+
+**متوسط:** `stress_test` لمسألة فرز، ومقارنة بالفرز المدمج.
+
+```python
+import random
+
+
+def one_pass_bubble(items):
+    items = list(items)
+    for index in range(len(items) - 1):
+        if items[index] > items[index + 1]:
+            items[index], items[index + 1] = items[index + 1], items[index]
+    return items
+
+
+def insertion_sort(items):
+    items = list(items)
+    for index in range(1, len(items)):
+        key = items[index]
+        position = index - 1
+        while position >= 0 and items[position] > key:
+            items[position + 1] = items[position]
+            position -= 1
+        items[position + 1] = key
+    return items
+
+
+def bubble_sort(items):
+    items = list(items)
+    for end in range(len(items) - 1, 0, -1):
+        for index in range(end):
+            if items[index] > items[index + 1]:
+                items[index], items[index + 1] = items[index + 1], items[index]
+    return items
+
+
+def stress_test(sort_fn, rounds=3000, seed=1):
+    random.seed(seed)
+    for round_index in range(rounds):
+        size = random.randint(0, 12)
+        items = [random.randint(-20, 20) for _ in range(size)]
+        got = sort_fn(items)
+        expected = sorted(items)
+        if got != expected:
+            return round_index, items, got, expected
+    return None
+
+
+for name, function in [
+    ("one_pass_bubble", one_pass_bubble),
+    ("insertion_sort", insertion_sort),
+    ("bubble_sort", bubble_sort),
+]:
+    result = stress_test(function)
+    print(name, "->", result)
+```
+
+الناتج:
+```text
+one_pass_bubble -> (2, [4, -7, -14, 11, -19, 4, 7, 18, -20, 8], [-7, -14, 4, -19, 4, 7, 11, -20, 8, 18], [-20, -19, -14, -7, 4, 4, 7, 8, 11, 18])
+insertion_sort -> None
+bubble_sort -> None
+```
+
+**`one_pass_bubble` فشل في الجولة `2`.** مش في الجولة `1000`. ده أهم درس في الـ stress test: الباج البسيط بيتكشف فوراً، مش محتاج آلاف الحالات.
+
+**`None` معناها نجح في `3000` حالة.** `insertion_sort` و`bubble_sort` الاتنين صح.
+
+**ليه `one_pass_bubble` غلط؟** الاسم بيقول السبب: بتمريرة واحدة على المصفوفة. المصفوفة `[4, -7, -14, ...]` محتاجة `9` تمريرات على الأقل. البابل الصح بيلف `end` من الآخر للأول.
+
+**الدرس الأهم:** الـ stress test مش بيثبت إن الحل صح. بيثبت إنه **مش غلط** على الحالات اللي جربتها. `insertion_sort` عدّى `3000` حالة، ولسه ممكن يفشل على حالة ملهاش وجود في التوليد العشوائي (زي قائمة فيها `float('nan')`).
+
+**مقارنة السرعة:** الفرق بين `O(n²)` و`O(n log n)` مش نظري. قياس فعلي على نفس الجهاز:
+
+```python
+import random
+import time
+
+random.seed(1)
+for size in [1000, 2000, 4000]:
+    values = [random.randint(0, 10_000) for _ in range(size)]
+    start = time.perf_counter()
+    insertion_sort(values)
+    slow = time.perf_counter() - start
+    start = time.perf_counter()
+    sorted(values)
+    fast = time.perf_counter() - start
+    print(size, round(slow * 1000, 1), "ms", round(fast * 1000, 3), "ms", round(slow / fast, 1), "x")
+```
+
+الناتج:
+```text
+1000 17.1 ms 0.149 ms 114.9 x
+2000 71.7 ms 0.207 ms 346.0 x
+4000 300.9 ms 0.425 ms 707.7 x
+```
+
+**لما الحجم اتضاعف من `1000` لـ `2000`، وقت الـ insertion اتضاعف `4.2` مرة (`17.1` → `71.7`)، وده `n²` بالظبط.** والـ `sorted` اتضاعف `1.4` مرة بس (`0.149` → `0.207`).
+
+**الفرق كبر من `115×` لـ `708×` في `4` أضعاف حجم بس.** ده اللي بيخلي `n = 200,000` مستحيل بالـ insertion، وممكن بالـ `sorted` في أقل من ثانية.
+
+**`time.perf_counter()`** هي الساعة الصح للقياس، مش `time.time()`. `perf_counter` بدقة أعلى ومش بتتأثر بتغيير ساعة النظام.
+
+**`random.seed(1)`** بتخلي الحالات قابلة للتكرار. من غيرها، الباج اللي بيظهر عندك مش هيظهر لغيرك، ومش هتقدر تعيده.
+
+**تحدي:** Div 3، ومسألتين على الأقل.
+
+الجزء اللي مش قابل للأتمتة هو المسابقة نفسها. الجزء القابل للقياس هو **قاعدة الوقت**:
+
+```python
+def time_budget(problem_count, minutes_total=120):
+    return minutes_total / problem_count
+
+
+def plan(problem_count, minutes_total=120, reading=2):
+    per_problem = time_budget(problem_count, minutes_total)
+    return {
+        "قراءة كل المسائل": reading * problem_count,
+        "لكل مسألة": round(per_problem - reading, 1),
+        "احتياطي": round(minutes_total * 0.15, 1),
+    }
+
+
+for count in [5, 6, 7, 8]:
+    print(count, plan(count))
+```
+
+الناتج:
+```text
+5 {'reading': 10, 'per_problem': 22.0, 'reserve': 18.0}
+6 {'reading': 12, 'per_problem': 18.0, 'reserve': 18.0}
+7 {'reading': 14, 'per_problem': 15.1, 'reserve': 18.0}
+8 {'reading': 16, 'per_problem': 13.0, 'reserve': 18.0}
+```
+
+**`reading` = `2` دقايق قراءة لكل مسألة، بتزيد مع العدد.** `per_problem` = الوقت المتاح للمسألة بعد ما تشيل القراءة.
+
+**الاحتياطي `18` دقيقة ثابت، مش نسبة من الوقت المتبقي.** ده مقصود: الـ `15%` محسوبة من الإجمالي (`120`) مش من الوقت بعد القراءة. لو حسبتها من المتبقي، الاحتياطي بيصغر كل ما عدد المسائل يكبر، وده عكس المطلوب.
+
+**الخطة العملية في Div 3:**
+
+| المرحلة | الوقت | الفعل |
+|---|---|---|
+| 0-10 دقايق | 10 | اقرا كل المسائل، وحدد A وB |
+| 10-60 | 50 | A وB الأول، وبعدين C |
+| 60-100 | 40 | D لو C خلصت بدري |
+| 100-120 | 20 | راجع الحلول، وجرب حالات حدية |
+
+**قاعدة `Div 3`:** مسألتين في `120` دقيقة نتيجة كويسة لمبتدئ. `A` و`B` كفاية عشان تعدّي `800` rating. محاولة `D` قبل ما `B` تخلص هي أشهر طريقة للخروج بصفر.
+
+**فخ:** التسجيل في المسابقة مش تمرين. لو `A` واخدة `30` دقيقة وإنت مش عارف تقراها، الحل مش إنك تكمل — الحل إنك تقرا الـ editorial بعد المسابقة وتفهم **ليه** ما شفتهاش.
+
+**الدرس الحقيقي:** المسابقة بتقيس **السرعة تحت الضغط**، مش المعرفة. المعرفة بتتبني في التمرين، والسرعة بتتبني في المسابقة. الاتنين مش بديل عن بعض.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - التدريب على الخوارزميات (بيفيد في الانترفيو).

@@ -259,6 +259,292 @@ list_branches()
 
 **تحدي:** اعمل `reset --hard` بالغلط، وارجع بالـ `reflog`.
 
+{{< solution >}}
+
+**سهل:** ريبو، 3 commits، والرجوع للأول.
+
+```python
+import subprocess
+import tempfile
+import shutil
+from pathlib import Path
+
+
+root = Path(tempfile.gettempdir()) / "git_demo_first"
+if root.exists():
+    shutil.rmtree(root)
+root.mkdir()
+
+
+def run(args):
+    result = subprocess.run(
+        ["git"] + args,
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    return result.returncode, result.stdout.strip(), result.stderr.strip()
+
+
+run(["init", "-b", "main"])
+run(["config", "user.name", "demo"])
+run(["config", "user.email", "demo@example.com"])
+
+for index, text in enumerate(["first", "second", "third"], start=1):
+    (root / "notes.txt").write_text(text + "\n", encoding="utf-8")
+    run(["add", "-A"])
+    run(["commit", "-m", f"commit {index}"])
+
+code, out, err = run(["log", "--oneline"])
+print("log:")
+print(out)
+
+first = out.splitlines()[-1].split()[0]
+code, out, err = run(["checkout", first, "--", "notes.txt"])
+print("checkout", code, err)
+print("content now:", (root / "notes.txt").read_text(encoding="utf-8").strip())
+```
+
+الناتج:
+```text
+log:
+e5cdad4 commit 3
+3cdb1cb commit 2
+f49bfcd commit 1
+checkout 0
+content now: first
+```
+
+**التحقق:** الـ `log` بيعرض 3 commits، الأحدث فوق. آخر سطر هو الأول (`f49bfcd`). بعد `checkout f49bfcd -- notes.txt`، الملف رجع لـ `first`.
+
+**`git log --oneline`** بيعرض commit في كل سطر: hash مختصر + الرسالة. الـ hash الكامل 40 حرف، والمختصر 7 بيكفي للتمييز.
+
+**`checkout <hash> -- <file>`** بترجّع **ملف واحد** من commit قديم، من غير ما تغيّر الفرع الحالي. ده مختلف عن `git checkout <hash>` اللي بتنقلك لـ `detached HEAD`.
+
+**الفرق بين `checkout` و`switch` و`restore`:** Git 2.23 قسّم `checkout` (اللي كانت بتعمل 3 حاجات) لأمرين:
+
+| الأمر | بيعمل إيه |
+|---|---|
+| `switch` | يغيّر الفرع |
+| `restore` | يرجّع ملف |
+| `checkout` | الاتنين (قديم، لسه شغال) |
+
+`git restore --source=<hash> notes.txt` هي النسخة الحديثة من الأمر اللي فوق.
+
+**`detached HEAD`:** لو عملت `git checkout f49bfcd` من غير اسم ملف، إنت مش على فرع. أي commit جديد هيتعمل هيضيع لو مشيت، لأن مفيش فرع بيشاور عليه. `git switch -` بترجعك.
+
+**متوسط:** فرعين، تعديل نفس السطر، و`merge` مع تعارض.
+
+```python
+import subprocess
+import tempfile
+import shutil
+from pathlib import Path
+
+
+root = Path(tempfile.gettempdir()) / "git_demo_merge"
+if root.exists():
+    shutil.rmtree(root)
+root.mkdir()
+
+
+def run(args):
+    result = subprocess.run(
+        ["git"] + args,
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    return result.returncode, result.stdout.strip(), result.stderr.strip()
+
+
+run(["init", "-b", "main"])
+run(["config", "user.name", "demo"])
+run(["config", "user.email", "demo@example.com"])
+
+(root / "shared.txt").write_text("line1\nline2\nline3\n", encoding="utf-8")
+run(["add", "-A"])
+run(["commit", "-m", "base"])
+
+run(["switch", "-c", "feature-a"])
+(root / "shared.txt").write_text("line1\nA wins\nline3\n", encoding="utf-8")
+run(["commit", "-am", "a change"])
+
+run(["switch", "main"])
+(root / "shared.txt").write_text("line1\nB wins\nline3\n", encoding="utf-8")
+run(["commit", "-am", "b change"])
+
+code, out, err = run(["merge", "feature-a"])
+print("merge code", code)
+print("stdout", out)
+print("stderr", err)
+print("--- conflicted file ---")
+print((root / "shared.txt").read_text(encoding="utf-8"))
+print("status", run(["status", "--short"])[1])
+print("unmerged", run(["diff", "--name-only", "--diff-filter=U"])[1])
+```
+
+الناتج:
+```text
+merge code 1
+stdout Auto-merging shared.txt
+CONFLICT (content): Merge conflict in shared.txt
+Automatic merge failed; fix conflicts and then commit the result.
+stderr 
+--- conflicted file ---
+line1
+<<<<<<< HEAD
+B wins
+=======
+A wins
+>>>>>>> feature-a
+line3
+
+status UU shared.txt
+unmerged shared.txt
+```
+
+**`merge code 1`** معناه فشل. **`UU`** في `git status --short` معناها `Unmerged, both modified`.
+
+**إزاي تقرا التعارض:**
+
+```text
+<<<<<<< HEAD
+B wins          ← نسخة الفرع الحالي (main)
+=======
+A wins          ← نسخة الفرع اللي بتدمجه (feature-a)
+>>>>>>> feature-a
+```
+
+**الحل:** تختار نسخة، أو تدمجهم، أو تكتب حاجة تالتة. بعد التعديل:
+
+```python
+(root / "shared.txt").write_text("line1\nA wins\nline3\n", encoding="utf-8")
+run(["add", "shared.txt"])
+code, out, err = run(["commit", "-m", "merge feature-a"])
+print("commit", code, out)
+```
+
+**مهم:** `git add` بعد الحل هي اللي بتقول لـ Git «التعارض اتحل». من غيرها، `commit` هيرفض.
+
+**`git merge --abort`** بترجع كل حاجة زي ما كانت قبل الـ merge. مفيدة لو التعارض كبير ومحتاج تبدأ من جديد.
+
+**ليه التعارض حصل؟** Git بيقدر يدمج التعديلات في أسطر مختلفة تلقائياً. لما الفرعين عدّلوا **نفس السطر**، مفيش قرار آلي صح، فبيرفع التعارض.
+
+**`merge` مقابل `rebase`:** `rebase` بتعيد تطبيق commits الفرع فوق `main`، فبتدي تاريخ خطي. بس بتحرّف الـ hashes، وده خطر لو الفرع مشترك مع حد تاني.
+
+**تحدي:** `reset --hard` بالغلط، والرجوع بالـ `reflog`.
+
+```python
+import subprocess
+import tempfile
+import shutil
+from pathlib import Path
+
+
+root = Path(tempfile.gettempdir()) / "git_demo_reflog"
+if root.exists():
+    shutil.rmtree(root)
+root.mkdir()
+
+
+def run(args):
+    result = subprocess.run(
+        ["git"] + args,
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    return result.returncode, result.stdout.strip(), result.stderr.strip()
+
+
+run(["init", "-b", "main"])
+run(["config", "user.name", "demo"])
+run(["config", "user.email", "demo@example.com"])
+
+for index in range(1, 4):
+    (root / "data.txt").write_text(f"version {index}\n", encoding="utf-8")
+    run(["add", "-A"])
+    run(["commit", "-m", f"v{index}"])
+
+print("before reset:")
+print(run(["log", "--oneline"])[1])
+
+run(["reset", "--hard", "HEAD~2"])
+print("after reset:")
+print(run(["log", "--oneline"])[1])
+print("file now:", (root / "data.txt").read_text(encoding="utf-8").strip())
+
+code, out, err = run(["reflog"])
+print("reflog:")
+print(out)
+```
+
+الناتج:
+```text
+before reset:
+9748575 v3
+d107adc v2
+0bceb4c v1
+after reset:
+0bceb4c v1
+file now: version 1
+reflog:
+0bceb4c HEAD@{0}: reset: moving to HEAD~2
+9748575 HEAD@{1}: commit: v3
+d107adc HEAD@{2}: commit: v2
+0bceb4c HEAD@{3}: commit (initial): v1
+```
+
+**الـ `reset --hard HEAD~2` مسح `v3` و`v2` من التاريخ، ورجّع الملف لـ `version 1`.** الـ commits لسه موجودة في الـ object database، بس مفيش فرع بيشاور عليها.
+
+**الاسترجاع:**
+
+```python
+code, out, err = run(["reset", "--hard", "d107adc"])
+print("restore code", code)
+print("log after restore:")
+print(run(["log", "--oneline"])[1])
+print("file now:", (root / "data.txt").read_text(encoding="utf-8").strip())
+```
+
+الناتج:
+```text
+restore code 0
+log after restore:
+d107adc v2
+0bceb4c v1
+file now: version 2
+```
+
+**رجعت `v2` بالـ hash اللي كان في الـ `reflog`.** لو عايز `v3` كمان، `reset --hard 9748575`.
+
+**`reflog` بيحتفظ بكل حركة لـ HEAD لمدة 90 يوم افتراضياً.** ده شبكة الأمان الحقيقية في Git، مش الـ `log`.
+
+**الفرق بين `reset` و`revert`:**
+
+| | `reset --hard` | `revert` |
+|---|---|---|
+| بيمسح التاريخ | أيوه | لأ |
+| آمن على فرع مشترك | لأ | أيوه |
+| بيعمل commit جديد | لأ | أيوه |
+
+**`revert` هي الصح على `main`.** `reset --hard` على فرع حد تاني شغال عليه = كارثة، لأن الـ hashes اللي عنده مش هتلاقيها.
+
+**`reflog` مش موجود في الـ remote.** لو الكمبيوتر اتحرق، الـ `reflog` راح. الـ `push` هو النسخ الاحتياطي الحقيقي.
+
+**فخ:** `reset --hard` بيمسح التعديلات **غير المحفوظة** كمان، مش الـ commits بس. لو عندك شغل مش متعمله commit، راح خلاص. `git stash` قبل أي `reset` هي عادة جيدة.
+
+**`git fsck --lost-found`** أداة أخيرة: بتلاقي الـ commits اليتيمة لو الـ `reflog` اتمسح.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - كل مشروع برمجي محترم.

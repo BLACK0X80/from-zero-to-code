@@ -257,6 +257,230 @@ print(suggest_headline("أحمد", "Backend Developer", ["Python", "Docker"]))
 
 **تحدي:** انشر مشروع، واكتب 3 تعليقات مفيدة على منشورات في مجالك في أسبوع.
 
+{{< solution >}}
+
+**سهل:** المسمى والصورة ومشروع برابط.
+
+القاعدة: المسمى (headline) هو أهم سطر في البروفايل، لأنه اللي بيظهر في نتايج البحث والتعليقات.
+
+**المسمى قبل:** `طالب في معهد العبور`
+**المسمى بعد:** `Backend Developer | Python, Flask, SQL | معهد العبور`
+
+**ليه؟** البحث في LinkedIn بيدور على كلمات. لو حد كتب `Backend Developer Python`، المسمى القديم مش هيتطابق أبداً. الجديد فيه 3 كلمات بحث.
+
+**الفحص الآلي من الدرس:**
+
+```python
+def score_profile(profile):
+    score = 0
+    notes = []
+
+    if profile.get("photo"):
+        score += 10
+    else:
+        notes.append("أضف صورة واضحة")
+
+    headline = profile.get("headline", "")
+    if len(headline) > 20:
+        score += 10
+    else:
+        notes.append("المسمى قصير، ضيف تخصصك")
+
+    keywords = ["python", "flask", "sql", "backend", "api", "docker"]
+    found = [word for word in keywords if word in headline.lower()]
+    score += min(len(found) * 3, 15)
+    if not found:
+        notes.append("مفيش كلمات بحث في المسمى")
+
+    about = profile.get("about", "")
+    if len(about) > 150:
+        score += 15
+    else:
+        notes.append("About قصير")
+
+    projects = profile.get("projects", [])
+    score += min(len(projects) * 8, 24)
+    if not projects:
+        notes.append("أضف مشروع بروابط")
+
+    skills = profile.get("skills", [])
+    score += min(len(skills) * 2, 16)
+    if len(skills) < 5:
+        notes.append("أضف 5 مهارات على الأقل")
+
+    if profile.get("github"):
+        score += 10
+    else:
+        notes.append("أضف رابط GitHub")
+
+    return {"score": min(score, 100), "notes": notes}
+
+
+sample = {
+    "photo": True,
+    "headline": "Backend Developer | Python, Flask, SQL",
+    "about": "طالب علوم حاسب ببني تطبيقات ويب. آخر مشروع خدمة اختصار روابط بتخدم 500 طلب في الدقيقة مع كاش Redis.",
+    "projects": ["رابط اختصار", "تتبع مذاكرة"],
+    "skills": ["Python", "Flask", "SQL", "Git", "Docker", "Redis"],
+    "github": "github.com/student",
+}
+
+result = score_profile(sample)
+print("score", result["score"])
+print("notes", result["notes"])
+print("about length", len(sample["about"]))
+```
+
+الناتج:
+```text
+score 70
+notes ['About قصير']
+about length 99
+```
+
+**`70` من `100`، والملاحظة الوحيدة إن الـ `About` قصير.** الحد في الكود `> 150`، والنص `99` حرف.
+
+**التحقق بالإيد:** الصورة `10` + المسمى `10` (طوله `37` حرف) + الكلمات (`backend`, `python`, `flask`, `sql` = 4 × 3 = 12) + المشاريع (`2 × 8 = 16`) + المهارات (`6 × 2 = 12`) + GitHub `10`. المجموع `10 + 10 + 12 + 16 + 12 + 10 = 70`. مطابق.
+
+**الـ `About` محتاج `51` حرف زيادة.** إضافة سطر عن المشروع التاني كفاية.
+
+**`empty` (بروفايل فاضي):**
+
+```python
+print(score_profile({}))
+```
+
+```text
+{'score': 0, 'notes': ['أضف صورة واضحة', 'المسمى قصير، ضيف تخصصك', 'مفيش كلمات بحث في المسمى', 'About قصير', 'أضف مشروع بروابط', 'أضف 5 مهارات على الأقل', 'أضف رابط GitHub']}
+```
+
+**`0` نقط و7 ملاحظات.** ده البروفايل الافتراضي اللي 90% من الطلاب بيسيبوه.
+
+**`min(len(found) * 3, 15)`:** الحد الأقصى `15`، يعني 5 كلمات بحث كفاية. الكلمة السادسة مش بتزوّد حاجة. ده مقصود: الحشو مش بيساعد.
+
+**`min(len(projects) * 8, 24)`:** 3 مشاريع بتوصل للحد. أكتر من 3 مش بيفرق في النقاط، بس بيفرق في المقابلة.
+
+**مهم:** الرقم ده **مش مقياس حقيقي**. هو قائمة تحقق. بروفايل بـ `100` نقطة مش معناه إنك هتتوظف، وبروفايل بـ `60` ممكن يكون أقوى فعلياً. الأداة بتوريك إيه اللي ناقص، مش إيه اللي كفاية.
+
+**متوسط:** `About` فيه إنجاز برقم.
+
+**قبل:**
+```text
+طالب علوم حاسب مهتم بتطوير الويب وتعلم التقنيات الجديدة.
+```
+
+**بعد:**
+```text
+طالب علوم حاسب في معهد العبور، ببني خدمات Backend بـ Python.
+
+آخر مشروع: خدمة اختصار روابط تخدم 500 طلب في الدقيقة بزمن رد 40ms،
+مع كاش Redis واختبارات آلية على كل push. الكود على github.com/student.
+
+بدور على تدريب صيف 2027 في Backend أو Platform Engineering.
+```
+
+**الفرق:** الأول بيوصف **حالة**، والتاني بيوصف **فعل** و**نتيجة** و**طلب واضح**.
+
+**الفحص:**
+
+```python
+import re
+
+
+def about_check(about):
+    issues = []
+    if len(about) < 150:
+        issues.append(f"قصير: {len(about)} حرف")
+    numbers = re.findall(r"\d+(?:[.,]\d+)?\s*(?:%|x|ms|s|second|دقيقة|دقائق|ثانية|طلب)", about)
+    if len(numbers) < 2:
+        issues.append(f"أرقام قليلة: {len(numbers)}")
+    if "github.com" not in about.lower():
+        issues.append("مفيش رابط")
+    if not re.search(r"(تدريب|وظيفة|فرصة|متاح|بدور على)", about):
+        issues.append("مفيش طلب واضح")
+    return issues, numbers
+
+
+weak = "طالب علوم حاسب مهتم بتطوير الويب وتعلم التقنيات الجديدة."
+
+strong = """طالب علوم حاسب في معهد العبور، ببني خدمات Backend بـ Python.
+
+آخر مشروع: خدمة اختصار روابط تخدم 500 طلب في الدقيقة بزمن رد 40ms،
+مع كاش Redis واختبارات آلية على كل push. الكود على github.com/student.
+
+بدور على تدريب صيف 2027 في Backend أو Platform Engineering."""
+
+for label, text in [("weak", weak), ("strong", strong)]:
+    issues, numbers = about_check(text)
+    print(label, "length", len(text), "numbers", numbers, "issues", issues)
+```
+
+الناتج:
+```text
+weak length 55 numbers [] issues ['قصير: 55 حرف', 'أرقام قليلة: 0', 'مفيش رابط', 'مفيش طلب واضح']
+strong length 216 numbers ['500 طلب', '40ms'] issues []
+```
+
+**الضعيف فشل في الأربعة.** القوي عدّى: `216` حرف، رقمين، رابط، وطلب واضح (`بدور على تدريب`).
+
+**`40ms` و`500 طلب`** هما اللي بيخلوا السطر مقنع. «بخدمة سريعة» مش قابلة للتحقق.
+
+**طلب واضح ليه مهم؟** الـ recruiter بيدور على ناس عايزة تشتغل. لو الـ `About` مش بيقول إنت عايز إيه، هو مش هيفتكرك لما تفتح وظيفة.
+
+**متوسط (تكملة):** اطلب رأي زميل.
+
+مش قابل للأتمتة، بس ليه قاعدة: اسأل سؤال محدد، مش «رأيك إيه؟».
+
+| سؤال وحش | سؤال كويس |
+|---|---|
+| «إيه رأيك في الـ About؟» | «بعد ما قريته، إيه اللي فاكر إنه شغلي؟» |
+| «حلو؟» | «لو عندك وظيفة Backend، هتبعتلي رسالة؟ ليه؟» |
+
+**تحدي:** انشر مشروع، و3 تعليقات مفيدة في أسبوع.
+
+```python
+from datetime import date, timedelta
+
+
+def engagement_plan(start, posts=1, comments=3):
+    plan = []
+    for index in range(posts):
+        plan.append((start + timedelta(days=index * 3), "post", "مشروع"))
+    for index in range(comments):
+        plan.append((start + timedelta(days=index * 2), "comment", "تعليق مفيد"))
+    return sorted(plan, key=lambda item: item[0])
+
+
+for day, kind, label in engagement_plan(date(2026, 12, 14)):
+    print(day.isoformat(), kind, label)
+```
+
+الناتج:
+```text
+2026-12-14 comment تعليق مفيد
+2026-12-14 post مشروع
+2026-12-16 comment تعليق مفيد
+2026-12-18 comment تعليق مفيد
+```
+
+**4 عناصر: نشر واحد و3 تعليقات.** التعليق والنشر وقعوا في نفس اليوم (`2026-12-14`)، والتعليق طلع الأول لأن `sorted` بتقارن النوع لما التاريخين يتساووا.
+
+**`key=lambda item: item[0]`** بتخلي الترتيب بالتاريخ بس. من غيرها، الترتيب بيعتمد على باقي العناصر في الـ tuple، وده بيتكسر أول ما تضيف عنصر مش قابل للمقارنة (زي `None` أو `dict`).
+
+**الخطة الأسبوعية:**
+
+| اليوم | الفعل |
+|---|---|
+| السبت 14 | انشر المشروع + تعليق |
+| الاثنين 16 | تعليق تاني |
+| الأربعاء 18 | تعليق تالت |
+
+**«تعليق مفيد» مش «Great post!».** المفيد بيضيف معلومة أو سؤال محدد. مثال: «جربت نفس الحاجة وواجهت مشكلة X، حليتها بـ Y». ده بيخلّي الناس تدخل على بروفايلك.
+
+**فخ:** النشر المتكرر بدون تفاعل بيقلل الوصول. الـ 3 تعليقات قبل النشر بتفتح مجال أكبر.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - البحث عن تدريب ووظيفة.

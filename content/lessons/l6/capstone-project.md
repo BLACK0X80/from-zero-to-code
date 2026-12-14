@@ -326,6 +326,338 @@ demo()
 
 **تحدي:** انشر المشروع على Render أو Railway، وضيف رابط مباشر في README.
 
+{{< solution >}}
+
+**سهل:** `StudyTracker` بواجهة سطر أوامر: `add` و`total` و`list`.
+
+```python
+import sqlite3
+import tempfile
+from datetime import date, timedelta
+from pathlib import Path
+
+
+db = Path(tempfile.gettempdir()) / "study_cli.db"
+if db.exists():
+    db.unlink()
+
+connection = sqlite3.connect(str(db))
+connection.execute(
+    """
+    CREATE TABLE IF NOT EXISTS sessions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        subject TEXT NOT NULL,
+        minutes INTEGER NOT NULL CHECK (minutes > 0),
+        day TEXT NOT NULL
+    )
+    """
+)
+connection.commit()
+
+
+def add(subject, minutes, day=None):
+    day = day or date.today().isoformat()
+    cursor = connection.execute(
+        "INSERT INTO sessions (subject, minutes, day) VALUES (?, ?, ?)",
+        (subject, minutes, day),
+    )
+    connection.commit()
+    return cursor.lastrowid
+
+
+def total(day=None):
+    day = day or date.today().isoformat()
+    return connection.execute(
+        "SELECT COALESCE(SUM(minutes), 0) FROM sessions WHERE day = ?", (day,)
+    ).fetchone()[0]
+
+
+def listing():
+    return connection.execute(
+        "SELECT id, subject, minutes, day FROM sessions ORDER BY id"
+    ).fetchall()
+
+
+def handle(command):
+    parts = command.split()
+    if not parts:
+        return "أمر فاضي"
+    if parts[0] == "add":
+        if len(parts) != 3:
+            return "الاستخدام: add <المادة> <دقايق>"
+        subject, minutes = parts[1], parts[2]
+        if not minutes.isdigit() or int(minutes) <= 0:
+            return "الدقايق لازم رقم أكبر من صفر"
+        return f"اتضاف #{add(subject, int(minutes))}"
+    if parts[0] == "total":
+        return f"إجمالي النهارده: {total()} دقيقة"
+    if parts[0] == "list":
+        rows = listing()
+        if not rows:
+            return "مفيش جلسات"
+        return "\n".join(f"{row[0]}. {row[1]} - {row[2]} دقيقة - {row[3]}" for row in rows)
+    return f"أمر مش معروف: {parts[0]}"
+
+
+for command in ["add رياضيات 45", "add برمجة 60", "add رياضيات 30", "total", "list",
+                "add برمجة 0", "add", "حذف 1"]:
+    print(">", command)
+    print(handle(command))
+```
+
+الناتج:
+```text
+> add رياضيات 45
+اتضاف #1
+> add برمجة 60
+اتضاف #2
+> add رياضيات 30
+اتضاف #3
+> total
+إجمالي النهارده: 135 دقيقة
+> list
+1. رياضيات - 45 دقيقة - 2026-12-14
+2. برمجة - 60 دقيقة - 2026-12-14
+3. رياضيات - 30 دقيقة - 2026-12-14
+> add برمجة 0
+الدقايق لازم رقم أكبر من صفر
+> add
+الاستخدام: add <المادة> <دقايق>
+> حذف 1
+أمر مش معروف: حذف
+```
+
+**`45 + 60 + 30 = 135`.** مطابق لإجمالي `total`.
+
+**`handle` بترجع نص، مش بتطبع.** الفرق مهم: الدالة اللي بترجع نص سهلة الاختبار، والدالة اللي بتطبع مش سهلة. لو حبيت تكتب اختبار، `assertEqual(handle("total"), "إجمالي النهارده: 135 دقيقة")` أسهل بكتير من قراءة `stdout`.
+
+**`parts[0] == "add"` بيفصل الأمر عن الباقي.** `len(parts) != 3` بيمسك الحالات الغلط: `add` لوحده، أو `add رياضيات`، أو `add رياضيات 45 زيادة`.
+
+**`minutes.isdigit()` قبل `int(minutes)`.** لو حاولت `int("abc")` من غير الفحص، هتاخد `ValueError` وهتقع الواجهة. الفحص بيرجّع رسالة مفهومة بدل traceback.
+
+**`isdigit()` مش سحرية.** `"٤٥"` (أرقام عربية) بترجع `True` في بعض الحالات، و`int("٤٥")` بيرجّع `45`. و`"-5".isdigit()` بترجع `False`، فالسالب بيترفض من غير ما توصل لـ `CHECK`. ده مقصود.
+
+**`CHECK (minutes > 0)` على مستوى الداتابيز:**
+
+```python
+try:
+    connection.execute(
+        "INSERT INTO sessions (subject, minutes, day) VALUES ('سالب', -5, '2026-12-14')"
+    )
+    connection.commit()
+    print("accepted")
+except sqlite3.IntegrityError as error:
+    print("rejected:", error)
+```
+
+```text
+rejected: CHECK constraint failed: minutes > 0
+```
+
+**الداتابيز رفضت السالب، مش الكود.** ده الفرق بين التحقق في طبقة واحدة والتحقق في طبقتين. لو حد فتح الداتابيز بأداة تانية، الـ `CHECK` لسه شغال.
+
+**`COALESCE(SUM(minutes), 0)`:** لو مفيش صفوف، `SUM` بترجع `NULL`. `COALESCE` بتحوّلها `0`، عشان `total` ترجع رقم مش `None`.
+
+**`total_for_week`:**
+
+```python
+today = date.today()
+for offset in range(8):
+    add("قديم", 10, (today - timedelta(days=offset)).isoformat())
+
+start = today - timedelta(days=6)
+week = connection.execute(
+    "SELECT COALESCE(SUM(minutes), 0) FROM sessions WHERE day >= ?", (start.isoformat(),)
+).fetchone()[0]
+print("week", week)
+```
+
+```text
+week 205
+```
+
+**التحقق بالإيد:** أضفت `10` دقايق لـ `8` أيام (`0` لـ `7`). الأسبوع بيغطي `0` لـ `6`، يعني `7` أيام × `10` = `70`. زائد `135` من الجلسات الأصلية = `205`. مطابق.
+
+**اليوم `7` بره الأسبوع** (`start` = اليوم - 6). ده مقصود: `>= start` بتحسب 7 أيام بالظبط.
+
+**`by_subject`:**
+
+```text
+[('قديم', 80), ('رياضيات', 75), ('برمجة', 60)]
+```
+
+**`رياضيات` = `45 + 30 = 75`، `برمجة` = `60`، `قديم` = `8 × 10 = 80`.** الترتيب تنازلي حسب الإجمالي، مطابق.
+
+**متوسط:** واجهة ويب بتستخدم نفس الداتابيز.
+
+النسخة دي بـ Flask، وبتشتغل على نفس schema بالظبط:
+
+```python
+import sqlite3
+import tempfile
+from pathlib import Path
+
+import flask
+
+
+db = Path(tempfile.gettempdir()) / "study_web.db"
+if db.exists():
+    db.unlink()
+
+
+def connect():
+    connection = sqlite3.connect(str(db))
+    connection.row_factory = sqlite3.Row
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS sessions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            subject TEXT NOT NULL,
+            minutes INTEGER NOT NULL CHECK (minutes > 0),
+            day TEXT NOT NULL
+        )
+        """
+    )
+    connection.commit()
+    return connection
+
+
+connect().close()
+app = flask.Flask(__name__)
+
+
+@app.get("/sessions")
+def list_sessions():
+    connection = connect()
+    rows = connection.execute(
+        "SELECT id, subject, minutes, day FROM sessions ORDER BY id"
+    ).fetchall()
+    connection.close()
+    return flask.jsonify([dict(row) for row in rows])
+
+
+@app.post("/sessions")
+def add_session():
+    payload = flask.request.get_json(silent=True) or {}
+    subject = payload.get("subject")
+    minutes = payload.get("minutes")
+    if not subject or not isinstance(minutes, int) or minutes <= 0:
+        return flask.jsonify({"error": "بيانات غير صالحة"}), 400
+    connection = connect()
+    cursor = connection.execute(
+        "INSERT INTO sessions (subject, minutes, day) VALUES (?, ?, ?)",
+        (subject, minutes, "2026-12-14"),
+    )
+    connection.commit()
+    connection.close()
+    return flask.jsonify({"id": cursor.lastrowid}), 201
+
+
+@app.get("/total")
+def total():
+    connection = connect()
+    value = connection.execute(
+        "SELECT COALESCE(SUM(minutes), 0) FROM sessions"
+    ).fetchone()[0]
+    connection.close()
+    return flask.jsonify({"total": value})
+
+
+client = app.test_client()
+print("post1", client.post("/sessions", json={"subject": "رياضيات", "minutes": 45}).status_code)
+print("post2", client.post("/sessions", json={"subject": "برمجة", "minutes": 60}).status_code)
+bad = client.post("/sessions", json={"subject": "رياضيات", "minutes": 0})
+print("bad", bad.status_code, bad.get_json())
+print("sessions", client.get("/sessions").get_json())
+print("total", client.get("/total").get_json())
+print("404", client.get("/nope").status_code)
+```
+
+الناتج:
+```text
+post1 201
+post2 201
+bad 400 {'error': 'بيانات غير صالحة'}
+sessions [{'day': '2026-12-14', 'id': 1, 'minutes': 45, 'subject': 'رياضيات'}, {'day': '2026-12-14', 'id': 2, 'minutes': 60, 'subject': 'برمجة'}]
+total {'total': 105}
+404 404
+```
+
+**`201` للإضافة، `400` للبيانات الغلط، `200` للقراءة، `404` للمسار الغلط.** الأكواد دي هي الـ API، مش تفاصيل.
+
+**`201 Created` مش `200 OK`:** `201` معناها «اتعمل مورد جديد». الـ client بيعرف من الكود إنه يقرأ الـ `id` من الرد.
+
+**`test_client` بيشتغل من غير سيرفر.** Flask بيعمل request وهمي جوه نفس العملية، فتقدر تختبر الـ endpoints من غير `app.run`. ده اللي بيخلي اختبار الـ API ممكن من غير شبكة.
+
+**`flask.request.get_json(silent=True) or {}`:** `silent=True` بترجع `None` بدل ما ترفع استثناء لو الـ body مش JSON. الـ `or {}` بتحوّل `None` لـ قاموس فاضي، فالـ `payload.get` مش هتقع.
+
+**`isinstance(minutes, int)` مش `int(minutes)`:** لو الـ client بعت `"45"` كنص، `isinstance` بترفضه. ده مقصود: الـ JSON فيه أنواع، والقيمة لازم تكون رقم فعلاً.
+
+**`row_factory = sqlite3.Row`:** بيخلي الصف يتقرأ بالاسم (`row["subject"]`) مش بالرقم (`row[1]`). أوضح، وأقل عرضة للخطأ لو ترتيب الأعمدة اتغير.
+
+**`dict(row)`:** `sqlite3.Row` مش JSON-serializable مباشرة. `dict()` بتحوّلها قاموس عادي، و`jsonify` بتقدر تتعامل معاه.
+
+**الفرق بين النسختين:** نفس الـ schema، نفس الـ SQL. اللي اتغير هو **الواجهة**. ده اللي بيخلي فصل طبقة الداتابيز عن الواجهة مفيد: `StudyTracker` في الدرس بيستخدم `self.connection`، والنسخة دي بتفتح اتصال لكل request.
+
+**ليه اتصال لكل request؟** `sqlite3` مش thread-safe افتراضياً، و`Flask` بيخدم requests من threads مختلفة. اتصال مشترك واحد = أخطاء متقطعة. اتصال لكل request بطيء شوية، بس صحيح.
+
+**تحدي:** النشر على Render أو Railway.
+
+الجزء ده مش قابل للتشغيل من هنا، بس الملفات المطلوبة قابلة للفحص. الملفات الثلاثة اللي لازم تكون موجودة:
+
+```text
+project/
+  app.py
+  requirements.txt
+  Procfile
+```
+
+**`requirements.txt`:**
+```text
+flask==3.1.3
+gunicorn==23.0.0
+```
+
+**`Procfile`:**
+```text
+web: gunicorn app:app
+```
+
+**ملاحظة على قاعدة البيانات:** SQLite بيكتب في ملف. على Render وRailway، الملف بيتمسح مع كل deploy إلا لو حطيت `disk` (Render) أو `volume` (Railway). لو مش عايز تدفع لـ disk، استخدم Postgres المجاني.
+
+**`gunicorn` مش بيشتغل على ويندوز.** للتشغيل المحلي، `flask run` كفاية. `gunicorn` للإنتاج على لينكس.
+
+**`app:app`** معناها «ملف `app.py`، المتغير `app`». لو سميت الملف `main.py`، هتبقى `main:app`.
+
+**التحقق من النشر:** رابط مباشر في README، وفحص إنه بيرد:
+
+```python
+import urllib.request
+
+try:
+    with urllib.request.urlopen("https://your-app.onrender.com/total", timeout=30) as response:
+        print(response.status, response.read().decode("utf-8"))
+except Exception as error:
+    print("failed", type(error).__name__, error)
+```
+
+**`timeout=30` مش `5`:** الخطة المجانية بتنام بعد فترة خمول، وأول request بيصحّيها في `20-50` ثانية. `timeout` قصير هيعطيك فشل مش حقيقي.
+
+**فخ:** أول deploy بيبني، وبعدها بيرد `502` لدقايق. متحكمش على النشر من أول محاولة.
+
+**الدرس الحقيقي:** المشروع ده `~150` سطر. الحد الأدنى المفيد مش محتاج أكتر. اللي بيوقف الناس مش الكود، هو إنهم بيحاولوا يضيفوا auth و dashboard و tests قبل ما يكون عندهم شيء شغال.
+
+**الترتيب الصح:**
+1. `StudyTracker` بيشتغل من الترمينال.
+2. واجهة سطر أوامر فوقه.
+3. API فوقه.
+4. نشر.
+5. بس بعد كده، تحسينات.
+
+كل خطوة بتشتغل قبل اللي بعدها. المشاريع اللي بتفشل هي اللي بتبدأ من الخطوة `4`.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - البورتفوليو (أهم حاجة في أول شغل).

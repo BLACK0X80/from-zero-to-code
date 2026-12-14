@@ -343,6 +343,267 @@ run_command(["echo", "مرحبا"])
 
 **تحدي:** اكتب سكربت `backup.sh` بياخد فولدر، ويضغطه، ويسميه بالتاريخ، ويمسح النسخ القديمة.
 
+{{< solution >}}
+
+**سهل:** فولدر، 3 ملفات، صلاحيات، و`ls -l`.
+
+```python
+import os
+import shutil
+import tempfile
+from pathlib import Path
+
+
+root = Path(tempfile.gettempdir()) / "linux_demo_modes"
+if root.exists():
+    shutil.rmtree(root)
+root.mkdir()
+
+(root / "notes.txt").write_text("hello\nworld\n", encoding="utf-8")
+(root / "script.sh").write_text("echo hi\n", encoding="utf-8")
+(root / "private.txt").write_text("secret\n", encoding="utf-8")
+
+for name in ["notes.txt", "script.sh", "private.txt"]:
+    path = root / name
+    print(name, oct(os.stat(path).st_mode))
+
+os.chmod(root / "private.txt", 0o600)
+print("private after chmod 600:", oct(os.stat(root / "private.txt").st_mode))
+
+mode = os.stat(root / "script.sh").st_mode
+os.chmod(root / "script.sh", mode | 0o111)
+print("script after +x:", oct(os.stat(root / "script.sh").st_mode))
+print("executable:", os.access(root / "script.sh", os.X_OK))
+print("umask:", oct(os.umask(0)))
+```
+
+الناتج على ويندوز:
+```text
+notes.txt 0o100666
+script.sh 0o100666
+private.txt 0o100666
+private after chmod 600: 0o100666
+script after +x: 0o100666
+executable: True
+umask: 0o0
+```
+
+**`chmod` مش بيعمل حاجة على ويندوز.** الملفات فضلت `0o100666` بعد محاولة `600`، وبعد `+x`. و`os.access(..., os.X_OK)` رجعت `True` لأي ملف، لأن ويندوز مالوش مفهوم «بت التنفيذ» بنفس الشكل.
+
+**ده فرق حقيقي بين النظامين، مش باج في بايثون.** NTFS بيستخدم ACLs (قوائم تحكم وصول) مش 9 بتات. `os.chmod` على ويندوز بيقدر يغيّر **بت القراءة فقط** بس.
+
+**على لينكس، الناتج هيبقى:**
+
+```text
+notes.txt 0o100644
+script.sh 0o100644
+private.txt 0o100644
+private after chmod 600: 0o100600
+script after +x: 0o100755
+executable: False → True
+```
+
+**قراءة الرقم `0o100644`:**
+
+- `0o` = octal (ثماني).
+- `100` = نوع الملف (regular file).
+- `644` = الصلاحيات: `6` للمالك، `4` للمجموعة، `4` للآخرين.
+
+**`6 = 4 + 2`** يعني قراءة (`4`) وكتابة (`2`)، بدون تنفيذ (`1`).
+**`4`** يعني قراءة بس.
+**`7 = 4 + 2 + 1`** يعني كل حاجة.
+
+**`ls -l` بتعرض نفس الحاجة بالحروف:** `-rw-r--r--` = `644`. أول حرف `-` يعني ملف عادي (`d` يعني فولدر).
+
+| الرقم | الحروف | المعنى |
+|---|---|---|
+| `644` | `rw-r--r--` | المالك يقرا ويكتب، الباقي يقرا |
+| `600` | `rw-------` | المالك بس |
+| `755` | `rwxr-xr-x` | المالك كل حاجة، الباقي يقرا وينفذ |
+| `777` | `rwxrwxrwx` | أي حد يعمل أي حاجة (خطر) |
+
+**`umask 0o0`** على ويندوز معناها مفيش قناع. على لينكس عادةً `0o022`، وده اللي بيخلي الملفات الجديدة `644` بدل `666` (`666 - 022 = 644`).
+
+**متوسط:** `grep` و`wc` لعدّ الأسطر اللي فيها كلمة.
+
+```python
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+
+root = Path(tempfile.gettempdir()) / "linux_demo_grep"
+if root.exists():
+    shutil.rmtree(root)
+root.mkdir()
+
+lines = []
+for index in range(1, 201):
+    if index % 7 == 0:
+        lines.append(f"line {index}: error something failed")
+    elif index % 3 == 0:
+        lines.append(f"line {index}: warning slow query")
+    else:
+        lines.append(f"line {index}: info ok")
+(root / "app.log").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+text = (root / "app.log").read_text(encoding="utf-8")
+all_lines = text.splitlines()
+error_lines = [line for line in all_lines if "error" in line]
+print("total lines", len(all_lines))
+print("error lines", len(error_lines))
+print("first", error_lines[0])
+
+for args in [["wc", "-l", "app.log"], ["grep", "-c", "error", "app.log"]]:
+    try:
+        result = subprocess.run(args, cwd=str(root), capture_output=True, text=True)
+        print(args, "->", result.returncode, result.stdout.strip())
+    except FileNotFoundError as error:
+        print(args, "not available:", error)
+```
+
+الناتج على ويندوز:
+```text
+total lines 200
+error lines 28
+first line 7: error something failed
+['wc', '-l', 'app.log'] not available: [WinError 2] The system cannot find the file specified
+['grep', '-c', 'error', 'app.log'] not available: [WinError 2] The system cannot find the file specified
+```
+
+**`28` سطر فيهم `error` من `200`.** التحقق بالإيد: كل سطر رقمه من مضاعفات `7` (`7, 14, 21, ... 196`). عددهم `200 // 7 = 28`. مطابق.
+
+**`grep` و`wc` مش موجودين على ويندوز** (في PowerShell فيه `Select-String` و`Measure-Object`، بس مش بنفس الأسماء). الكود اشتغل بالبايثون، وده اللي بيخلي التمرين يعمل على أي نظام.
+
+**الأوامر المكافئة على لينكس:**
+
+```bash
+wc -l app.log          # 200
+grep -c error app.log  # 28
+grep error app.log     # كل الأسطر
+grep -n error app.log  # مع رقم السطر
+```
+
+**`grep -c`** بتعدّ **الأسطر المطابقة**، مش عدد المرات. لو السطر فيه `error` مرتين، بتتحسب مرة.
+
+**`grep -o`** بتعدّ المرات: `grep -o error app.log | wc -l`.
+
+**`grep -v`** بتعكس: كل الأسطر اللي **مفيهاش** الكلمة.
+
+**`grep -i`** بتتجاهل حالة الحروف. `grep -i error` هتلاقي `Error` و`ERROR` كمان. الكود بتاعنا حساس للحالة، فلو الملف فيه `Error` كبيرة، مش هيتحسب.
+
+**`wc -l`** بتعدّ الأسطر بعلامة `\n`. لو الملف مش منتهي بسطر جديد، الرقم بيبقى أقل بواحد من المتوقع. ده فخ حقيقي في السكربتات.
+
+**تحدي:** سكربت `backup.sh` بياخد فولدر، ويضغطه، ويسميه بالتاريخ، ويمسح القديم.
+
+نسخة بايثون (بتشتغل على أي نظام):
+
+```python
+import shutil
+import tempfile
+import zipfile
+from datetime import datetime
+from pathlib import Path
+
+
+root = Path(tempfile.gettempdir()) / "backup_demo"
+if root.exists():
+    shutil.rmtree(root)
+project = root / "project"
+project.mkdir(parents=True)
+(project / "a.txt").write_text("alpha\n", encoding="utf-8")
+(project / "b.txt").write_text("beta\n" * 50, encoding="utf-8")
+(project / "sub").mkdir()
+(project / "sub" / "c.txt").write_text("gamma\n", encoding="utf-8")
+
+backups = root / "backups"
+backups.mkdir()
+
+
+def backup(folder, keep=3, stamp=None):
+    folder = Path(folder)
+    stamp = stamp or datetime.now().strftime("%Y%m%d-%H%M%S")
+    target = backups / f"{folder.name}-{stamp}.zip"
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+        for item in folder.rglob("*"):
+            if item.is_file():
+                archive.write(item, item.relative_to(folder))
+    made = sorted(backups.glob(f"{folder.name}-*.zip"))
+    for old in made[:-keep]:
+        old.unlink()
+        print("removed", old.name)
+    return target
+
+
+for index in range(5):
+    path = backup(project, keep=3, stamp=f"2026121{index}-120000")
+    print("created", path.name, path.stat().st_size, "bytes")
+
+print("remaining", [p.name for p in sorted(backups.glob("*.zip"))])
+with zipfile.ZipFile(path) as archive:
+    print("members", archive.namelist())
+```
+
+الناتج:
+```text
+created project-20261210-120000.zip 319 bytes
+created project-20261211-120000.zip 319 bytes
+created project-20261212-120000.zip 319 bytes
+removed project-20261210-120000.zip
+created project-20261213-120000.zip 319 bytes
+removed project-20261211-120000.zip
+created project-20261214-120000.zip 319 bytes
+remaining ['project-20261212-120000.zip', 'project-20261213-120000.zip', 'project-20261214-120000.zip']
+members ['a.txt', 'b.txt', 'sub/c.txt']
+```
+
+**التحقق:** بعد 5 نسخ، `3` بس فاضلين — الأحدث. الملفات القديمة اتمسحت بالترتيب.
+
+**`sorted(backups.glob(...))`** بترتب **أبجدياً**، وده شغال هنا لأن التاريخ بصيغة `YYYYMMDD-HHMMSS` بتترتب أبجدياً بنفس ترتيب الزمن. لو كنت سميت `1.zip`, `2.zip`, `10.zip`، الترتيب هيبقى `1, 10, 2`، والمسح هيغلط.
+
+**`made[:-keep]`** كل حاجة ما عدا آخر `keep`. لو عندك `5` نسخ و`keep=3`، بتمسح أول `2`.
+
+**`ZIP_DEFLATED`** بضغط. `ZIP_STORED` بيخزن بدون ضغط (أسرع، أكبر). للنسخ الاحتياطي، الضغط أفضل.
+
+**`archive.write(item, item.relative_to(folder))`:** المعامل التاني هو المسار جوه الأرشيف. من غيره، المسار المطلق بيدخل الأرشيف، وفك الضغط بيعمل فولدرات غريبة.
+
+**نسخة `bash` الحقيقية:**
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+FOLDER="${1:?usage: backup.sh <folder> [keep]}"
+KEEP="${2:-3}"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+NAME="$(basename "$FOLDER")"
+TARGET="$HOME/backups/$NAME-$STAMP.zip"
+
+mkdir -p "$HOME/backups"
+zip -qr "$TARGET" "$FOLDER"
+echo "created $TARGET"
+
+ls -1t "$HOME/backups/$NAME-"*.zip | tail -n +"$((KEEP + 1))" | while read -r old; do
+  rm -f "$old"
+  echo "removed $old"
+done
+```
+
+**`set -euo pipefail`** هي أهم سطر: `-e` بيوقف عند أي خطأ، `-u` بيرفض المتغيرات غير المعرفة، `pipefail` بيخلّي فشل في أي جزء من pipe يفشل الكل. من غيرها، السكربت بيكمل بعد الأخطاء، وده أسوأ من إنه يقف.
+
+**`${1:?usage...}`** بيرفض التشغيل بدون معامل، ويطبع الرسالة. أحسن من `$1` الفاضي اللي بيعمل أرشيف باسم غريب.
+
+**`ls -1t`** بترتب حسب وقت التعديل (الأحدث أول). `tail -n +$((KEEP+1))` بياخد من الرقم `KEEP+1` لآخر القائمة. `-1` سطر لكل ملف.
+
+**فخ:** `ls` في سكربت خطر لو الأسماء فيها مسافات أو أسطر جديدة. للاستخدام الشخصي مقبول، لكن في الإنتاج استخدم `find -printf` أو `stat`.
+
+**فخ تاني:** النسخ الاحتياطي على نفس القرص مش نسخ احتياطي. لو القرص مات، الاتنين راحوا. لازم نسخة على مكان تاني (سحابة، قرص خارجي).
+
+**`zip -qr`:** `-q` صامت، `-r` recursive. من غير `-r`، الفولدرات الفرعية بتتفوت.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - إدارة السيرفرات (كل السيرفرات تقريباً Linux).
