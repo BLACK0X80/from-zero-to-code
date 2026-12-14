@@ -7,3 +7,4 @@ Thumbs.db
 tools/_*.py
 tools/_*.txt
 tools/_solutions/
+tools/_tmp/
