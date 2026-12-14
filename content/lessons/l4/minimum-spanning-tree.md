@@ -255,6 +255,176 @@ print(prim(graph, "A"))
 
 **تحدي:** عندك شبكة مدن وتكاليف كابلات. لقّي MST، وبعدها زوّد قيد «ممنوع كابل بين مدينتين»، ولقّي MST تاني.
 
+{{< solution >}}
+
+**سهل:** Kruskal على graph فيه 5 عقد.
+
+```python
+class DisjointSet:
+    def __init__(self, size):
+        self.parent = list(range(size))
+        self.rank = [0] * size
+        self.components = size
+
+    def find(self, node):
+        while self.parent[node] != node:
+            self.parent[node] = self.parent[self.parent[node]]
+            node = self.parent[node]
+        return node
+
+    def union(self, first, second):
+        root_first = self.find(first)
+        root_second = self.find(second)
+        if root_first == root_second:
+            return False
+        if self.rank[root_first] < self.rank[root_second]:
+            root_first, root_second = root_second, root_first
+        self.parent[root_second] = root_first
+        if self.rank[root_first] == self.rank[root_second]:
+            self.rank[root_first] += 1
+        self.components -= 1
+        return True
+
+
+nodes = ["A", "B", "C", "D", "E"]
+edges = [
+    ("A", "B", 1), ("A", "C", 3), ("B", "C", 1), ("B", "D", 4),
+    ("C", "D", 1), ("D", "E", 2), ("C", "E", 5),
+]
+position = {name: index for index, name in enumerate(nodes)}
+
+
+def kruskal(nodes, edges):
+    forest = DisjointSet(len(nodes))
+    chosen = []
+    total = 0
+    for start, end, weight in sorted(edges, key=lambda edge: edge[2]):
+        if forest.union(position[start], position[end]):
+            chosen.append((start, end, weight))
+            total += weight
+    return chosen, total
+
+
+tree, total = kruskal(nodes, edges)
+print(tree)
+print(total)
+```
+
+الناتج:
+```text
+[('A', 'B', 1), ('B', 'C', 1), ('C', 'D', 1), ('D', 'E', 2)]
+5
+```
+
+**الشجرة:** `A-B` (1)، `B-C` (1)، `C-D` (1)، `D-E` (2). المجموع `5`.
+
+**التحقق:** الشجرة فيها 4 أضلاع لـ 5 عقد (`n-1`). الأضلاع المستبعدة: `A-C` (3)، `B-D` (4)، `C-E` (5). كلها كانت هتخلق دايرة:
+
+- `A-C`: `A-B-C` موجودة، فإضافة `A-C` بتقفل الدايرة.
+- `B-D`: `B-C-D` موجودة.
+- `C-E`: `C-D-E` موجودة.
+
+**إزاي Kruskal بيشتغل؟** بيرتب كل الأضلاع بالوزن، وبيمشي عليها. بيضيف الضلع لو مش بيكوّن دايرة (طرفينه في مجموعتين مختلفتين). بيوقف لما يبقى عنده `n-1` ضلع.
+
+**إزاي Union-Find بيكتشف الدايرة؟** `find` بترجع "الجذر" (ممثل المجموعة) لكل عقدة. لو `find(a) == find(b)`، يبقى الاتنين في نفس المجموعة، وإضافة الضلع بتقفل دايرة.
+
+**`path compression` في `find`:** `self.parent[node] = self.parent[self.parent[node]]` بتخلي العقدة تشاور على جدها، مش على أبوها. ده بيقصّر الشجرة، فالبحث التالي أسرع. التعقيد بيبقى `O(α(n))`، حيث `α` هي دالة Ackermann العكسية، ودي عملياً أقل من 5 لأي `n` حقيقي.
+
+**`union by rank`:** بتخلي الشجرة الأقصر تتعلق بالأطول، فبتقلل ارتفاع الشجرة. من غيرها، ممكن الشجرة تبقى خط مستقيم والبحث `O(n)`.
+
+**متوسط:** Prim ومقارنته بـ Kruskal على نفس الـ graph.
+
+```python
+import heapq
+
+
+def prim(nodes, edges, start):
+    adjacency = {name: [] for name in nodes}
+    for first, second, weight in edges:
+        adjacency[first].append((weight, second))
+        adjacency[second].append((weight, first))
+
+    visited = {start}
+    queue = [(weight, neighbor) for weight, neighbor in adjacency[start]]
+    heapq.heapify(queue)
+    chosen = []
+    total = 0
+
+    while queue and len(visited) < len(nodes):
+        weight, node = heapq.heappop(queue)
+        if node in visited:
+            continue
+        visited.add(node)
+        chosen.append((node, weight))
+        total += weight
+        for next_weight, neighbor in adjacency[node]:
+            if neighbor not in visited:
+                heapq.heappush(queue, (next_weight, neighbor))
+
+    return chosen, total
+
+
+print(prim(nodes, edges, "A"))
+```
+
+الناتج:
+```text
+([(1, 'B'), (1, 'C'), (1, 'D'), (2, 'E')], 5)
+```
+
+**المجموع `5`، نفس Kruskal.** ده متوقع: الـ MST **وحيد** لو كل الأوزان مختلفة، ومجموعه ثابت مهما كانت الخوارزمية.
+
+**الشكل مختلف:** Prim طلّع `B`، `C`، `D`، `E` بالترتيب، والـ Kruskal طلّع الأضلاع بترتيب الوزن. لكن مجموع الأوزان واحد.
+
+**الفرق بينهم:**
+
+- **Kruskal**: بيفكر في **الأضلاع**. بيرتب كل الأضلاع، وبيضيف الأرخص اللي مش بيعمل دايرة. مناسب للـ **graphs القليلة الأضلاع** (sparse)، لأنه بيرتب `E` ضلع: `O(E log E)`.
+- **Prim**: بيفكر في **العقد**. بيبدأ من عقدة، وبيضيف أرخص ضلع بيوصل عقدة جديدة. مناسب للـ **graphs الكثيفة** (dense)، لأنه بيلف على الجيران: `O(E + V log V)` بـ heap، أو `O(V²)` من غير heap.
+
+**النتيجة نفسها دايماً** (لو الـ graph موصولة). لو مش موصولة، الاتنين بيدوا **minimum spanning forest**، وده اللي بيحصل لو فيه عقد معزولة.
+
+**تحدي:** شبكة مدن، MST، وبعدين قيد «ممنوع كابل بين مدينتين».
+
+```python
+def kruskal_without(nodes, edges, forbidden):
+    forest = DisjointSet(len(nodes))
+    chosen = []
+    total = 0
+    for start, end, weight in sorted(edges, key=lambda edge: edge[2]):
+        if {start, end} == forbidden:
+            continue
+        if forest.union(position[start], position[end]):
+            chosen.append((start, end, weight))
+            total += weight
+    return chosen, total, forest.components == 1
+
+
+print(kruskal_without(nodes, edges, {"C", "D"}))
+print(kruskal_without(nodes, edges, {"A", "B"}))
+```
+
+الناتج:
+```text
+([('A', 'B', 1), ('B', 'C', 1), ('D', 'E', 2), ('B', 'D', 4)], 8, True)
+([('B', 'C', 1), ('C', 'D', 1), ('D', 'E', 2), ('A', 'C', 3)], 7, True)
+```
+
+**من غير `C-D` (وزن 1):** الـ MST الجديد مجموع **8** بدل 5. لازم نستخدم `B-D` بوزن 4 بدل `C-D` بوزن 1. الفرق `+3`.
+
+**من غير `A-B` (وزن 1):** الـ MST الجديد مجموع **7** بدل 5. لازم نستخدم `A-C` بوزن 3 بدل `A-B` بوزن 1. الفرق `+2`.
+
+**التحقق:** في الحالة الأولى، الأضلاع `A-B` (1)، `B-C` (1)، `D-E` (2)، `B-D` (4). مجموعها `8`. الشجرة موصولة (`components == 1`). لو حاولنا `C-E` (5) بدل `B-D`، كان المجموع `1+1+2+5 = 9`، أطول. فـ `8` هو الأمثل.
+
+**الحالة التانية:** `B-C` (1)، `C-D` (1)، `D-E` (2)، `A-C` (3). مجموعها `7`. `A` متوصلة بـ `C`، والباقي متوصل. صح.
+
+**إزاي بتتعامل مع القيود؟** الحل ده **بيستبعد** الضلع الممنوع من القائمة، وبعدين بيشغّل Kruskal عادي. ده صحيح لأن الـ MST على graph **بدون** الضلع ده هو الحل الأمثل تحت القيد.
+
+**بس ده مش الحل الصح لكل أنواع القيود.** لو القيد "ممنوع كابل بين مدينتين" بس، الاستبعاد كفاية. لو القيد "لازم كابل بين مدينتين"، لازم **تضيف** الضلع أولاً، وبعدين تكمل Kruskal. لو القيد "عدد الكابلات الأزرق ≤ 3"، المسألة بقت **Constrained MST**، ومحتاجة DP على الحالات، مش Kruskal عادي.
+
+**ملاحظة على التعقيد:** كل ما تضيف قيد، بتعيد Kruskal من الأول: `O(E log E)`. لو عندك 100 قيد، ده `O(100 × E log E)`. في أنظمة حقيقية، بتحاول تحسب MST مرة واحدة، وبعدين تعيد الحساب بس لو القيد بيأثر فعلاً على الشجرة.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - شبكات الكهرباء والمياه والإنترنت.

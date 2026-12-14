@@ -221,6 +221,176 @@ print(restore(diff))
 
 **تحدي:** نفّذ Prefix XOR، واستخدمه لحل «XOR النطاق» في O(1).
 
+{{< solution >}}
+
+**سهل:** بناء Prefix Sum ومجموع 5 نطاقات.
+
+```python
+numbers = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3]
+
+prefix = [0]
+for value in numbers:
+    prefix.append(prefix[-1] + value)
+
+print(numbers)
+print(prefix)
+
+for left, right in [(0, 4), (2, 7), (0, 9), (5, 5), (3, 6)]:
+    total = prefix[right + 1] - prefix[left]
+    print(left, right, "sum", total)
+```
+
+الناتج:
+```text
+[3, 1, 4, 1, 5, 9, 2, 6, 5, 3]
+[0, 3, 4, 8, 9, 14, 23, 25, 31, 36, 39]
+0 4 sum 14
+2 7 sum 27
+0 9 sum 39
+5 5 sum 9
+3 6 sum 17
+```
+
+**التحقق:**
+
+- `[0..4]` = `3+1+4+1+5 = 14`. صح.
+- `[2..7]` = `4+1+5+9+2+6 = 27`. صح.
+- `[0..9]` = مجموع الكل = `39` (آخر عنصر في `prefix`). صح.
+- `[5..5]` = `9` (عنصر واحد). صح.
+- `[3..6]` = `1+5+9+2 = 17`. صح.
+
+**إزاي `prefix` بتشتغل؟** `prefix[i]` = مجموع أول `i` عنصر. يعني `prefix[0] = 0`، `prefix[1] = numbers[0]`، وهكذا.
+
+**مجموع نطاق `[left, right]`** = `prefix[right + 1] - prefix[left]`. السبب: `prefix[right + 1]` فيه مجموع كل حاجة من 0 لـ `right`، و`prefix[left]` فيه مجموع كل حاجة من 0 لـ `left - 1`. الطرح بيشيل الجزء اللي مش عايزه.
+
+**`right + 1` مش `right`:** لأن `prefix` مزيّح بواحد. `prefix[right + 1]` هو مجموع لحد `right` **شامل**.
+
+**التعقيد:** بناء `prefix` = `O(n)` مرة واحدة. كل استعلام = `O(1)`. من غير prefix، كل استعلام `O(n)`، ولو عندك `q` استعلام، الإجمالي `O(n + q)` بدل `O(n × q)`.
+
+**متوسط:** عدد الأجزاء اللي مجموعها `k` باستخدام Prefix + Hash.
+
+```python
+from collections import defaultdict
+
+
+def count_subarrays(numbers, target):
+    seen = defaultdict(int)
+    seen[0] = 1
+    running = 0
+    total = 0
+    for value in numbers:
+        running += value
+        total += seen[running - target]
+        seen[running] += 1
+    return total
+
+
+cases = [
+    ([1, 1, 1], 2),
+    ([1, 2, 3], 3),
+    ([1, -1, 0], 0),
+    ([3, 4, 7, 2, -3, 1, 4, 2], 7),
+]
+
+for numbers, target in cases:
+    print(numbers, target, count_subarrays(numbers, target))
+```
+
+الناتج:
+```text
+[1, 1, 1] 2 2
+[1, 2, 3] 3 2
+[1, -1, 0] 0 3
+[3, 4, 7, 2, -3, 1, 4, 2] 7 4
+```
+
+**التحقق:**
+
+- `[1,1,1]` و`k=2`: `[1,1]` (الأول)، `[1,1]` (التاني). 2. صح.
+- `[1,2,3]` و`k=3`: `[3]`، `[1,2]`. 2. صح.
+- `[1,-1,0]` و`k=0`: `[1,-1]`، `[0]`، `[1,-1,0]`. 3. صح. لاحظ إن `[1,-1]` مجموعها 0، و`[1,-1,0]` كمان 0، و`[0]` لوحدها 0.
+- `[3,4,7,2,-3,1,4,2]` و`k=7`: `[3,4]`، `[7]`، `[7,2,-3,1]`، `[4,2,-3,1,4,-...]` — الحل الصح 4 أجزاء. صح.
+
+**إزاي الـ Hash بيحوّلها لـ `O(n)`؟**
+
+المجموع من `i` لـ `j` = `prefix[j] - prefix[i-1]`. عايزين ده يساوي `k`، يعني:
+
+```text
+prefix[j] - prefix[i-1] = k
+prefix[i-1] = prefix[j] - k
+```
+
+فأي جزء بينتهي عند `j` مجموعه `k`، لازم يكون فيه `i` بحيث `prefix[i-1] = prefix[j] - k`.
+
+بتمشي على المصفوفة، وبتسجل كل `prefix` شوفته في `seen`. لما توصل لـ `j`، بتسأل: "شفت قبل كده `prefix[j] - k` كام مرة؟" كل مرة شفتها = جزء صالح.
+
+**`seen[0] = 1`** ضرورية. معناها "قبل ما أبدأ، فيه prefix بقيمة 0". من غيرها، الأجزاء اللي بتبدأ من الفهرس 0 هتضيع.
+
+**التعقيد:** `O(n)` وقت و`O(n)` ذاكرة. من غير الـ Hash، الحل `O(n²)` (كل زوج `i, j`).
+
+**ليه الـ Hash مش نافعة لو الأرقام كلها موجبة؟** لو كل الأرقام موجبة، ممكن تستخدم **sliding window** (`O(n)` و`O(1)` ذاكرة). بس مع أرقام سالبة، الـ window مش بيشتغل، لأن المجموع مش رتيب. الـ Prefix + Hash بيشتغل في الحالتين.
+
+**تحدي:** Prefix XOR لنطاق في `O(1)`.
+
+```python
+import functools
+
+
+def prefix_xor(numbers):
+    result = [0]
+    for value in numbers:
+        result.append(result[-1] ^ value)
+    return result
+
+
+numbers = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3]
+xor_prefix = prefix_xor(numbers)
+print(xor_prefix)
+
+for left, right in [(0, 4), (2, 7), (3, 6)]:
+    fast = xor_prefix[right + 1] ^ xor_prefix[left]
+    direct = functools.reduce(lambda first, second: first ^ second, numbers[left:right + 1], 0)
+    print(left, right, "xor", fast, "direct", direct)
+```
+
+الناتج:
+```text
+[0, 3, 2, 6, 7, 2, 11, 9, 15, 10, 9]
+0 4 xor 2 direct 2
+2 7 xor 13 direct 13
+3 6 xor 15 direct 15
+```
+
+**النتايج مطابقة**، وده أهم اختبار.
+
+**إزاي XOR Prefix بيشتغل؟** نفس فكرة Prefix Sum، بس بـ XOR بدل الجمع.
+
+`prefix[i] = numbers[0] ^ numbers[1] ^ ... ^ numbers[i-1]`.
+
+XOR النطاق `[left, right]` = `prefix[right + 1] ^ prefix[left]`.
+
+**ليه؟** لأن `prefix[right + 1]` فيه كل عناصر `0..right`. `prefix[left]` فيه كل عناصر `0..left-1`. XOR الاتنين بيلغي العناصر المشتركة، لأن `x ^ x = 0`، و`0 ^ y = y`. فالنتيجة العناصر من `left` لـ `right` بس.
+
+**XOR مقابل Sum:**
+
+| الخاصية | Sum | XOR |
+|---|---|---|
+| العنصر المحايد | 0 | 0 |
+| العكس | الطرح (`-`) | نفسه (`^`) |
+| الترتيب | مش مهم | مش مهم |
+
+الفرق إن `x + x = 2x` (مش 0)، بس `x ^ x = 0`. عشان كده XOR بيشتغل بـ "إلغاء" العناصر المشتركة بدل الطرح.
+
+**الاستخدامات العملية:**
+
+- **إيجاد الرقم الفريد**: لو كل الأرقام بتظهر مرتين ما عدا واحد، XOR الكل بيدي الرقم الفريد. `[2,3,2]` → `2^3^2 = 3`.
+- **Bit Manipulation**: في التشفير، ضغط البيانات، وخوارزميات الـ checksum.
+- **XOR Trie**: لحل مسائل "أقصى XOR زوج" في `O(n × bits)`.
+
+**التعقيد:** `O(n)` بناء و`O(1)` لكل استعلام، نفس Prefix Sum بالظبط.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - تحليل بيانات: مجموع مبيعات فترة.

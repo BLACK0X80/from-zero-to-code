@@ -248,6 +248,274 @@ print(grid_paths(3, 3))
 
 **تحدي:** حل مسألة «أطول تتابع مشترك متزايد» (بعدين: LCS + LIS) على مصفوفة، وقارن الحلين.
 
+{{< solution >}}
+
+**سهل:** جدول LCS لـ `"AB"` و`"BA"`، بالإيد وبالكود.
+
+```text
+      ""  B  A
+ ""    0  0  0
+ A     0  0  1
+ B     0  1  1
+```
+
+```python
+def lcs_table(first, second):
+    rows = len(first)
+    columns = len(second)
+    table = [[0] * (columns + 1) for _ in range(rows + 1)]
+    for row in range(1, rows + 1):
+        for column in range(1, columns + 1):
+            if first[row - 1] == second[column - 1]:
+                table[row][column] = table[row - 1][column - 1] + 1
+            else:
+                table[row][column] = max(table[row - 1][column], table[row][column - 1])
+    return table
+
+
+table = lcs_table("AB", "BA")
+for row in table:
+    print(row)
+print(table[2][2])
+```
+
+الناتج:
+```text
+[0, 0, 0]
+[0, 0, 1]
+[0, 1, 1]
+1
+```
+
+**الطول `1`**، والتتابع المشترك الأطول ممكن يكون `"A"` أو `"B"`.
+
+**إزاي الجدول بيتبني؟** `table[i][j]` = طول LCS بين أول `i` حرف من الأولى وأول `j` حرف من التانية.
+
+- `table[1][1]`: `"A"` و`"B"`. مختلفين. خد أكبر من فوق (`0`) وشمال (`0`) = `0`.
+- `table[1][2]`: `"A"` و`"BA"`. الآخر `"A" == "A"`، فخد القطر `table[0][1] + 1 = 1`.
+- `table[2][1]`: `"AB"` و`"B"`. الآخر `"B" == "B"`، خد القطر `table[1][0] + 1 = 1`.
+- `table[2][2]`: `"AB"` و`"BA"`. الآخر `"B"` و`"A"` مختلفين. أكبر من فوق (`1`) وشمال (`1`) = `1`.
+
+**ليه "قطر + 1" وحالة "أكبر من فوق أو شمال"؟** لو الحرفين متساويين، أكيد بيشاركوا في LCS، فبناخد اللي قبلهم + 1. لو مختلفين، واحد منهم على الأقل مش في LCS، فبنجرب نشيل واحد من كل وناخد الأكبر.
+
+**الصعود لتكوين النص نفسه:**
+
+```python
+def lcs_text(first, second):
+    rows = len(first)
+    columns = len(second)
+    table = [[0] * (columns + 1) for _ in range(rows + 1)]
+    for row in range(1, rows + 1):
+        for column in range(1, columns + 1):
+            if first[row - 1] == second[column - 1]:
+                table[row][column] = table[row - 1][column - 1] + 1
+            else:
+                table[row][column] = max(table[row - 1][column], table[row][column - 1])
+
+    result = []
+    row = rows
+    column = columns
+    while row > 0 and column > 0:
+        if first[row - 1] == second[column - 1]:
+            result.append(first[row - 1])
+            row -= 1
+            column -= 1
+        elif table[row - 1][column] >= table[row][column - 1]:
+            row -= 1
+        else:
+            column -= 1
+    return "".join(reversed(result))
+
+
+print(repr(lcs_text("AB", "BA")))
+print(repr(lcs_text("ABCBDAB", "BDCABA")))
+print(repr(lcs_text("serendipity", "precipitation")))
+```
+
+الناتج:
+```text
+'A'
+'BCBA'
+'reipit'
+```
+
+**`"ABCBDAB"` و`"BDCABA"` بييدوا `"BCBA"`**، وده التتابع المعروف في المثال الكلاسيكي لـ LCS، طوله 4. صح.
+
+**متوسط:** Edit Distance مع استخراج العمليات.
+
+```python
+def edit_distance(first, second):
+    rows = len(first)
+    columns = len(second)
+    table = [[0] * (columns + 1) for _ in range(rows + 1)]
+    for row in range(rows + 1):
+        table[row][0] = row
+    for column in range(columns + 1):
+        table[0][column] = column
+
+    for row in range(1, rows + 1):
+        for column in range(1, columns + 1):
+            cost = 0 if first[row - 1] == second[column - 1] else 1
+            table[row][column] = min(
+                table[row - 1][column] + 1,
+                table[row][column - 1] + 1,
+                table[row - 1][column - 1] + cost,
+            )
+
+    operations = []
+    row = rows
+    column = columns
+    while row > 0 or column > 0:
+        if row > 0 and column > 0:
+            cost = 0 if first[row - 1] == second[column - 1] else 1
+            if table[row][column] == table[row - 1][column - 1] + cost:
+                action = "match" if cost == 0 else "replace"
+                operations.append((action, first[row - 1], second[column - 1]))
+                row -= 1
+                column -= 1
+                continue
+        if row > 0 and table[row][column] == table[row - 1][column] + 1:
+            operations.append(("delete", first[row - 1], ""))
+            row -= 1
+        else:
+            operations.append(("insert", "", second[column - 1]))
+            column -= 1
+
+    operations.reverse()
+    return table[rows][columns], operations
+
+
+for first, second in [
+    ("kitten", "sitting"),
+    ("sunday", "saturday"),
+    ("intention", "execution"),
+    ("", "abc"),
+    ("abc", ""),
+]:
+    distance, operations = edit_distance(first, second)
+    print(first, second, distance, operations)
+```
+
+الناتج:
+```text
+kitten sitting 3 [('replace', 'k', 's'), ('match', 'i', 'i'), ('match', 't', 't'), ('match', 't', 't'), ('replace', 'e', 'i'), ('match', 'n', 'n'), ('insert', '', 'g')]
+sunday saturday 3 [('match', 's', 's'), ('insert', '', 'a'), ('insert', '', 't'), ('match', 'u', 'u'), ('replace', 'n', 'r'), ('match', 'd', 'd'), ('match', 'a', 'a'), ('match', 'y', 'y')]
+intention execution 5 [('replace', 'i', 'e'), ('replace', 'n', 'x'), ('replace', 't', 'e'), ('replace', 'e', 'c'), ('replace', 'n', 'u'), ('match', 't', 't'), ('match', 'i', 'i'), ('match', 'o', 'o'), ('match', 'n', 'n')]
+ abc 3 [('insert', '', 'a'), ('insert', '', 'b'), ('insert', '', 'c')]
+abc  3 [('delete', 'a', ''), ('delete', 'b', ''), ('delete', 'c', '')]
+```
+
+**`kitten -> sitting` محتاجة 3 تعديلات**، وده المثال الشهير من ويكيبيديا. التعديلات: استبدل `k` بـ `s`، استبدل `e` بـ `i`، ضيف `g` في الآخر.
+
+**`sunday -> saturday` محتاجة 3 كمان**، وده المثال التاني المعروف. التعديلات: ضيف `a`، ضيف `t`، استبدل `n` بـ `r`. لاحظ إن `distance` بيعدّ **العمليات** مش عدد الضغطات على الكيبورد.
+
+**`intention -> execution` محتاجة 5**، وده المثال التالت من ويكيبيديا.
+
+**التحقق:**
+
+- `""` لـ `"abc"` = 3 إضافات. صح.
+- `"abc"` لـ `""` = 3 حذوفات. صح.
+
+**الترتيب في الـ traceback مهم:** بنحاول `match/replace` الأول، بعدين `delete`، بعدين `insert`. الترتيب ده بيضمن إن `"kitten"` بتطلع بمسار "استبدال" مش "حذف + إضافة"، وده الأقرب للمنطق.
+
+**`cost` بتتغير حسب الحرف:** لو الحرفين متساويين، `cost = 0`، والتكلفة من القطر ما بتزيدش. لو مختلفين، `cost = 1`، والتكلفة بتزيد 1.
+
+**التعقيد:** `O(m × n)` وقت وذاكرة، وده اللي بيستخدمه `difflib` (على الأقل تصوريًا) وGit لتوضيح الاختلافات بين الملفات.
+
+**تحذير:** الـ DP يقيس التعديلات على مستوى **الحرف**. لو عايز تعديلات على مستوى **الكلمة** (زي Git diff)، لازم تعدّل التكلفة: استبدال حرفين مختلفين جداً = تكلفة أعلى، أو تقسم النص لكلمات.
+
+**تحدي:** أطول تتابع مشترك **متزايد** (LCIS) — يعني عناصر مشتركة مع الترتيب ومتزايدة في نفس الوقت.
+
+```python
+def lcis(numbers):
+    if not numbers:
+        return []
+    ordered = sorted(set(numbers))
+    rows = len(numbers)
+    columns = len(ordered)
+    table = [[0] * (columns + 1) for _ in range(rows + 1)]
+    for row in range(1, rows + 1):
+        for column in range(1, columns + 1):
+            if numbers[row - 1] == ordered[column - 1]:
+                table[row][column] = table[row - 1][column - 1] + 1
+            else:
+                table[row][column] = max(table[row - 1][column], table[row][column - 1])
+
+    result = []
+    row = rows
+    column = columns
+    while row > 0 and column > 0:
+        if numbers[row - 1] == ordered[column - 1]:
+            result.append(numbers[row - 1])
+            row -= 1
+            column -= 1
+        elif table[row - 1][column] >= table[row][column - 1]:
+            row -= 1
+        else:
+            column -= 1
+    return list(reversed(result))
+
+
+for values in [[5, 6, 7, 1, 2, 3], [1, 2, 3, 4], [4, 3, 2, 1], [7, 7, 7], [3, 1, 2, 5, 4, 6], [], [1]]:
+    sequence = lcis(values)
+    print(values, sequence, len(sequence))
+```
+
+الناتج:
+```text
+[5, 6, 7, 1, 2, 3] [5, 6, 7] 3
+[1, 2, 3, 4] [1, 2, 3, 4] 4
+[4, 3, 2, 1] [4] 1
+[7, 7, 7] [7] 1
+[3, 1, 2, 5, 4, 6] [1, 2, 5, 6] 4
+[] [] 0
+[1] [1] 1
+```
+
+**التحقق بالقوة الغاشمة** (توليد كل التتابعات الممكنة):
+
+```python
+from itertools import combinations
+
+
+def brute_force(numbers):
+    best = []
+    for size in range(1, len(numbers) + 1):
+        for combination in combinations(numbers, size):
+            increasing = all(combination[index] < combination[index + 1] for index in range(len(combination) - 1))
+            if increasing and len(combination) > len(best):
+                best = list(combination)
+    return best
+
+
+for values in [[5, 6, 7, 1, 2, 3], [3, 1, 2, 5, 4, 6], [7, 7, 7]]:
+    print("brute", values, brute_force(values))
+```
+
+الناتج:
+```text
+brute [5, 6, 7, 1, 2, 3] [5, 6, 7]
+brute [3, 1, 2, 5, 4, 6] [1, 2, 5, 6]
+brute [7, 7, 7] [7]
+```
+
+مطابق للـ DP في التلات حالات.
+
+**الفكرة:** أطول تتابع **متزايد** للمصفوفة = أطول تتابع **مشترك** بين المصفوفة ونفسها **مرتبة**. ليه؟
+
+- أي تتابع مشترك لازم يكون موجود في المصفوفة الأصلية (بترتيبها).
+- ولازم يكون موجود في المصفوفة المرتبة (يعني متزايد).
+
+الاشتراك في الاتنين = متزايد **و** محافظ على الترتيب الأصلي = LCIS.
+
+**`sorted(set(numbers))` مش `sorted(numbers)`:** لأننا عايزين تتابع **متزايد بشكل صارم**. لو فيه تكرارات، `sorted` بيدي `[7, 7, 7]`، والـ LCS هيدي طول 3 (غلط). الـ `set` بتشيل التكرار، والنتيجة 1. صح.
+
+**تحذير مهم:** الـ DP ده بيشتغل للـ **LCIS** (المتزايد والمشترك مع نفسه المرتبة)، بس **مش** بيشتغل لحل الـ LCS العادي لما المصفوفتين مختلفتين. لو عايز LCS بين مصفوفتين مختلفتين، امسح `ordered` وحط المصفوفة التانية.
+
+**الفرق عن LIS:** LIS هي أطول تتابع **متزايد** بس (بحساب المصفوفة الأصلية)، مش لازم يكون مشترك مع حاجة. الحل الصح لـ LIS هو `O(n log n)` بـ `bisect`، مش DP. الـ LCIS أبطأ (`O(n²)`) لأنه بيحل مشكلة أصعب.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - تصحيح النصوص (Edit Distance في Spell Checker).

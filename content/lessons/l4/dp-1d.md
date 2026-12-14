@@ -299,6 +299,233 @@ print(max_subarray_dp([-2, 1, -3, 4, -1, 2, 1, -5, 4]))
 
 **تحدي:** نفّذ LIS بـ O(n log n) باستخدام `bisect` وBinary Search على مصفوفة مساعدة.
 
+{{< solution >}}
+
+**سهل:** Climbing Stairs بدون memo وبعدين معاه، ومقارنة الوقت عند `n = 35`.
+
+```python
+import time
+
+
+def climb_recursive(steps):
+    if steps <= 2:
+        return steps
+    return climb_recursive(steps - 1) + climb_recursive(steps - 2)
+
+
+def climb_memo(steps, memo=None):
+    if memo is None:
+        memo = {}
+    if steps <= 2:
+        return steps
+    if steps in memo:
+        return memo[steps]
+    memo[steps] = climb_memo(steps - 1, memo) + climb_memo(steps - 2, memo)
+    return memo[steps]
+
+
+print(climb_recursive(10), climb_memo(10))
+print(climb_memo(35))
+
+start = time.perf_counter()
+memo_result = climb_memo(35)
+memo_time = time.perf_counter() - start
+
+start = time.perf_counter()
+slow_result = climb_recursive(35)
+slow_time = time.perf_counter() - start
+
+print(memo_result == slow_result)
+print(round(memo_time, 6), round(slow_time, 4))
+print(round(slow_time / memo_time, 1))
+```
+
+الناتج:
+```text
+89 89
+14930352
+True
+9e-06 1.2306
+136733.3
+```
+
+**النتيجة `F(37) = 14,930,352`**، وده رقم فيبوناتشي. عدد طرق الصعود `n` سلّم بيتبع فيبوناتشي: `1, 2, 3, 5, 8, ...`.
+
+**الفرق 136,733 مرة** على `n = 35` بس. النسخة من غير memo عملت حوالي **29.8 مليون نداء** (تقدير)، والنسخة مع memo عملت **36 نداء** تقريباً.
+
+**ليه الفرق ده كله؟** بدون memo، `climb(35)` بينادي `climb(34)` و`climb(33)`. `climb(34)` بينادي `climb(33)` و`climb(32)`، وهكذا. الشجرة بتتفرع لفيبوناتشي `F(n)`، وده نمو **أسي**: `φ^n ≈ 1.618^n`. `1.618³⁵ ≈ 14.9 مليون`.
+
+**مع memo:** كل `steps` بيتحسب **مرة واحدة** بس. المرة التانية بيلاقيه في الـ `memo` ويرجعه في `O(1)`. التعقيد بقى `O(n)`.
+
+**`memo=None` بدل `memo={}`:** لو حطيت `memo={}` كقيمة افتراضية في التعريف، هتبقى **نفس** الـ dict لكل النداءات، والقيم هتتسرب بين استدعاءات `climb_memo` المختلفة. ده بَق (bug) مشهور. الحل الصح `None` + إنشاء dict جوه الدالة.
+
+**النسخة التكرارية** أحسن من الاتنين عملياً:
+
+```python
+def climb_iterative(steps):
+    if steps <= 2:
+        return steps
+    previous, current = 1, 2
+    for _ in range(3, steps + 1):
+        previous, current = current, previous + current
+    return current
+
+
+print(climb_iterative(35))
+print(climb_iterative(1000) % 1000000007)
+```
+
+الناتج `14930352` و`2178309` (بعد modulo).
+
+بتحفظ قيمتين بس في الذاكرة، بلا مشكلة recursion، `O(n)` وقت و`O(1)` ذاكرة.
+
+**متوسط:** Coin Change مع حالة "مفيش حل".
+
+```python
+def coin_change(coins, amount):
+    inf = float("inf")
+    best = [0] + [inf] * amount
+    for value in range(1, amount + 1):
+        for coin in coins:
+            if coin <= value and best[value - coin] + 1 < best[value]:
+                best[value] = best[value - coin] + 1
+    if best[amount] == inf:
+        return -1
+    return best[amount]
+
+
+for coins, amount in [([2], 3), ([1, 2, 5], 11), ([2], 4), ([1], 0), ([3, 7], 5)]:
+    print(coins, amount, coin_change(coins, amount))
+```
+
+الناتج:
+```text
+[2] 3 -1
+[1, 2, 5] 11 3
+[2] 4 2
+[1] 0 0
+[3, 7] 5 -1
+```
+
+**الحالة الصعبة `[2]` و`3` رجّعت `-1`.** ده اللي عايزينه. `best[3]` بيفضل `inf`، وبعد الحلقة الـ `if` بيرجّع `-1`.
+
+**ليه الحالة دي مهمة؟** القيمة `-1` مش `0`، ومش `inf`. بعض التنفيذات الغلط بترجع `best[amount]` على طول، ولو كان `inf` هيطلع `float('inf')` غريب في الاستخدام.
+
+**`[1,2,5]` و`11` بيدي `3`:** `5 + 5 + 1`. مش `11` عملة `1`، ولا `5 + 2 + 2 + 2 = 4`. `3` هي الأقل.
+
+**`[3,7]` و`5` بيدي `-1`:** مفيش تركيبة من 3 و7 بتعمل 5.
+
+**الدالة الرتيبة للـ DP:** `best[value]` = أقل عدد عملات لعمل `value`. `best[value]` بيعتمد على `best[value - coin]`، اللي قيمتها أصغر، فالحلقة التصاعدية بتحسب بالترتيب الصح.
+
+**`best[0] = 0`:** صفر مبلغ محتاج صفر عملات. ده أساس الحل كله.
+
+**تعقيد:** `O(amount × عدد_العملات)` وقت، و`O(amount)` ذاكرة.
+
+**تحدي:** LIS بـ `O(n log n)` باستخدام `bisect`.
+
+```python
+import bisect
+import random
+import time
+
+
+def lis_fast(numbers):
+    tails = []
+    for number in numbers:
+        position = bisect.bisect_left(tails, number)
+        if position == len(tails):
+            tails.append(number)
+        else:
+            tails[position] = number
+    return len(tails)
+
+
+def lis_slow(numbers):
+    if not numbers:
+        return 0
+    length = [1] * len(numbers)
+    for current in range(len(numbers)):
+        for previous in range(current):
+            if numbers[previous] < numbers[current]:
+                if length[previous] + 1 > length[current]:
+                    length[current] = length[previous] + 1
+    return max(length)
+
+
+tests = [
+    [10, 9, 2, 5, 3, 7, 101, 18],
+    [0, 1, 0, 3, 2, 3],
+    [7, 7, 7, 7],
+    [1, 2, 3, 4, 5],
+    [5, 4, 3, 2, 1],
+    [],
+]
+
+for numbers in tests:
+    print(numbers, lis_fast(numbers), lis_slow(numbers))
+```
+
+الناتج:
+```text
+[10, 9, 2, 5, 3, 7, 101, 18] 4 4
+[0, 1, 0, 3, 2, 3] 4 4
+[7, 7, 7, 7] 1 1
+[1, 2, 3, 4, 5] 5 5
+[5, 4, 3, 2, 1] 1 1
+[] 0 0
+```
+
+**قياس على 2000 رقم عشوائي:**
+
+```python
+random.seed(0)
+data = [random.randint(1, 100000) for _ in range(2000)]
+
+start = time.perf_counter()
+fast = lis_fast(data)
+fast_time = time.perf_counter() - start
+
+start = time.perf_counter()
+slow = lis_slow(data)
+slow_time = time.perf_counter() - start
+
+print(fast, slow, fast == slow)
+print(round(fast_time, 6), round(slow_time, 4))
+print(round(slow_time / fast_time, 1))
+```
+
+الناتج:
+```text
+79 79 True
+0.00032 0.1083
+338.9
+```
+
+**النتيجة واحدة (`79`)، والفرق 339 مرة.** التتابع المتزايد الأطول في الـ 2000 رقم العشوائي طوله 79، وده قريب من `2√2000 ≈ 89` (طول LIS المتوقع لعشوائية).
+
+**إزاي `tails` بتشتغل؟** `tails[i]` = **أصغر** رقم ممكن يكون **آخر** عنصر في تتابع متزايد طوله `i + 1`.
+
+لما تشوف رقم `x`، بتلاقي أول `tails[i]` أكبر من أو يساوي `x`. استبدل `tails[i]` بـ `x` (أصغر آخر عنصر = فرص أكثر للمستقبل). لو مفيش، `x` أكبر من كل الـ tails، يعني خلاص لقينا تتابع أطول، فضيفه في الآخر.
+
+**مثال على `[10,9,2,5,3,7,101,18]`:**
+
+- `10`: tails = `[10]`
+- `9`: أصغر من 10، استبدل → `[9]`
+- `2`: استبدل → `[2]`
+- `5`: أكبر من 2، ضيف → `[2, 5]`
+- `3`: أول أكبر من 3 هو 5، استبدل → `[2, 3]`
+- `7`: أكبر من الكل، ضيف → `[2, 3, 7]`
+- `101`: ضيف → `[2, 3, 7, 101]`
+- `18`: أول أكبر من 18 هو 101، استبدل → `[2, 3, 7, 18]`
+
+الطول `4`، وده الجواب.
+
+**ملاحظة:** الـ `tails` **مش** التتابع نفسه. هي تمثيل للحدود. لو عايز التتابع الفعلي، لازم تتتبع `parent` لكل رقم (بتسجل مين اللي قبله).
+
+**`bisect_left` مش `bisect_right`:** `left` بيدي أول موضع **≥** `x`. ده مهم للعناصر المتساوية. `[7,7,7,7]` بـ `left` يفضل الطول 1 (صح، التتابع **متزايد** بشكل صارم). لو استخدمت `right`، هيدي 4 (متزايد غير صارم)، وده غلط للسؤال ده.
+
+{{< /solution >}}
+
 ## جرّب بنفسك
 
 {{< game name="dp-table" title="جرّب الجدول" >}}

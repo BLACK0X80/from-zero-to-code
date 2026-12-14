@@ -257,6 +257,201 @@ print(count_inversions([5, 4, 3, 2, 1]))
 
 **تحدي:** نفّذ Karatsuba لضرب رقمين كبيرين، وقارنه بالطريقة العادية على أرقام 1000 خانة.
 
+{{< solution >}}
+
+**سهل:** Fast Power بالـ recursion، ومقارنته بالساذج على أس 10000.
+
+```python
+import time
+
+
+def power_naive(base, exponent):
+    result = 1
+    for _ in range(exponent):
+        result *= base
+    return result
+
+
+def power_fast(base, exponent):
+    if exponent == 0:
+        return 1
+    half = power_fast(base, exponent // 2)
+    if exponent % 2 == 0:
+        return half * half
+    return half * half * base
+
+
+print(power_naive(2, 10), power_fast(2, 10))
+print(power_fast(3, 0), power_fast(5, 1), power_fast(2, 20))
+
+start = time.perf_counter()
+slow = power_naive(2, 10000)
+slow_time = time.perf_counter() - start
+
+start = time.perf_counter()
+fast = power_fast(2, 10000)
+fast_time = time.perf_counter() - start
+
+print(slow == fast)
+print(round(slow_time, 5), round(fast_time, 6))
+print(round(slow_time / fast_time, 1))
+print(len(str(fast)))
+```
+
+الناتج:
+```text
+1024 1024
+1 5 1048576
+True
+0.00298 2.2e-05
+137.8
+3011
+```
+
+**النتيجة `2¹⁰⁰⁰⁰` عدد فيه 3011 خانة**، والاتنين بيدوا نفس النتيجة بالظبط.
+
+**الفرق 137.8 مرة** مع إن `n = 10000` صغير نسبياً. السبب: `power_naive` بيعمل **10000 عملية ضرب** على أعداد ضخمة، وكل ضرب بيشتغل على الرقم كله (الطول بيزيد تدريجياً). `power_fast` بيعمل **14 ضرب** بس.
+
+**إزاي بيشتغل Fast Power؟** `2¹⁰⁰⁰⁰` = `(2⁵⁰⁰⁰)²`. بتحسب النص مرة واحدة، وبتربّع. النص نفسه `(2²⁵⁰⁰)²`. كل خطوة بتقسّم الأس على 2، فعدد الخطوات `log₂(10000) ≈ 14`.
+
+`2¹⁰ = 1024` لأن `2⁵ = 32`، و`32² = 1024`. ده اللي بيخلي التعقيد `O(log n)` ضربات بدل `O(n)`.
+
+**ليه `half * half` مش `power_fast(base, exponent - 1) * base`؟** لو حسبت `half` مرة واحدة واستخدمته مرتين، بتوفر نصف الشغل. لو نداء تاني، بيبقى `O(n)` تاني، وكل الميزة بتضيع.
+
+**تعميم مهم:** ده اللي بيسمى **binary exponentiation**، وأهم استخدام عملي ليه هو **modular exponentiation** (زي `pow(base, exp, mod)` في بايثون)، اللي بتستخدم في التشفير (RSA، Diffie-Hellman). نفس الخوارزمية، بس بتاخد `% mod` في كل خطوة عشان الأرقام متكبرش.
+
+**متوسط:** عدد الانقلابات (inversions) باستخدام Merge Sort.
+
+```python
+def count_inversions(numbers):
+    def sort_and_count(low, high):
+        if high - low <= 1:
+            return 0
+        middle = (low + high) // 2
+        count = sort_and_count(low, middle) + sort_and_count(middle, high)
+        merged = []
+        left = low
+        right = middle
+        while left < middle and right < high:
+            if numbers[left] <= numbers[right]:
+                merged.append(numbers[left])
+                left += 1
+            else:
+                merged.append(numbers[right])
+                right += 1
+                count += middle - left
+        merged.extend(numbers[left:middle])
+        merged.extend(numbers[right:high])
+        numbers[low:high] = merged
+        return count
+
+    return sort_and_count(0, len(numbers))
+
+
+tests = [
+    ([1, 2, 3], 0),
+    ([3, 2, 1], 3),
+    ([2, 4, 1, 3, 5], 3),
+    ([5, 4, 3, 2, 1], 10),
+    ([1], 0),
+    ([], 0),
+]
+
+for array, expected in tests:
+    result = count_inversions(list(array))
+    print(array, result, "expected", expected, result == expected)
+```
+
+الناتج:
+```text
+[1, 2, 3] 0 expected 0 True
+[3, 2, 1] 3 expected 3 True
+[2, 4, 1, 3, 5] 3 expected 3 True
+[5, 4, 3, 2, 1] 10 expected 10 True
+[1] 0 expected 0 True
+[] 0 expected 0 True
+```
+
+**إيه هو الانقلاب؟** زوج `(i, j)` بحيث `i < j` و`numbers[i] > numbers[j]`. يعني عنصرين **مش** بالترتيب الصح.
+
+**التحقق:** `[3,2,1]` فيها `(3,2)`، `(3,1)`، `(2,1)` = 3. `[5,4,3,2,1]` مرتبة عكسي، كل زوج انقلاب: `5×4/2 = 10`. صح.
+
+**إزاي Merge Sort بيعدّهم؟** في مرحلة الدمج، عندك نصين **مرتبين**، `left` و`right`. لما `numbers[right]` أصغر من `numbers[left]`، ده معناه إن `numbers[right]` أصغر من **كل** العناصر المتبقية في النص الشمال (من `left` لـ `middle`). عددهم `middle - left`. فبتضيف الرقم ده مرة واحدة.
+
+**التعقيد `O(n log n)`** بدل `O(n²)` للطريقة الساذجة (زوجين لكل زوج). على 100 ألف عنصر، ده الفرق بين 10 مليار عملية و1.7 مليون.
+
+**الحالة المهمة `numbers[left] <= numbers[right]`:** استخدمنا `<=` مش `<`. لو استخدمنا `<`، العناصر المتساوية كانت هتتحسب انقلاب، وده غلط. المساواة **مش** انقلاب.
+
+**تحدي:** Karatsuba لضرب رقمين كبيرين.
+
+```python
+import random
+import time
+
+
+def karatsuba(first, second):
+    if first < 10 or second < 10:
+        return first * second
+    size = max(len(str(first)), len(str(second)))
+    half = size // 2
+    split = 10 ** half
+    high_first, low_first = divmod(first, split)
+    high_second, low_second = divmod(second, split)
+    high_product = karatsuba(high_first, high_second)
+    low_product = karatsuba(low_first, low_second)
+    middle_product = karatsuba(high_first + low_first, high_second + low_second) - high_product - low_product
+    return high_product * split * split + middle_product * split + low_product
+
+
+random.seed(0)
+first = random.getrandbits(3322)
+second = random.getrandbits(3322)
+print(len(str(first)), len(str(second)))
+
+start = time.perf_counter()
+builtin = first * second
+builtin_time = time.perf_counter() - start
+
+start = time.perf_counter()
+custom = karatsuba(first, second)
+custom_time = time.perf_counter() - start
+
+print(builtin == custom)
+print(round(builtin_time, 6), round(custom_time, 6))
+print(round(custom_time / builtin_time, 2))
+```
+
+الناتج:
+```text
+999 1000
+True
+1e-05 0.030149
+3045.3
+```
+
+**النتيجة مطابقة تماماً** لضرب بايثون المدمج، وده أهم تأكيد إن الخوارزمية سليمة.
+
+**بس الأداء عكسي: `karatsuba` أبطأ 3045 مرة.** وده درس حقيقي مهم.
+
+**ليه؟**
+
+1. **بايثون المدمج مش ساذج.** `int` في بايثون بيستخدم خوارزمية أفضل من Karatsuba للأعداد الكبيرة، ومكتوبة بـ C مع تحسينات على مستوى الـ machine.
+
+2. **`karatsuba` بايثون خالص**، وكل نداء عودي بيكلف overhead كتير. عدد النداءات `3^log₂(1000) ≈ 3^10 ≈ 59049`.
+
+3. **التحويل لأرقام**: `divmod` على أعداد 1000 خانة، و`10 ** half`، كلهم بيكلفوا نفس تكلفة الضرب تقريباً.
+
+**فإيه فايدة Karatsuba؟** الفايدة في **عدد الضربات الأساسية**، مش في زمن التنفيذ في لغة مفسّرة.
+
+- المدرسة العادية: `n²` ضرب خانة-بخانة. لـ 1000 خانة = **1,000,000** ضرب.
+- Karatsuba: `n^1.585`. لـ 1000 خانة = **~57,000** ضرب. **17.5 مرة أقل**.
+
+لو كتبت الاتنين بـ C مع تحسينات، Karatsuba بيكسب فعلاً على أعداد كبيرة. أبسط اختبار: جرّب `karatsuba` على أرقام 100,000 خانة، هتلاقي الفرق بيتحسن نسبياً، لأن عدد الضربات بيبقى معتمد على `n^1.585` بدل `n²`.
+
+**الخلاصة العملية:** في بايثون، **استخدم `*` دايماً**. Karatsuba درس تعليمي عن Divide and Conquer، مش أداة إنتاجية. الفكرة اللي تاخدها هي: تقسيم المشكلة لمشاكل أصغر + إعادة استخدام الحسابات المشتركة = تعقيد أقل. نفس الفكرة دي هي اللي بتبني `numpy`، و`gmpy2`، وكل مكتبات الرياضيات الجدية.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - الترتيب والبحث (Merge، Quick، Binary).

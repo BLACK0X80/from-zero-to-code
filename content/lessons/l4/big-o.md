@@ -233,6 +233,146 @@ n    linear: t/n   quadratic: t/n^2
 
 **تحدي:** دالة بتبحث عن زوج مجموعه صفر في مصفوفة مرتبة. اكتب حل O(n²) وحل O(n)، وقارن بالقياس.
 
+{{< solution >}}
+
+**سهل:** حلقة من 1 لـ n، وجواها حلقة من 1 لـ 10.
+
+```python
+def count_steps(n):
+    total = 0
+    for outer in range(1, n + 1):
+        for inner in range(1, 11):
+            total += 1
+    return total
+
+
+print(count_steps(1000))
+print(10 * 1000)
+```
+
+الناتج `10000` و`10000`.
+
+التعقيد **`O(n)`**، مش `O(10n)` بالمعنى اللي يهمك. الحلقة الداخلية ثابتة (10 خطوات) مهما كان `n`، فالعدد الكلي `10n`، والثابت بيتشال في Big-O.
+
+**ملاحظة مهمة:** لو الـ 10 دي كانت متغير `k`، التعقيد كان `O(n × k)`. الـ 10 ثابتة لأنها مكتوبة في الكود، مش داخلة كمدخل.
+
+**متوسط:** حلقتين متداخلتين، التانية بتبدأ من `i + 1` (مثلث).
+
+```python
+def count_pairs(n):
+    total = 0
+    for first in range(n):
+        for second in range(first + 1, n):
+            total += 1
+    return total
+
+
+print(count_pairs(1000))
+print(1000 * 999 // 2)
+```
+
+الناتج `499500` و`499500`.
+
+التعقيد **`O(n²)`**، مش `O(n²/2)`. السبب إن `n(n-1)/2` بيفضل من نفس "عائلة" الدالة التربيعية، والثابت `1/2` بيتشال.
+
+**ليه بنحسب بالظبط؟** لأن ده سؤال "كام زوج" مش سؤال "كام خطوة". الحلقة بتعد الأزواج الممكنة: `(0,1)`، `(0,2)`، ...، `(n-2, n-1)`. العدد `n × (n-1) / 2`.
+
+**تطبيق مهم:** ده بالظبط عدد **المقارنات** في خوارزمية بتقارن كل زوج مرة واحدة، زي فحص optimality في Hill Climbing، أو فحص تكرار ساذج.
+
+**تحدي:** زوج مجموعه صفر في مصفوفة مرتبة، `O(n²)` مقابل `O(n)`.
+
+```python
+import random
+import time
+
+
+def zero_sum_naive(numbers):
+    pairs = 0
+    for first in range(len(numbers)):
+        for second in range(first + 1, len(numbers)):
+            if numbers[first] + numbers[second] == 0:
+                pairs += 1
+    return pairs
+
+
+def zero_sum_two_pointers(numbers):
+    pairs = 0
+    left = 0
+    right = len(numbers) - 1
+    while left < right:
+        current = numbers[left] + numbers[right]
+        if current == 0:
+            pairs += 1
+            left += 1
+            right -= 1
+        elif current < 0:
+            left += 1
+        else:
+            right -= 1
+    return pairs
+
+
+small = [-7, -5, -3, -1, 0, 1, 2, 3, 4, 5, 6, 7]
+print(zero_sum_naive(small), zero_sum_two_pointers(small))
+```
+
+الناتج `4 4`.
+
+**التحقق:** الأزواج هي `(-7,7)`، `(-5,5)`، `(-3,3)`، `(-1,1)`. أربعة. صح.
+
+**قياس حقيقي على 20 ألف رقم:**
+
+```python
+random.seed(0)
+large = sorted(random.sample(range(-100000, 100000), 20000))
+
+start = time.perf_counter()
+slow = zero_sum_naive(large)
+slow_time = time.perf_counter() - start
+
+start = time.perf_counter()
+fast = zero_sum_two_pointers(large)
+fast_time = time.perf_counter() - start
+
+print(slow == fast)
+print(round(slow_time, 4), round(fast_time, 6))
+print(round(slow_time / fast_time, 1))
+```
+
+الناتج:
+```text
+True
+12.4228 0.002189
+5675.9
+```
+
+الاتنين بيدوا **نفس النتيجة**، بس الفرق **5676 مرة**. `n = 20000`، والـ `n² = 400 مليون` مقارنة، مقابل `20000` خطوة للمؤشرين.
+
+**إزاي المؤشرين بيشتغلوا؟** المصفوفة مرتبة، فبتستفيد من الخاصية دي:
+
+- لو المجموع **أصغر من صفر**، اليسار صغير جداً، فحرّكه يمين عشان تكبّر المجموع.
+- لو المجموع **أكبر من صفر**، اليمين كبير جداً، فحرّكه شمال عشان تصغّر المجموع.
+- لو **صفر**، لقيت زوج. حرّك الاتنين لتلاقي التالي.
+
+كل حركة بتقرب المؤشرين من بعض، فالمجموع بيتحسب مرة واحدة لكل موضع، وده `O(n)`.
+
+**تحذير:** لو المصفوفة **مش مرتبة**، الحل ده غلط. لازم ترتبها الأول (`O(n log n)`)، أو تستخدم `set`:
+```python
+def zero_sum_set(numbers):
+    seen = set()
+    pairs = 0
+    for number in numbers:
+        if -number in seen:
+            pairs += 1
+        seen.add(number)
+    return pairs
+```
+ده `O(n)` بدون ترتيب، وبيلاقي كل الأزواج مرة واحدة.
+
+**ملاحظة على `[0, 0]`:** الحل بالمؤشرين مش هيلاقي الزوج `(0,0)` لو فيه صفرين، لأن الشرط `left < right` بيتحقق لكن المجموع 0 وبيحرك الاتنين. الحل بـ `set` كمان بيعدّ الزوج ده صح. للأسئلة الحقيقية، حدد إذا الصفر مع نفسه يتعد زوج ولا لأ.
+
+{{< /solution >}}
+
 ## جرّب بنفسك
 
 {{< game name="big-o" title="قارن النمو بعينك" >}}

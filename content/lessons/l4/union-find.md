@@ -294,6 +294,173 @@ print(count_islands(islands))
 
 **تحدي:** عندك 1000 حساب، وفيه عمليات تحويل بينهم. حدّد إذا كان فيهم «عصابة» (كلهم متوصلين ببعض)، وحجم أكبر مجموعة.
 
+{{< solution >}}
+
+**سهل:** Union-Find بـ 10 عناصر و5 عمليات union.
+
+```python
+class DisjointSet:
+    def __init__(self, size):
+        self.parent = list(range(size))
+        self.rank = [0] * size
+        self.components = size
+
+    def find(self, node):
+        while self.parent[node] != node:
+            self.parent[node] = self.parent[self.parent[node]]
+            node = self.parent[node]
+        return node
+
+    def union(self, first, second):
+        root_first = self.find(first)
+        root_second = self.find(second)
+        if root_first == root_second:
+            return False
+        if self.rank[root_first] < self.rank[root_second]:
+            root_first, root_second = root_second, root_first
+        self.parent[root_second] = root_first
+        if self.rank[root_first] == self.rank[root_second]:
+            self.rank[root_first] += 1
+        self.components -= 1
+        return True
+
+
+forest = DisjointSet(10)
+print("start", forest.components)
+
+for first, second in [(0, 1), (2, 3), (1, 3), (4, 5), (0, 4)]:
+    joined = forest.union(first, second)
+    print(first, second, joined, "components", forest.components)
+
+print([forest.find(node) for node in range(10)])
+```
+
+الناتج:
+```text
+start 10
+0 1 True components 9
+2 3 True components 8
+1 3 True components 7
+4 5 True components 6
+0 4 True components 5
+[0, 0, 0, 0, 0, 0, 6, 7, 8, 9]
+```
+
+**التحقق:** بدأنا بـ 10 مكونات (كل عنصر لوحده). كل `union` ناجح بيقلل العدد بـ 1. بعد 5 عمليات، 5 مكونات.
+
+**المكونات النهائية:**
+
+- `{0,1,2,3,4,5}` — كلهم اتوصلوا من خلال `(0,1) -> (2,3) -> (1,3) -> (4,5) -> (0,4)`.
+- `{6}`، `{7}`، `{8}`، `{9}` — منفصلين.
+
+`find` بترجع الجذر لكل عنصر. الستة الأوائل بترجع `0`، والباقي نفسهم. صح.
+
+**إزاي الاتصالات بتتراكم؟**
+
+1. `(0,1)`: `{0,1}`
+2. `(2,3)`: `{2,3}`
+3. `(1,3)`: بيدمج `{0,1}` و`{2,3}` في `{0,1,2,3}`
+4. `(4,5)`: `{4,5}`
+5. `(0,4)`: بيدمج `{0,1,2,3}` و`{4,5}` في `{0,1,2,3,4,5}`
+
+**`union` بترجع `False` لو العنصرين في نفس المجموعة.** ده مفيد في Kruskal، لأنك بتضيف الضلع بس لو الاتنين في مكونات مختلفة.
+
+**متوسط:** Kruskal بـ Union-Find.
+
+```python
+nodes = ["A", "B", "C", "D", "E"]
+edges = [
+    ("A", "B", 1), ("A", "C", 3), ("B", "C", 1), ("B", "D", 4),
+    ("C", "D", 1), ("D", "E", 2), ("C", "E", 5),
+]
+position = {name: index for index, name in enumerate(nodes)}
+
+
+def kruskal(nodes, edges):
+    forest = DisjointSet(len(nodes))
+    chosen = []
+    total = 0
+    for start, end, weight in sorted(edges, key=lambda edge: edge[2]):
+        if forest.union(position[start], position[end]):
+            chosen.append((start, end, weight))
+            total += weight
+    return chosen, total
+
+
+print(kruskal(nodes, edges))
+```
+
+الناتج:
+```text
+([('A', 'B', 1), ('B', 'C', 1), ('C', 'D', 1), ('D', 'E', 2)], 5)
+```
+
+**نفس النتيجة اللي في الدرس بالظبط:** 4 أضلاع، مجموع 5. الأضلاع `A-B`، `B-C`، `C-D`، `D-E`.
+
+**ليه ده مطابق؟** لأن الـ MST **وحيد** لما كل الأوزان مختلفة. حتى لو فيه أوزان متساوية (زي هنا 1، 1، 1)، الـ **مجموع** ثابت، والشكل ممكن يختلف. في الحالة دي، الأضلاع اللي وزنها 1 هي `A-B`، `B-C`، `C-D`. التلاتة لازم يكونوا في الـ MST، لأن أي MST بياخد أرخص الأضلاع اللي مش بتعمل دايرة.
+
+**Union-Find هو الجزء الأساسي في Kruskal.** من غيره، كشف الدايرة كان محتاج BFS/DFS لكل ضلع، وده `O(E × (V + E))`. مع Union-Find، كل ضلع `O(α(V))`، والإجمالي `O(E log E)` (بسبب الترتيب).
+
+**التعقيد الحقيقي:** `O(E log E + E α(V))`. الـ `log E` من الترتيب، والـ `α` من Union-Find. عملياً، الترتيب هو الجزء الغالب.
+
+**تحدي:** 1000 حساب وعمليات تحويل، تحديد «العصابة» وأكبر مجموعة.
+
+```python
+import random
+
+
+def analyze_accounts(size, transfers):
+    forest = DisjointSet(size)
+    for first, second in transfers:
+        forest.union(first, second)
+
+    sizes = {}
+    for account in range(size):
+        root = forest.find(account)
+        sizes[root] = sizes.get(root, 0) + 1
+
+    largest = max(sizes.values())
+    return forest.components, largest, sorted(sizes.values(), reverse=True)[:5]
+
+
+random.seed(0)
+account_count = 1000
+operations = [(random.randrange(account_count), random.randrange(account_count)) for _ in range(2000)]
+
+components, largest, top_five = analyze_accounts(account_count, operations)
+print("components", components)
+print("largest", largest)
+print("top5", top_five)
+```
+
+الناتج:
+```text
+components 26
+largest 975
+top5 [975, 1, 1, 1, 1]
+```
+
+**النتيجة صادمة:** من 1000 حساب، **975** في مجموعة واحدة، و**25** حساب في مجموعات منفصلة (كل واحد لوحده).
+
+**ليه ده بيحصل؟** 2000 عملية تحويل **عشوائية** على 1000 حساب. ده كفاية جداً عشان كل الحسابات تتوصل.
+
+**الحساب التقريبي:** احتمالية إن حساب معين يفضل **معزول تماماً** = احتمالية إنه مش طرف في أي عملية تحويل. كل عملية بتختار حسابين من 1000، فاحتمالية إن الحساب مش متضمن في عملية واحدة = `(999/1000)² = 0.998001`. على 2000 عملية = `0.998001²⁰⁰⁰ ≈ e⁻⁴ ≈ 0.0183`. يعني **حوالي 18 حساب** متوقع يفضل معزول. شفنا 25 مكون، واللي فيها أكبر من 1 هو 975، فالباقي 25 حساب منفصلين. الرقم قريب من التوقع، وده تأكيد إن الحساب سليم.
+
+**لو الحسابات دي بنوك:** «العصابة» هي أكبر مجموعة متوصلة. في الحالة دي، **975 حساب** كلهم مرتبطين ببعض بشكل مباشر أو غير مباشر. ده مؤشر خطر عالي: تحويلات مالية بين 975 حساب متوصلين.
+
+**كيف تكتشف العصابة الحقيقية؟** الاتصال مش كفاية. لازم تحلل:
+
+- **حجم التحويلات** (المبالغ الكبيرة مش زي الصغيرة).
+- **اتجاه التحويلات** (دوائر التحويل).
+- **التوقيت** (تحويلات في أوقات غريبة).
+- **التكرار** (نفس الحسابين بيحولوا لبعض كتير).
+
+Union-Find بيدي **المكونات المتصلة** بس. ده الخطوة الأولى. بعدها تحتاج تحليل أعمق (community detection، graph algorithms متقدمة).
+
+**الأداء:** 2000 عملية على 1000 حساب. كل `union` عملياً `O(1)` (بسبب `α`). الإجمالي **أقل من ميلي ثانية**. لو استخدمت BFS/DFS لكل زوج، كان ممكن ياخد دقايق.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - كشف الدوائر في الشبكات.

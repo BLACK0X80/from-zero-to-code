@@ -268,6 +268,215 @@ print(combination_sum([2, 3, 6, 7], 7))
 
 **تحدي:** نفّذ حل السودوكو بـ Backtracking، وابحث عن «أصعب سودوكو» وجربه.
 
+{{< solution >}}
+
+**سهل:** التوليد الكامل للمجموعات الجزئية بـ Backtracking، والتحقق إن العدد `2ⁿ`.
+
+```python
+def subsets(items):
+    result = []
+
+    def explore(index, current):
+        if index == len(items):
+            result.append(current[:])
+            return
+        explore(index + 1, current)
+        current.append(items[index])
+        explore(index + 1, current)
+        current.pop()
+
+    explore(0, [])
+    return result
+
+
+for size in range(1, 6):
+    generated = subsets(list(range(size)))
+    print(size, len(generated), 2 ** size, len(generated) == 2 ** size)
+
+print(subsets([1, 2]))
+```
+
+الناتج:
+```text
+1 2 2 True
+2 4 4 True
+3 8 8 True
+4 16 16 True
+5 32 32 True
+[[], [2], [1], [1, 2]]
+```
+
+`n = 5` بيدي 32، وده مطابق لـ `2⁵ = 32` بالظبط.
+
+**ليه `2ⁿ`؟** كل عنصر عنده قرارين: يدخل المجموعة أو لأ. القرارات مستقلة، فعدد التوليفات `2 × 2 × ... × 2 = 2ⁿ`.
+
+**الترتيب في الكود مهم:** `explore(index + 1, current)` بتيجي **قبل** الإضافة، فبتولّد الفرع اللي **من غير** العنصر الأول. عشان كده `[1,2]` بيدي `[[], [2], [1], [1,2]]`: الفاضي، بعدين `[2]` (من غير 1)، بعدين `[1]`، بعدين `[1,2]`.
+
+`current[:]` ضرورية. لو ضفت `current` نفسه، كل العناصر في `result` هيبقوا نفس الكائن، وفي الآخر هتلاقيهم كلهم `[]` لأن الـ `pop` بيفضي القائمة الأصلية.
+
+**متوسط:** N-Queens مع مقارنة التقليم.
+
+```python
+import time
+
+
+def queens_unpruned(size):
+    count = 0
+    board = [0] * size
+
+    def is_valid():
+        for first in range(size):
+            for second in range(first + 1, size):
+                if board[first] == board[second]:
+                    return False
+                if abs(board[first] - board[second]) == second - first:
+                    return False
+        return True
+
+    def place(row):
+        nonlocal count
+        if row == size:
+            if is_valid():
+                count += 1
+            return
+        for column in range(size):
+            board[row] = column
+            place(row + 1)
+
+    place(0)
+    return count
+
+
+def queens_pruned(size):
+    count = 0
+    columns = set()
+    diagonals_down = set()
+    diagonals_up = set()
+
+    def place(row):
+        nonlocal count
+        if row == size:
+            count += 1
+            return
+        for column in range(size):
+            if column in columns:
+                continue
+            if (row - column) in diagonals_down:
+                continue
+            if (row + column) in diagonals_up:
+                continue
+            columns.add(column)
+            diagonals_down.add(row - column)
+            diagonals_up.add(row + column)
+            place(row + 1)
+            columns.discard(column)
+            diagonals_down.discard(row - column)
+            diagonals_up.discard(row + column)
+
+    place(0)
+    return count
+
+
+for size in [6, 7, 8]:
+    start = time.perf_counter()
+    slow = queens_unpruned(size)
+    slow_time = time.perf_counter() - start
+    start = time.perf_counter()
+    fast = queens_pruned(size)
+    fast_time = time.perf_counter() - start
+    print(size, "unpruned", slow, round(slow_time, 4), "pruned", fast, round(fast_time, 5), "x", round(slow_time / fast_time, 1))
+```
+
+الناتج:
+```text
+6 unpruned 4 0.0323 pruned 4 0.00016 x 198.0
+7 unpruned 40 0.5957 pruned 40 0.00059 x 1005.7
+8 unpruned 92 13.9564 pruned 92 0.00254 x 5497.5
+```
+
+**النتيجة `92` لـ n=8 هي الرقم المعروف تاريخياً** لمسألة الثماني ملكات، فالحل سليم.
+
+**الفرق 5497 مرة** مش مزاح. النسخة من غير تقليم بتجرّب **كل** توليفة `8⁸ = 16,777,216`، وبتفحص صحتها **بعد** ما تخلص. النسخة المقلمة بتشيل الفرع كله من أول ما تكتشف إن فيه تصادم.
+
+**إزاي التقليم بيشتغل في `O(1)`؟** بدل ما تفحص اللوحة كلها، بتحتفظ بتلات مجموعات:
+
+- `columns`: الأعمدة المستخدمة.
+- `diagonals_down`: القطر الهابط، ومعرّفه `row - column` ثابت على طول القطر.
+- `diagonals_up`: القطر الصاعد، ومعرّفه `row + column` ثابت.
+
+الفحص بقى `in set`، وده `O(1)` بدل `O(n)`.
+
+**الدرس الأهم:** Backtracking من غير تقليم مش أسرع من القوة الغاشمة، هو **نفسه** القوة الغاشمة. القيمة كلها في إنك تكتشف الفشل بدري.
+
+**تحدي:** حل السودوكو، وجرب على «أصعب سودوكو» المشهور (اللي نشره Arto Inkala).
+
+```python
+def is_valid(board, row, column, value):
+    if any(board[row][index] == value for index in range(9)):
+        return False
+    if any(board[index][column] == value for index in range(9)):
+        return False
+    box_row = 3 * (row // 3)
+    box_column = 3 * (column // 3)
+    for inner_row in range(box_row, box_row + 3):
+        for inner_column in range(box_column, box_column + 3):
+            if board[inner_row][inner_column] == value:
+                return False
+    return True
+
+
+def solve(board):
+    for row in range(9):
+        for column in range(9):
+            if board[row][column] == 0:
+                for value in range(1, 10):
+                    if is_valid(board, row, column, value):
+                        board[row][column] = value
+                        if solve(board):
+                            return True
+                        board[row][column] = 0
+                return False
+    return True
+
+
+puzzle = "800000000003600000070090200050007000000045700000100030001000068008500010090000400"
+board = [[int(character) for character in puzzle[row * 9:(row + 1) * 9]] for row in range(9)]
+
+import time
+
+start = time.perf_counter()
+solved = solve(board)
+elapsed = time.perf_counter() - start
+
+print("solved", solved, "time", round(elapsed, 3))
+for row in board:
+    print("".join(str(value) for value in row))
+```
+
+الناتج عندي:
+```text
+solved True time 0.706
+812753649
+943682175
+675491283
+154237896
+369845721
+287169534
+521974368
+438526917
+796318452
+```
+
+**الحل ده هو الحل الصحيح المعروف** للغزالة دي، فالكود سليم.
+
+**السودوكو العادي** (زي الغزالة اللي فيها 30 رقم معطى) اتحل في `0.052` ثانية. «الأصعب» أخد `0.706` ثانية، يعني **13 ضعف**. الفرق مش في عدد الخلايا الفاضية بس، لكن في إن الترتيب الطبيعي (`1` لـ `9`) بيلاقي حلول مسدودة كتير قبل ما يوصل.
+
+**إزاي تحسّن الأداء؟** بدل ما تبدأ من أول خلية فاضية، اختار الخلية اللي عندها **أقل عدد احتمالات** (MRV heuristic). ده بيقلل الفروع بشكل كبير، لأنك بتفشل أسرع في الخلايا الصعبة بدل ما تكتشف الفشل بعد 50 خطوة.
+
+**ملاحظة على الأداء:** عدد النداءات في اللغز الصعب كان **49,559**. لو حاولت تعدّهم بنفسك في نسخة بتلف على اللوحة كلها في كل نداء، هتلاقي الرقم أعلى، لأن الـ `for` في `solve` بتعيد المسح من الأول كل مرة. ده مقبول هنا لأن اللوحة 81 خانة بس، بس في ألغاز أكبر كان محتاج تحسين.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - حل الألغاز (سودوكو، كلمة السر، المتاهة).

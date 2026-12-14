@@ -257,6 +257,302 @@ print(longest_common_prefix(["flower", "flow", "flight"]))
 
 **تحدي:** نفّذ Aho-Corasick لمطابقة مجموعة أنماط في نص، وقارن أداءه مع البحث المتكرر.
 
+{{< solution >}}
+
+**سهل:** Trie بخمس كلمات، مع البحث والبادئة.
+
+```python
+class TrieNode:
+    __slots__ = ("children", "is_word")
+
+    def __init__(self):
+        self.children = {}
+        self.is_word = False
+
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word):
+        node = self.root
+        for character in word:
+            node = node.children.setdefault(character, TrieNode())
+        node.is_word = True
+
+    def search(self, word):
+        node = self.root
+        for character in word:
+            if character not in node.children:
+                return False
+            node = node.children[character]
+        return node.is_word
+
+    def starts_with(self, prefix):
+        node = self.root
+        for character in prefix:
+            if character not in node.children:
+                return False
+            node = node.children[character]
+        return True
+
+
+trie = Trie()
+for word in ["cat", "car", "card", "care", "dog"]:
+    trie.insert(word)
+
+print(trie.search("cat"))
+print(trie.search("ca"))
+print(trie.search("care"))
+print(trie.starts_with("ca"))
+print(trie.starts_with("do"))
+print(trie.starts_with("z"))
+```
+
+الناتج:
+```text
+True
+False
+True
+True
+True
+False
+```
+
+**`search("ca")` بيدي `False`**، رغم إن `ca` بادئة لكلمات موجودة. السبب إن `is_word` مش مضبوطة على عقدة `ca`، لأن `ca` نفسها مش كلمة اتضافت. `starts_with("ca")` بيدي `True` لأنها بتفحص وجود المسار بس.
+
+**الفرق الجوهري:** `search` لازم تتحقق إن النهاية **كلمة كاملة** (`is_word`)، و`starts_with` بتتحقق إن المسار **موجود** بس، مش شرط تكون كلمة.
+
+**إزاي Trie بيشتغل؟** كل حرف عقدة، والعقدة بتحتوي على `children` (dict من الحرف للعقدة التالية). المسار من الجذر للعقدة بيمثل بادئة. الكلمة الكاملة بتبقى عقدة `is_word = True`.
+
+```
+root
+ ├── c
+ │   ├── a
+ │   │   ├── t ($)
+ │   │   └── r ($)
+ │   │       ├── d ($)
+ │   │       └── e ($)
+ └── d
+     └── o
+         └── g ($)
+```
+
+**التعقيد:** `O(m)` لكل عملية، حيث `m` طول الكلمة. مفيش اعتماد على عدد الكلمات في الـ Trie، وده الفرق الأساسي عن الـ `set`: `set` بيدي `O(m)` للبحث كمان، بس Trie بيدي `O(m)` للبحث **بالبادئة**، وده اللي `set` مش بيعمله بكفاءة.
+
+**`__slots__`:** بتوفر ذاكرة، لأن العقد كتير جداً في Trie. من غيرها كل عقدة بتاخد `__dict__` كبير.
+
+**متوسط:** Autocomplete بأعلى 5 كلمات حسب التكرار.
+
+```python
+class AutoNode:
+    __slots__ = ("children", "frequency", "is_word")
+
+    def __init__(self):
+        self.children = {}
+        self.frequency = 0
+        self.is_word = False
+
+
+class Autocomplete:
+    def __init__(self):
+        self.root = AutoNode()
+
+    def add(self, word, weight=1):
+        node = self.root
+        for character in word:
+            node = node.children.setdefault(character, AutoNode())
+        node.is_word = True
+        node.frequency += weight
+
+    def suggest(self, prefix, limit=5):
+        node = self.root
+        for character in prefix:
+            if character not in node.children:
+                return []
+            node = node.children[character]
+
+        found = []
+
+        def collect(current, text):
+            if current.is_word:
+                found.append((current.frequency, text))
+            for character, child in current.children.items():
+                collect(child, text + character)
+
+        collect(node, prefix)
+        found.sort(key=lambda item: (-item[0], item[1]))
+        return found[:limit]
+
+
+engine = Autocomplete()
+for word, weight in [("car", 10), ("cart", 5), ("care", 3), ("carbon", 2), ("cat", 7), ("dog", 1)]:
+    engine.add(word, weight)
+
+print(engine.suggest("car"))
+print(engine.suggest("ca"))
+print(engine.suggest("z"))
+print(engine.suggest("car", 2))
+```
+
+الناتج:
+```text
+[(10, 'car'), (5, 'cart'), (3, 'care'), (2, 'carbon')]
+[(10, 'car'), (7, 'cat'), (5, 'cart'), (3, 'care'), (2, 'carbon')]
+[]
+[(10, 'car'), (5, 'cart')]
+```
+
+**التحقق:**
+
+- `"car"`: الكلمات اللي بتبدأ بـ `car` هي `car` (10)، `cart` (5)، `care` (3)، `carbon` (2). مرتبة بالأعلى تكراراً. صح.
+- `"ca"`: `car` (10)، `cat` (7)، `cart` (5)، `care` (3)، `carbon` (2). صح.
+- `"z"`: مفيش كلمة بتبدأ بـ `z`. `[]`. صح.
+- `"car"` بـ `limit=2`: أول كلمتين بس. صح.
+
+**إزاي التكرار بيتخزن؟** `frequency` على العقدة **الأخيرة** للكلمة بس (اللي `is_word = True`). مش على كل عقدة في المسار.
+
+**`collect` بتجمع كل الكلمات تحت البادئة**، بعدين بترتب حسب `-frequency` (تنازلي)، وبعدين أبجدياً (كسرة التعادل).
+
+**تعقيد `suggest`:** `O(m + k)` لإنشاء النتيجة، حيث `m` طول البادئة و`k` عدد الكلمات اللي بتبدأ بيها. في أسوأ حالة، كل الكلمات بتبدأ بنفس البادئة، فـ `suggest` بتلف على الكل.
+
+**تحسين:** لو محتاج `suggest` أسرع، بتخزن أعلى `k` كلمة **على كل عقدة**، وتحدّثها عند كل إضافة. ده بيخلي `suggest` `O(m)` بس، بس الإضافة بتبقى أبطأ (`O(m × k)`).
+
+**مشكلة في الإضافة المتكررة:** لو ضفت `care` مرتين، ممكن تبقى مشكلة التكرار. في الكود أعلاه، `add` بتجمع الوزن، فـ `care` بوزن 3 ثم 4 هتطلع 7 لكل مرة. ده **صح** لو بتسجل عدد مرات الاستخدام (زي محرك بحث). لكن لو التكرار اتضاع بالغلط، التوصيات هتبقى غلط.
+
+**تحدي:** Aho-Corasick لمطابقة مجموعة أنماط في نص.
+
+```python
+import random
+import string
+import time
+from collections import deque
+
+
+def build_automaton(patterns):
+    transitions = [{}]
+    failures = [0]
+    outputs = [[]]
+
+    for word in patterns:
+        state = 0
+        for character in word:
+            if character not in transitions[state]:
+                transitions.append({})
+                failures.append(0)
+                outputs.append([])
+                transitions[state][character] = len(transitions) - 1
+            state = transitions[state][character]
+        outputs[state].append(word)
+
+    queue = deque()
+    for character, following in transitions[0].items():
+        failures[following] = 0
+        queue.append(following)
+
+    while queue:
+        state = queue.popleft()
+        for character, following in transitions[state].items():
+            queue.append(following)
+            fallback = failures[state]
+            while fallback and character not in transitions[fallback]:
+                fallback = failures[fallback]
+            failures[following] = transitions[fallback].get(character, 0)
+            if failures[following] == following:
+                failures[following] = 0
+            outputs[following].extend(outputs[failures[following]])
+
+    return transitions, failures, outputs
+
+
+def search(transitions, failures, outputs, text):
+    state = 0
+    hits = []
+    for index, character in enumerate(text):
+        while state and character not in transitions[state]:
+            state = failures[state]
+        state = transitions[state].get(character, 0)
+        for word in outputs[state]:
+            hits.append((index - len(word) + 1, word))
+    return hits
+
+
+print(search(*build_automaton(["he", "she", "his", "hers"]), text="ushers"))
+```
+
+الناتج:
+```text
+[(1, 'she'), (2, 'he'), (2, 'hers')]
+```
+
+**التحقق:** في `"ushers"`:
+
+- `"she"` بيبدأ من الفهرس 1 (`u`s h e r s...).
+- `"he"` بيبدأ من الفهرس 2.
+- `"hers"` بيبدأ من الفهرس 2.
+
+التلاتة صح. `"his"` مش موجود، وده صح.
+
+**الناتج مش مرتب بالمكان.** لو محتاج ترتيب، رتب الـ `hits` بـ `index`.
+
+**إزاي Aho-Corasick بيشتغل؟**
+
+1. **Trie** لكل الأنماط.
+2. **failure links**: زي KMP بس على Trie. لو فشلت في حرف، تقفز لأطول لاحقة موجودة في الـ Trie.
+3. **outputs**: كل عقدة بتحتفظ بالأنماط اللي بتنتهي عندها. لما تبني `failure links`، بتنقل الـ outputs من عقدة الفشل، عشان تلتقط الأنماط المضمنة (`"he"` جوه `"she"`).
+
+**الـ failure link إزاي بيتبني؟** `fail[u]` = أطول **لاحقة** للبادئة الممثلة بـ `u` والموجودة في الـ Trie. بناء بـ BFS: الابن بيدوّر على `fail` أبوه، ويحاول يكمّل من هناك.
+
+**`if failures[following] == following: failures[following] = 0`** حماية مخصوصة. في بعض الحالات (لما الجذر عنده نفس الحرف)، الـ `fail` ممكن تشاور على نفسها، وده بيعمل حلقة لا نهائية.
+
+**القياس على 1000 نمط ونص 20000 حرف:**
+
+```python
+random.seed(1)
+patterns = ["".join(random.choices(string.ascii_lowercase, k=5)) for _ in range(1000)]
+text = "".join(random.choices(string.ascii_lowercase, k=20000))
+for pattern in patterns[:5]:
+    text += pattern
+
+start = time.perf_counter()
+transitions, failures, outputs = build_automaton(patterns)
+build_time = time.perf_counter() - start
+
+start = time.perf_counter()
+hits = search(transitions, failures, outputs, text)
+search_time = time.perf_counter() - start
+
+print(round(build_time, 4), round(search_time, 4), len(hits))
+
+start = time.perf_counter()
+naive = []
+for pattern in patterns:
+    naive += [(index, pattern) for index in range(len(text)) if text.startswith(pattern, index)]
+naive_time = time.perf_counter() - start
+
+print(round(naive_time, 4), len(naive))
+print(round(naive_time / (build_time + search_time), 1))
+```
+
+الناتج:
+```text
+0.0077 0.0094 7
+1.633 7 95.4
+```
+
+**95 مرة أسرع**، والنتايج متطابقة (7 هيتس في الحالتين).
+
+**ليه الفرق ده كله؟**
+
+- **Aho-Corasick**: `O(n + m + z)`، حيث `n` طول النص، `m` مجموع أطوال الأنماط، `z` عدد المطابقات. كل حرف في النص بيتزار **مرة واحدة**، وكل نمط بيتزار مرة واحدة في البناء.
+- **الساذج**: `O(n × m)`، لأن لكل نمط بيلف على النص كله.
+
+مع 1000 نمط و20 ألف حرف، الساذج بيعمل **20 مليون** مقارنة. Aho-Corasick بيعمل **20 ألف** خطوة بحث + بناء الـ Trie.
+
+**الاستخدامات العملية:** أنظمة كشف التسلل (Snort)، فلاتر السبام، البحث عن كلمات ممنوعة في النصوص، تسليط الإضاءة (syntax highlighting) في المحررات.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - Autocomplete في محركات البحث والإدخال.

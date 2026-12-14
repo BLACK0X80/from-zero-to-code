@@ -285,6 +285,190 @@ print(bfs_grid(grid, (0, 0), (2, 2)))
 
 **تحدي:** نفّذ BFS بيطلع المسار نفسه (مش بس المسافة)، باستخدام جدول `parent`.
 
+{{< solution >}}
+
+**سهل:** BFS وDFS على graph فيه 8 عقد.
+
+```python
+from collections import deque
+
+nodes = ["A", "B", "C", "D", "E", "F", "G", "H"]
+edges = [
+    ("A", "B"), ("A", "C"), ("B", "D"), ("C", "D"),
+    ("D", "E"), ("E", "F"), ("F", "G"), ("G", "H"), ("E", "H"),
+]
+
+adjacency = {node: [] for node in nodes}
+for first, second in edges:
+    adjacency[first].append(second)
+    adjacency[second].append(first)
+
+
+def bfs(start):
+    seen = {start}
+    queue = deque([start])
+    order = []
+    while queue:
+        node = queue.popleft()
+        order.append(node)
+        for neighbor in adjacency[node]:
+            if neighbor not in seen:
+                seen.add(neighbor)
+                queue.append(neighbor)
+    return order
+
+
+def dfs(start):
+    seen = set()
+    order = []
+
+    def visit(node):
+        seen.add(node)
+        order.append(node)
+        for neighbor in adjacency[node]:
+            if neighbor not in seen:
+                visit(neighbor)
+
+    visit(start)
+    return order
+
+
+print("BFS", bfs("A"))
+print("DFS", dfs("A"))
+```
+
+الناتج:
+```text
+BFS ['A', 'B', 'C', 'D', 'E', 'F', 'H', 'G']
+DFS ['A', 'B', 'D', 'C', 'E', 'F', 'G', 'H']
+```
+
+**الفرق في الترتيب مهم:**
+
+- **BFS** بيمشي **مستوى مستوى**: `A`، بعدين جيرانه `B` و`C`، بعدين `D` (ابنهم)، بعدين `E`، إلخ. عشان كده `H` طلع قبل `G`، لأن `H` على نفس مستوى `G` تقريباً، و`E` (أبوه) اتزار قبل `F`.
+
+- **DFS** بينزل **لأعمق نقطة** الأول: `A -> B -> D -> E -> F -> G -> H`، ولما يوصل لطرف، بيرجع. لما رجع من `H` لـ `E`، لقى `C` لسه مش متزارة، فراحلها.
+
+**متى تستخدم إيه؟**
+
+- **BFS** لما تحتاج **أقصر مسار** في graph بدون أوزان (أو كل الأوزان متساوية). أول ما توصل للهدف، المسار مضمون أقصر.
+- **DFS** لما تحتاج تستكشف كل المسارات، أو تكتشف الدواير، أو تعمل Topological Sort، أو تحل متاهة.
+
+**متوسط:** عدد الجزر في شبكة 0/1.
+
+```python
+grid = [
+    [1, 1, 0, 0, 0],
+    [1, 1, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 1, 1],
+]
+
+
+def count_islands(grid):
+    rows = len(grid)
+    columns = len(grid[0])
+    seen = set()
+    count = 0
+    sizes = []
+
+    def flood(start_row, start_column):
+        stack = [(start_row, start_column)]
+        seen.add((start_row, start_column))
+        size = 0
+        while stack:
+            row, column = stack.pop()
+            size += 1
+            for change_row, change_column in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                next_row = row + change_row
+                next_column = column + change_column
+                if not (0 <= next_row < rows and 0 <= next_column < columns):
+                    continue
+                if grid[next_row][next_column] != 1:
+                    continue
+                if (next_row, next_column) in seen:
+                    continue
+                seen.add((next_row, next_column))
+                stack.append((next_row, next_column))
+        return size
+
+    for row in range(rows):
+        for column in range(columns):
+            if grid[row][column] == 1 and (row, column) not in seen:
+                count += 1
+                sizes.append(flood(row, column))
+    return count, sizes
+
+
+print(count_islands(grid))
+```
+
+الناتج `(3, [4, 1, 2])`.
+
+**التحقق يدوياً:** الشبكة فيها:
+
+1. مربع `2×2` في الشمال فيه 4 خلايا `1`، كلهم متوصلين.
+2. خلية واحدة في النص (`grid[2][2]`).
+3. خليتين في الجنوب الشرقي (`grid[3][3]` و`grid[3][4]`) متوصلين أفقياً.
+
+فـ 3 جزر بأحجام 4 و1 و2. صح.
+
+**إزاي DFS على شبكة بيشتغل؟** كل خلية `(row, column)` هي عقدة، وكل خلية `1` متصلة بجيرانها الأربعة اللي قيمتهم `1`. الـ `flood` بيعمل DFS من خلية، وبيلوّن كل المتوصلين بيها.
+
+**ليه `seen` منفصلة عن `grid`؟** ممكن تعدّل `grid` نفسها (`grid[row][column] = 0`) وتوفر ذاكرة، بس ده بيغيّر المدخلات. في الكود الحقيقي، من الأفضل تاخد نسخة أو تستخدم `seen`.
+
+**التعقيد:** `O(rows × columns)` وقت وذاكرة، لأن كل خلية بتتزار مرة واحدة.
+
+**تحدي:** BFS بيطلع المسار نفسه باستخدام `parent`.
+
+```python
+def bfs_path(start, target):
+    parent = {start: None}
+    queue = deque([start])
+    while queue:
+        node = queue.popleft()
+        if node == target:
+            break
+        for neighbor in adjacency[node]:
+            if neighbor not in parent:
+                parent[neighbor] = node
+                queue.append(neighbor)
+    if target not in parent:
+        return None
+    path = []
+    current = target
+    while current is not None:
+        path.append(current)
+        current = parent[current]
+    path.reverse()
+    return path
+
+
+path = bfs_path("A", "H")
+print(path)
+print(len(path) - 1)
+```
+
+الناتج:
+```text
+['A', 'B', 'D', 'E', 'H']
+4
+```
+
+المسار فيه 4 أضلاع: `A-B`، `B-D`، `D-E`، `E-H`.
+
+**إزاي `parent` بيبني المسار؟** أول ما BFS بيوصل لعقدة، بيسجل **مين اللي وصّلها**. `parent[H] = E`، `parent[E] = D`، `parent[D] = B`، `parent[B] = A`.
+
+بعدين بترجع من الهدف للمصدر عبر `parent`، وبتعكس الترتيب. النتيجة المسار من المصدر للهدف.
+
+**ليه `parent` بدل `seen`؟** لأن `parent` فيه معلومة زيادة: مش بس "اتزارت"، لكن "مين وصّلها". و`neighbor not in parent` بتشتغل كفحص "متزارتش" في نفس الوقت.
+
+**ليه BFS بيدي أقصر مسار؟** لأنه بيمشي بمستويات. أول ما يوصل لـ `H`، يكون خلّص كل المسارات اللي طولها 0، 1، 2، 3، وده أول مسار بطول 4. أي مسار تاني لـ `H` لازم يكون 4 أو أطول، لأن `H` على مسافة 4 من `A` في الـ graph.
+
+**تنبيه:** لو الأوزان مش متساوية، BFS **مش** بيدي أقصر مسار بالوزن. لازم تستخدم Dijkstra. BFS بيحسب عدد الأضلاع بس.
+
+{{< /solution >}}
+
 ## جرّب بنفسك
 
 {{< game name="graph-search" title="جرّب BFS و DFS" >}}

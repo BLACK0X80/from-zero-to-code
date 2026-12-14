@@ -256,6 +256,197 @@ print(can_finish(2, [(1, 0), (0, 1)]))
 
 **تحدي:** عندك قائمة تبعيات حزم. اطبع ترتيب التثبيت، ولو فيه دايرة، اطبع الدايرة نفسها.
 
+{{< solution >}}
+
+**سهل:** Kahn على 5 عقد.
+
+```python
+from collections import deque
+
+
+def kahn(nodes, edges):
+    adjacency = {node: [] for node in nodes}
+    incoming = {node: 0 for node in nodes}
+    for start, end in edges:
+        adjacency[start].append(end)
+        incoming[end] += 1
+
+    queue = deque(node for node in nodes if incoming[node] == 0)
+    order = []
+    while queue:
+        node = queue.popleft()
+        order.append(node)
+        for neighbor in adjacency[node]:
+            incoming[neighbor] -= 1
+            if incoming[neighbor] == 0:
+                queue.append(neighbor)
+
+    if len(order) != len(nodes):
+        return None
+    return order
+
+
+nodes = ["A", "B", "C", "D", "E"]
+edges = [("A", "B"), ("A", "C"), ("B", "D"), ("C", "D"), ("D", "E")]
+
+print(kahn(nodes, edges))
+print(kahn(nodes, edges + [("D", "A")]))
+```
+
+الناتج:
+```text
+['A', 'B', 'C', 'D', 'E']
+None
+```
+
+**الترتيب `A, B, C, D, E` صالح:** كل ضلع بيشاور من عقدة للي بعدها في الترتيب. `A` قبل `B` و`C`، `B` و`C` قبل `D`، `D` قبل `E`.
+
+**بس الترتيب مش وحيد.** `A, C, B, D, E` صالح برضه، لأن `B` و`C` مالهمش ترتيب بينهم. الـ `deque` بيختار حسب ترتيب الإدخال.
+
+**الحالة التانية `None`:** لما تضيف `D -> A`، بيبقى فيه دايرة `A -> B -> D -> A`. الـ Kahn بيكتشفها لأن `len(order) != len(nodes)`. العقد اللي في الدايرة عمرها ما بتوصل لـ `incoming = 0`.
+
+**إزاي Kahn بيشتغل؟**
+
+1. احسب `incoming` (عدد الأضلاع الداخلة) لكل عقدة.
+2. ضع كل عقدة `incoming = 0` في الـ queue.
+3. اسحب عقدة، ضيفها للترتيب، وقلّل `incoming` لجيرانها.
+4. لما `incoming` بتاعة جار يوصل 0، ضيفه للـ queue.
+5. لو خلصت والترتيب أقل من عدد العقد، فيه دايرة.
+
+**متوسط:** Topological Sort بـ DFS، ومقارنته بـ Kahn.
+
+```python
+def dfs_topological(nodes, edges):
+    adjacency = {node: [] for node in nodes}
+    for start, end in edges:
+        adjacency[start].append(end)
+
+    state = {node: 0 for node in nodes}
+    order = []
+
+    def visit(node):
+        state[node] = 1
+        for neighbor in adjacency[node]:
+            if state[neighbor] == 1:
+                raise ValueError("فيه دايرة")
+            if state[neighbor] == 0:
+                visit(neighbor)
+        state[node] = 2
+        order.append(node)
+
+    for node in nodes:
+        if state[node] == 0:
+            visit(node)
+
+    return list(reversed(order))
+
+
+print(kahn(nodes, edges))
+print(dfs_topological(nodes, edges))
+```
+
+الناتج:
+```text
+['A', 'B', 'C', 'D', 'E']
+['A', 'C', 'B', 'D', 'E']
+```
+
+**الترتيبين مختلفين، والاتنين صح.** `B` و`C` مش مرتبطين، فأي ترتيب بينهم مقبول.
+
+**ليه الاختلاف؟** Kahn بيبدأ بالعقد اللي `incoming = 0` (هنا `A`)، بعدين بيضيف اللي `incoming` بتاعهم بقى 0 (`B` و`C`). DFS بينزل لأعمق نقطة: `A -> B -> D -> E`، بعدين يرجع ويضيف `C`.
+
+**الـ DFS بيبني الترتيب بـ Post-order:** لما `visit(node)` تخلص، بتضيف `node` لـ `order`. العقدة بتتضاف **بعد** ما كل جيرانها يتزاروا. النتيجة ترتيب **معكوس** للترتيب الطوبولوجي، فبنعكسه في الآخر.
+
+**`state` بثلاث قيم:**
+
+- `0`: مش متزارة.
+- `1`: في المكدس (جاري زيارتها).
+- `2`: خلصت.
+
+لو لقيت جار بـ `state == 1`، يبقى فيه دايرة (back edge)، لأنك راجع لعقدة لسه بتتزار.
+
+**ليه Kahn بيكتشف الدايرة بـ `len(order)`؟** العقد اللي في الدايرة، `incoming` بتاعها مش بيوصل 0 أبداً (دايماً فيه ضلع داخل من جوه الدايرة). فمش بتتحط في الـ queue، ومش بتتضاف للترتيب.
+
+**ليه DFS بيرمي Exception؟** لأنك بتحاول تكمل في مسار فيه دايرة، وده مستحيل. الـ Exception بيوقف كل حاجة.
+
+**متى تستخدم إيه؟**
+
+- **Kahn**: أسهل في الفهم، بيكتشف الدايرة بشكل طبيعي، مناسب للـ streams (تقدر تعالج العقد اللي جاهزة على طول).
+- **DFS**: أقل ذاكرة، بيدي ترتيب مختلف، مناسب لو محتاج الـ `parent` أو المسار.
+
+**تحدي:** قائمة تبعيات حزم، ترتيب التثبيت، وطباعة الدايرة لو موجودة.
+
+```python
+def installation_order(packages, dependencies):
+    reversed_edges = [(target, source) for source, target in dependencies]
+    return kahn(packages, reversed_edges)
+
+
+def find_cycle(nodes, edges):
+    adjacency = {node: [] for node in nodes}
+    for start, end in edges:
+        adjacency[start].append(end)
+
+    state = {node: 0 for node in nodes}
+    stack = []
+    cycle = []
+
+    def visit(node):
+        state[node] = 1
+        stack.append(node)
+        for neighbor in adjacency[node]:
+            if state[neighbor] == 1:
+                start = stack.index(neighbor)
+                cycle.extend(stack[start:] + [neighbor])
+                return True
+            if state[neighbor] == 0 and visit(neighbor):
+                return True
+        stack.pop()
+        state[node] = 2
+        return False
+
+    for node in nodes:
+        if state[node] == 0 and visit(node):
+            break
+    return cycle
+
+
+packages = ["app", "lib1", "lib2", "lib3", "core"]
+dependencies = [
+    ("app", "lib1"), ("app", "lib2"), ("lib1", "core"),
+    ("lib2", "core"), ("lib3", "core"),
+]
+
+print(installation_order(packages, dependencies))
+
+cyclic_dependencies = dependencies + [("core", "app")]
+print(kahn(packages, [(target, source) for source, target in cyclic_dependencies]))
+print(find_cycle(packages, [(target, source) for source, target in cyclic_dependencies]))
+```
+
+الناتج:
+```text
+['core', 'lib1', 'lib2', 'lib3', 'app']
+None
+['core', 'lib1', 'app', 'core']
+```
+
+**الترتيب `core, lib1, lib2, lib3, app` صالح:** `core` أولاً (مالوش تبعيات)، بعدين المكتبات، بعدين `app` (اللي بيعتمد على الكل).
+
+**`reversed_edges`** ضرورية. التبعية `("app", "lib1")` معناها "`app` بيعتمد على `lib1`". في الـ graph، الضلع لازم يكون `lib1 -> app`، لأن `lib1` لازم يتثبت الأول. عشان كده بنعكس.
+
+**الدايرة:** `core -> lib1 -> app -> core`. الطباعة بتطلع `['core', 'lib1', 'app', 'core']`. صح.
+
+**إزاي `find_cycle` بيلاقي المسار؟** بيحتفظ بـ `stack` (المسار الحالي من البداية). لما يلاقي جار بـ `state == 1` (في المكدس)، بيدوّر على الجار ده في `stack`، وبياخد من موضعه لآخر المكدس، وبيضيف الجار في الآخر عشان يقفل الدايرة.
+
+**`stack.index(neighbor)`** بيدي أول موضع للجار في المكدس. الجزء ده هو الدايرة نفسها.
+
+**`stack.pop()`** في النهاية مهمة. لو نسيتها، المكدس بيفضل فيه عقد من مسارات تانية، والـ `index` بيرجع مواضع غلط.
+
+**ملاحظة عملية:** في أنظمة الحزم الحقيقية (npm، pip، cargo)، بيحاولوا يلاقوا ترتيب تثبيت، وبيفشلوا لو فيه دايرة. `pip` بيرمي `ResolutionImpossible`، و`npm` بيرمي `ERESOLVE`. الرسالة عادةً بتعرض الدايرة نفسها، زي اللي بنعمله هنا.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - Build Tools (Make، Gradle، Maven).

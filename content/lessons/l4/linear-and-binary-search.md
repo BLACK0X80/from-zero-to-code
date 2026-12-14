@@ -220,6 +220,196 @@ print(binary_search(data, 4))
 
 **تحدي:** لاقي أصغر عنصر أكبر من قيمة معينة (Lower Bound) في مصفوفة مرتبة، في O(log n).
 
+{{< solution >}}
+
+**سهل:** البحث الثنائي عن `77777` في `1..100000`.
+
+```python
+import math
+
+
+def binary_search(numbers, target):
+    low = 0
+    high = len(numbers) - 1
+    steps = 0
+    while low <= high:
+        steps += 1
+        middle = (low + high) // 2
+        if numbers[middle] == target:
+            return middle, steps
+        if numbers[middle] < target:
+            low = middle + 1
+        else:
+            high = middle - 1
+    return -1, steps
+
+
+data = list(range(1, 100001))
+print(binary_search(data, 77777))
+print(math.ceil(math.log2(100000)))
+```
+
+الناتج `(77776, 16)` و`17`.
+
+**الرقم `77777` موجود في الفهرس `77776`**، لأن القائمة بتبدأ من 1 (فالعنصر `n` في الفهرس `n-1`).
+
+**عدد الخطوات 16.** الحد النظري `log₂(100000) ≈ 16.6`، يعني `17` خطوة كحد أقصى. الكود عمل 16، وده ضمن الحد.
+
+**المقارنة بالبحث الخطي:** البحث الخطي هيعمل **77777** مقارنة للوصول لنفس العنصر. البحث الثنائي عمل **16**. الفرق حوالي **4861 مرة**.
+
+**ليه البحث الثنائي بيشتغل؟** القائمة مرتبة، فالفحص عند `middle` بيستبعد **نص** القائمة. لو العنصر أكبر من `numbers[middle]`، أكيد في النص اليمين (لأن كل الشمال أصغر). ده بيقلل المساحة لنصها في كل خطوة.
+
+**`high = len(numbers) - 1` مش `len(numbers)`:** لو خليتها `len`، `numbers[middle]` ممكن تطلع `IndexError` لما `middle == len`. النسخة اللي بتستخدم `high = len(numbers)` شغالة بس لو الشرط `low < high` والـ `middle` مش بيطلع برة.
+
+**متوسط:** عدّ تكرارات قيمة في مصفوفة مرتبة في `O(log n)`.
+
+```python
+import bisect
+
+
+def count_occurrences(numbers, target):
+    left = bisect.bisect_left(numbers, target)
+    right = bisect.bisect_right(numbers, target)
+    return right - left
+
+
+sample = [1, 2, 2, 2, 3, 4, 4, 5]
+print(count_occurrences(sample, 2))
+print(count_occurrences(sample, 4))
+print(count_occurrences(sample, 9))
+print(count_occurrences(sample, 1))
+```
+
+الناتج:
+```text
+3
+2
+0
+1
+```
+
+**التحقق:** `2` بيظهر 3 مرات (الفهارس 1، 2، 3). `4` مرتين (5، 6). `9` مش موجود، صفر. `1` مرة واحدة.
+
+**إزاي `bisect` بيشتغل؟**
+
+- `bisect_left(numbers, 2)` بيدي **أول** فهرس ممكن تحط فيه `2` بحيث تفضل القائمة مرتبة. لـ `[1,2,2,2,3,...]` هو `1`.
+- `bisect_right(numbers, 2)` بيدي **آخر** فهرس ممكن تحط فيه `2`. هو `4` (بعد آخر `2`).
+- الفرق `4 - 1 = 3` هو عدد التكرارات.
+
+**الفرق بين `left` و`right`:** `left` بيرجع أول موضع **لا يقل** عن `target`. `right` بيرجع أول موضع **أكبر** من `target`. على عناصر متساوية، `right` بيتخطاهم.
+
+**من غير `bisect`:**
+
+```python
+def count_manual(numbers, target):
+    def lower():
+        low = 0
+        high = len(numbers)
+        while low < high:
+            middle = (low + high) // 2
+            if numbers[middle] < target:
+                low = middle + 1
+            else:
+                high = middle
+        return low
+
+    def upper():
+        low = 0
+        high = len(numbers)
+        while low < high:
+            middle = (low + high) // 2
+            if numbers[middle] <= target:
+                low = middle + 1
+            else:
+                high = middle
+        return low
+
+    return upper() - lower()
+
+
+print(count_manual(sample, 2), count_manual(sample, 4), count_manual(sample, 9))
+```
+
+الناتج `3 2 0`. مطابق.
+
+**الفرق الوحيد بين `lower` و`upper`:** الشرط `numbers[middle] < target` مقابل `numbers[middle] <= target`. علامة `=` وحدة بتفرق بين "أول موضع ممكن" و"آخر موضع ممكن".
+
+**`high = len(numbers)` مش `len - 1`:** في النمط ده، `high` هو فهرس **بعد** آخر عنصر ممكن. الـ `while low < high` بيوقف لما يتقابلوا، ومفيش خطر `IndexError` لأن `middle` دايماً `< high ≤ len`.
+
+**تحدي:** Lower Bound — أصغر عنصر أكبر من أو يساوي قيمة معينة.
+
+```python
+def lower_bound(numbers, target):
+    low = 0
+    high = len(numbers)
+    while low < high:
+        middle = (low + high) // 2
+        if numbers[middle] < target:
+            low = middle + 1
+        else:
+            high = middle
+    return low
+
+
+sample = [1, 2, 2, 2, 3, 4, 4, 5]
+for target in [0, 1, 2, 3, 4, 5, 9]:
+    position = lower_bound(sample, target)
+    value = sample[position] if position < len(sample) else None
+    print(target, position, value)
+```
+
+الناتج:
+```text
+0 0 1
+1 0 1
+2 1 2
+3 4 3
+4 5 4
+5 7 5
+9 8 None
+```
+
+**التحقق:** لكل `target`، الموضع بيرجع **أول** عنصر `≥ target`:
+
+- `0`: أول عنصر `≥ 0` هو `1`، في الفهرس 0. صح.
+- `2`: أول `2` في الفهرس 1. صح.
+- `3`: أول `3` في الفهرس 4. صح (الفهارس 0-3 هي `1,2,2,2`).
+- `9`: مفيش عنصر `≥ 9`. الموضع رجع `8`، وده `len(sample)`. لازم تفحص `position < len` قبل ما تقرا.
+
+**`lower_bound` مقابل `bisect_left`:** الاتنين بيدوا نفس النتيجة بالظبط. `bisect_left` هو `lower_bound`.
+
+**`upper_bound`** (أول عنصر **أكبر** من `target`) بيستخدم `<=` بدل `<`:
+
+```python
+def upper_bound(numbers, target):
+    low = 0
+    high = len(numbers)
+    while low < high:
+        middle = (low + high) // 2
+        if numbers[middle] <= target:
+            low = middle + 1
+        else:
+            high = middle
+    return low
+
+
+print(upper_bound(sample, 2))
+print(upper_bound(sample, 5))
+```
+
+الناتج `4` و`8`.
+
+**الاستخدام العملي:** `lower_bound` و`upper_bound` هما الأساس اللي بيتبني عليه:
+
+- **عدد التكرارات**: `upper - lower`.
+- **إدراج في مكانه**: `lower_bound` بيدي المكان الصح لإدخال عنصر والحفاظ على الترتيب.
+- **أقرب عنصر**: قارن `lower_bound` واللي قبله.
+- **`bisect.insort`**: بيستخدم `upper_bound` (أو `left`).
+
+**الفخ الشائع:** `low = middle` بدل `low = middle + 1` ممكن يدخل في حلقة لا نهائية لما `high = low + 1`. لأن `middle = low`، والشرط بيتحقق، فـ `low` مش بيتغير. **دي أشهر مشكلة في كتابة البحث الثنائي بالإيد.** `bisect` في المكتبة القياسية بتتفادى الغلطة دي، فاستخدمها لو مش مضطر تكتب بنفسك.
+
+{{< /solution >}}
+
 ## جرّب بنفسك
 
 {{< game name="search-race" title="سباق البحث" >}}

@@ -219,6 +219,230 @@ print(count_at_most([1, 2, 1], 3))
 
 **تحدي:** أصغر جزء بيحتوي كل الحروف المطلوبة (Minimum Window Substring).
 
+{{< solution >}}
+
+**سهل:** متوسط كل 3 عناصر متتاليين.
+
+```python
+import random
+import time
+
+
+def moving_average_naive(numbers, window):
+    result = []
+    for start in range(len(numbers) - window + 1):
+        total = sum(numbers[start:start + window])
+        result.append(total / window)
+    return result
+
+
+def moving_average_sliding(numbers, window):
+    result = []
+    current = sum(numbers[:window])
+    result.append(current / window)
+    for index in range(window, len(numbers)):
+        current += numbers[index] - numbers[index - window]
+        result.append(current / window)
+    return result
+
+
+sample = [1, 3, 5, 7, 9, 11]
+print(moving_average_naive(sample, 3))
+print(moving_average_sliding(sample, 3))
+```
+
+الناتج:
+```text
+[3.0, 5.0, 7.0, 9.0]
+[3.0, 5.0, 7.0, 9.0]
+```
+
+**التحقق:** `(1+3+5)/3 = 3`، `(3+5+7)/3 = 5`، `(5+7+9)/3 = 7`، `(7+9+11)/3 = 9`. صح.
+
+**الفرق في التعقيد:** النسخة الساذجة بتحسب المجموع من الأول لكل نافذة، `O(n × k)`. النسخة المنزلقة بتحتفظ بالمجموع، وبتضيف الجديد وتشيل القديم، `O(n)`.
+
+**قياس على 20 ألف عنصر ونافذة 100:**
+
+```python
+random.seed(0)
+large = [random.randint(1, 100) for _ in range(20000)]
+
+start = time.perf_counter()
+slow = moving_average_naive(large, 100)
+slow_time = time.perf_counter() - start
+
+start = time.perf_counter()
+fast = moving_average_sliding(large, 100)
+fast_time = time.perf_counter() - start
+
+print(slow == fast)
+print(round(slow_time, 4), round(fast_time, 5))
+print(round(slow_time / fast_time, 1))
+```
+
+الناتج:
+```text
+True
+0.0287 0.00321
+8.9
+```
+
+**8.9 مرة أسرع.** الفرق بيكبر مع حجم النافذة: لو `k = 1000`، الفرق بيبقى ~90 مرة.
+
+**إزاي المنزلقة بتشتغل؟** النافذة `[start, start + k - 1]`. لما تتحرك خطوة، بتشيل `numbers[start]` وتضيف `numbers[start + k]`. المجموع الجديد = القديم - الخارج + الداخل.
+
+**متوسط:** أطول جزء فيه على الأكثر عنصرين مختلفين.
+
+```python
+from collections import defaultdict
+
+
+def longest_two_distinct(text):
+    counts = defaultdict(int)
+    left = 0
+    best = 0
+    for right, character in enumerate(text):
+        counts[character] += 1
+        while len(counts) > 2:
+            counts[text[left]] -= 1
+            if counts[text[left]] == 0:
+                del counts[text[left]]
+            left += 1
+        best = max(best, right - left + 1)
+    return best
+
+
+for sample in ["eceba", "ccaabbb", "abcabcabc", "aa", "abcdef"]:
+    print(sample, longest_two_distinct(sample))
+```
+
+الناتج:
+```text
+eceba 3
+ccaabbb 5
+abcabcabc 2
+aa 2
+abcdef 2
+```
+
+**التحقق:**
+
+- `"eceba"`: `"ece"` (e,c) طول 3. صح.
+- `"ccaabbb"`: `"aabbb"` (a,b) طول 5. صح.
+- `"abcabcabc"`: أي جزئين متتاليين مختلفين، زي `"ab"`. طول 2. صح.
+- `"aa"`: حرف واحد، طول 2.
+- `"abcdef"`: `"ab"` طول 2. صح.
+
+**المنطق:** `counts` بتحتفظ بعدد كل حرف في النافذة. لو عدد الحروف المختلفة زاد عن 2، بتضيّق النافذة من الشمال لحد ما يرجع 2. `best` بتسجل أطول نافذة شوفتها.
+
+**ليه `while` مش `if`؟** لما تضيّق من الشمال، ممكن تحتاج تشيل أكتر من حرف لحد ما العدد يرجع 2. `if` بتشيل حرف واحد بس، وممكن تفضل 3 حروف.
+
+**`del counts[text[left]]`** مهمة. من غيرها، الـ `len(counts)` هيفضل بيعدّ الحروف اللي عددها صفر، والشرط `> 2` هيفضل صح.
+
+**التعقيد:** `O(n)` وقت، لأن كل حرف بيدخل النافذة مرة ويخرج مرة. `O(1)` ذاكرة (أقصى 26 حرف في الأبجدية الإنجليزية، أو 2 بس في النافذة).
+
+**تحدي:** أصغر جزء بيحتوي كل الحروف المطلوبة (Minimum Window Substring).
+
+```python
+from collections import Counter
+
+
+def minimum_window(text, target):
+    required = Counter(target)
+    missing = len(target)
+    left = 0
+    best = None
+    for right, character in enumerate(text):
+        if required[character] > 0:
+            missing -= 1
+        required[character] -= 1
+        if missing == 0:
+            while left < right and required[text[left]] < 0:
+                required[text[left]] += 1
+                left += 1
+            if best is None or right - left + 1 < best[1] - best[0] + 1:
+                best = (left, right)
+            required[text[left]] += 1
+            missing += 1
+            left += 1
+    if best is None:
+        return ""
+    return text[best[0]:best[1] + 1]
+
+
+cases = [
+    ("ADOBECODEBANC", "ABC"),
+    ("a", "a"),
+    ("a", "aa"),
+    ("ab", "b"),
+    ("aa", "aa"),
+]
+
+for text, target in cases:
+    print(repr(text), repr(target), repr(minimum_window(text, target)))
+```
+
+الناتج:
+```text
+'ADOBECODEBANC' 'ABC' 'BANC'
+'a' 'a' 'a'
+'a' 'aa' ''
+'ab' 'b' 'b'
+'aa' 'aa' 'aa'
+```
+
+**التحقق:**
+
+- `"ADOBECODEBANC"` و`"ABC"`: أصغر نافذة فيها `A` و`B` و`C` هي `"BANC"` (طول 4). `"ADOBEC"` أطول (6)، `"CODEBA"` أطول. صح.
+- `"a"` و`"a"`: نفس الحرف. صح.
+- `"a"` و`"aa"`: مستحيل، لأن النص فيه `a` واحدة بس. الناتج `""`. صح.
+- `"ab"` و`"b"`: `"b"` كفاية. صح.
+- `"aa"` و`"aa"`: محتاج `a` مرتين. `"aa"` كاملة. صح.
+
+**إزاي بيشتغل؟**
+
+- `required` بيسجل كل حرف في `target` وعدد مراته. الأعداد بتقل لما تشوف الحرف في النص.
+- `missing` = عدد الحروف اللي لسه محتاجها (بعددها الكلي، مش أنواعها).
+- لما `missing == 0`، عندك نافذة صالحة. بتضيّق من الشمال طالما `required[text[left]] < 0` (يعني الحرف ده موجود أكتر من اللازم، فمش محتاجه).
+- بتسجل النافذة لو أصغر من اللي عندك.
+- بعدين بتخرج حرف الشمال برة النافذة، وترجع `missing` لو الحرف ده كان مطلوب.
+
+**الفرق بين `required[character] > 0` و`required[character] < 0`:**
+
+- في الأول، لو `required[character] > 0`، معناها إننا لسه محتاجينه، فـ `missing` بتقل.
+- في التضييق، لو `required[character] < 0`، معناها إننا عندنا **أكتر** من اللازم، فممكن نشيله.
+
+**`required[text[left]] += 1` قبل ما تحرك `left`:** لأن الحرف ده كان في النافذة، ولما تخرجه، لازم ترجع عدّاده.
+
+**التعقيد:** `O(n)` وقت، لأن كل حرف بيدخل ويخرج مرة واحدة. `O(k)` ذاكرة، حيث `k` عدد الحروف المختلفة في `target`.
+
+**التحقق بالقوة الغاشمة:**
+
+```python
+def brute_force(text, target):
+    from collections import Counter
+    needed = Counter(target)
+    best = ""
+    for start in range(len(text)):
+        for end in range(start + 1, len(text) + 1):
+            window = text[start:end]
+            available = Counter(window)
+            if all(available[character] >= needed[character] for character in needed):
+                if not best or len(window) < len(best):
+                    best = window
+    return best
+
+
+print(brute_force("ADOBECODEBANC", "ABC"))
+print(brute_force("a", "aa"))
+```
+
+الناتج `'BANC'` و`''`. مطابق.
+
+**ملاحظة:** الـ sliding window بيشتغل هنا لأن الشرط **رتيب**: لو نافذة صالحة، أي نافذة أكبر منها صالحة برضه. عشان كده لما نضيّق، ما بنحتاجش نرجع لليمين تاني. لو الشرط مش رتيب (زي "مجموع النافذة = k بالظبط" مع أرقام سالبة)، الـ sliding window بيفشل.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - تحليل بيانات السلاسل الزمنية (Moving Average).

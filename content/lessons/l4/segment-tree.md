@@ -288,6 +288,254 @@ print(rec.query(0, 5))
 
 **تحدي:** نفّذ Lazy Propagation: تعديل نطاق كامل (زوّد قيمة على كل العناصر)، واستعلام المجموع.
 
+{{< solution >}}
+
+**سهل:** Segment Tree للمجموع على 8 عناصر.
+
+```python
+class SegmentTree:
+    def __init__(self, values):
+        self.size = len(values)
+        self.tree = [0] * (2 * self.size)
+        for position, value in enumerate(values):
+            self.tree[self.size + position] = value
+        for index in range(self.size - 1, 0, -1):
+            self.tree[index] = self.tree[2 * index] + self.tree[2 * index + 1]
+
+    def update(self, position, value):
+        index = position + self.size
+        self.tree[index] = value
+        index //= 2
+        while index:
+            self.tree[index] = self.tree[2 * index] + self.tree[2 * index + 1]
+            index //= 2
+
+    def query(self, left, right):
+        result = 0
+        left += self.size
+        right += self.size
+        while left <= right:
+            if left % 2 == 1:
+                result += self.tree[left]
+                left += 1
+            if right % 2 == 0:
+                result += self.tree[right]
+                right -= 1
+            left //= 2
+            right //= 2
+        return result
+
+
+data = [1, 2, 3, 4, 5, 6, 7, 8]
+tree = SegmentTree(data)
+
+print(tree.query(0, 7))
+print(tree.query(0, 2))
+print(tree.query(3, 5))
+
+tree.update(0, 10)
+print(tree.query(0, 7), tree.query(0, 2))
+
+tree.update(7, 100)
+print(tree.query(0, 7), tree.query(7, 7))
+```
+
+الناتج:
+```text
+36
+6
+15
+45 15
+137 100
+```
+
+**التحقق:**
+
+- `query(0, 7)` = مجموع الكل = `36`. صح (`1+2+...+8 = 36`).
+- `query(0, 2)` = `1+2+3 = 6`. صح.
+- `query(3, 5)` = `4+5+6 = 15`. صح.
+- بعد `update(0, 10)`: المجموع `45` (بدل 36، زاد 9 لأن 10 بدل 1). `query(0, 2)` = `10+2+3 = 15`. صح.
+- بعد `update(7, 100)`: المجموع `137` (45 + 92 لأن 100 بدل 8). `query(7, 7)` = `100`. صح.
+
+**إزاي شجرة المصفوفة بتشتغل؟** بتخزن الشجرة في **مصفوفة** بحجم `2n`. الأوراق في المواضع `n..2n-1`. العقد الداخلية في `1..n-1`. العقدة `i` أبناؤها `2i` و`2i+1`.
+
+```
+       [1]  36
+      /       \
+    [2] 10   [3] 26
+   /   \     /    \
+ [4]3 [5]7 [6]11 [7]15
+ / \   / \  / \   / \
+1   2 3   4 5  6 7   8
+```
+
+**`query` إزاي بيشتغل؟** بيبدأ من الأوراق، وبيتحرك لفوق. لو `left` فردي، ده معناه إن العقدة دي مش بتغطي النطاق كله، فبياخدها ويزوّد `left`. نفس الحكاية لـ `right` لو زوجي.
+
+**التعقيد:** بناء `O(n)`، استعلام `O(log n)`، تحديث `O(log n)`.
+
+**ليه أحسن من Prefix Sum؟** Prefix Sum استعلام `O(1)` بس تحديث `O(n)` (لازم تحدّث كل الـ prefix بعده). Segment Tree متوازن: `O(log n)` للاتنين. لو التحديثات كتير، Segment Tree أحسن.
+
+**متوسط:** Range Minimum Query (RMQ).
+
+```python
+class MinTree:
+    def __init__(self, values):
+        self.size = len(values)
+        self.tree = [float("inf")] * (2 * self.size)
+        for position, value in enumerate(values):
+            self.tree[self.size + position] = value
+        for index in range(self.size - 1, 0, -1):
+            self.tree[index] = min(self.tree[2 * index], self.tree[2 * index + 1])
+
+    def query(self, left, right):
+        result = float("inf")
+        left += self.size
+        right += self.size
+        while left <= right:
+            if left % 2 == 1:
+                result = min(result, self.tree[left])
+                left += 1
+            if right % 2 == 0:
+                result = min(result, self.tree[right])
+                right -= 1
+            left //= 2
+            right //= 2
+        return result
+
+
+data = [1, 2, 3, 4, 5, 6, 7, 8]
+minimum_tree = MinTree(data)
+
+for left, right in [(0, 7), (0, 2), (3, 5), (2, 2), (4, 6)]:
+    print(left, right, minimum_tree.query(left, right), min(data[left:right + 1]))
+```
+
+الناتج:
+```text
+0 7 1 1
+0 2 1 1
+3 5 4 4
+2 2 3 3
+4 6 5 5
+```
+
+**كل الاستعلامات مطابقة لـ `min()` المباشر.** الفرق الوحيد في الكود هو استبدال `+` بـ `min`.
+
+**بس RMQ فيها حل أسرع:** **Sparse Table**، بيدي `O(1)` استعلام بعد `O(n log n)` بناء، بس **مش بيدعم التحديث**. لو البيانات ثابتة، Sparse Table أحسن. لو بتتغير، Segment Tree لازم.
+
+**ليه `min` بتشتغل بنفس الكود؟** لأن `min` عملية **ترابطية** (associative): `min(a, min(b, c)) = min(min(a, b), c)`. وSegment Tree بيشتغل مع أي عملية ترابطية. نفس الكود بيشتغل لـ `max`، `gcd`، `xor`، إلخ.
+
+**ما بتشتغلش مع:** العمليات اللي مش ترابطية، زي الطرح `(a - b) - c ≠ a - (b - c)`. عشان كده Segment Tree للمجموع بيشتغل، بس مش للفرق.
+
+**تحدي:** Lazy Propagation — تعديل نطاق كامل، واستعلام المجموع.
+
+```python
+class LazySegmentTree:
+    def __init__(self, values):
+        self.size = len(values)
+        self.tree = [0] * (2 * self.size)
+        self.pending = [0] * (2 * self.size)
+        for position, value in enumerate(values):
+            self.tree[self.size + position] = value
+        for index in range(self.size - 1, 0, -1):
+            self.tree[index] = self.tree[2 * index] + self.tree[2 * index + 1]
+
+    def apply(self, index, value, width):
+        self.tree[index] += value * width
+        self.pending[index] += value
+
+    def push(self, index, width):
+        if self.pending[index]:
+            half = width // 2
+            self.apply(2 * index, self.pending[index], half)
+            self.apply(2 * index + 1, self.pending[index], width - half)
+            self.pending[index] = 0
+
+    def update(self, left, right, value, index=1, low=0, high=None):
+        if high is None:
+            high = self.size - 1
+        if left > high or right < low:
+            return
+        if left <= low and high <= right:
+            self.apply(index, value, high - low + 1)
+            return
+        width = high - low + 1
+        self.push(index, width)
+        middle = (low + high) // 2
+        self.update(left, right, value, 2 * index, low, middle)
+        self.update(left, right, value, 2 * index + 1, middle + 1, high)
+        self.tree[index] = self.tree[2 * index] + self.tree[2 * index + 1]
+
+    def query(self, left, right, index=1, low=0, high=None):
+        if high is None:
+            high = self.size - 1
+        if left > high or right < low:
+            return 0
+        if left <= low and high <= right:
+            return self.tree[index]
+        width = high - low + 1
+        self.push(index, width)
+        middle = (low + high) // 2
+        return self.query(left, right, 2 * index, low, middle) + self.query(left, right, 2 * index + 1, middle + 1, high)
+
+
+data = [1, 2, 3, 4, 5, 6, 7, 8]
+lazy = LazySegmentTree(data)
+
+print(lazy.query(0, 7))
+
+lazy.update(2, 5, 10)
+print(lazy.query(0, 7))
+print(sum([1, 2, 13, 14, 15, 16, 7, 8]))
+
+for left, right in [(0, 1), (2, 5), (4, 7), (3, 3)]:
+    expected = sum([1, 2, 13, 14, 15, 16, 7, 8][left:right + 1])
+    print(left, right, lazy.query(left, right), expected)
+
+lazy.update(0, 7, 1)
+print(lazy.query(0, 7))
+print(sum([2, 3, 14, 15, 16, 17, 8, 9]))
+```
+
+الناتج:
+```text
+36
+76
+76
+0 1 3 3
+2 5 58 58
+4 7 46 46
+3 3 14 14
+84
+84
+```
+
+**كل الأرقام مطابقة للحساب اليدوي.**
+
+**التعديل على `[2..5]` بـ `+10`:** العناصر `3,4,5,6` بقت `13,14,15,16`. المجموع `76` (زاد `40` = `4 × 10`). صح.
+
+**بعد التعديل على الكل بـ `+1`:** كل عنصر زاد `1`، فالمجموع زاد `8`، من `76` لـ `84`. صح.
+
+**إيه المشكلة اللي Lazy Propagation بيحلها؟** بدون Lazy، تعديل نطاق `[2..5]` كان محتاج تحديث **كل عنصر** على حدة، وده `O(k log n)` حيث `k` طول النطاق. لو النطاق كامل، `O(n log n)`.
+
+**Lazy Propagation** بيأجل التحديث. بدل ما تنزل لكل ورقة، بتسجل "فيه تعديل `+10` على العقدة دي" في `pending`. لما تحتاج تقرا من تحت، بتنزّل التعديل (`push`). كل عملية `O(log n)`.
+
+**`pending[index]`** معناها "التعديل ده اتطبق على `tree[index]`، بس لسه ما اتنزّلش على الأبناء".
+
+**`apply(index, value, width)`:** بيحدّث `tree[index]` بـ `value × width` (لأن كل عنصر في العقدة بياخد `value`)، وبيضيف `value` لـ `pending[index]`.
+
+**`push(index, width)`:** بينزّل الـ `pending` على الأبناء، وبعدين بيصفّره.
+
+**ليه `width` مهمة؟** لأن `tree[index]` هو **مجموع** العناصر. لما تضيف `value` لكل عنصر، المجموع بيزيد `value × عدد_العناصر`. الـ `width` = عدد العناصر اللي العقدة دي بتغطيها.
+
+**الأداء الحقيقي:** بدون Lazy، `n` تحديث على نطاق كامل = `O(n² log n)`. مع Lazy، `O(n log n)`. لـ `n = 100000`، الفرق بين 10 مليار و1.7 مليون عملية.
+
+**فخ شائع:** نسيان `push` في `query`. لو استعلمت من غير ما تنزّل الـ `pending`، النتيجة غلط. الكود أعلاه بيعمل `push` قبل أي نداء عودي، وده الصح.
+
+**مشكلة تانية:** الـ `pending` في `2n` مصفوفة، بس الـ lazy tree بيشتغل كويس مع `4n` (شجرة كاملة). مع `2n` (heap layout)، بعض العقد مش مستخدمة، وبعض الأبناء مش موجودين. النسخة أعلاه شغالة للحالات البسيطة، بس في الإنتاج استخدم `4n` مع الفهرسة العودية.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - تحليل البيانات الزمنية (مجموع فترة مع تحديثات).

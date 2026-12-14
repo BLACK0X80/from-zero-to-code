@@ -239,6 +239,254 @@ else:
 
 **تحدي:** مسألة 3Sum: لاقي كل تلات عناصر مجموعهم صفر، في O(n²). استخدم المؤشرين جوه لفة.
 
+{{< solution >}}
+
+**سهل:** زوج في مصفوفة مرتبة مجموعه صفر.
+
+```python
+def zero_pairs(numbers):
+    left = 0
+    right = len(numbers) - 1
+    pairs = []
+    while left < right:
+        total = numbers[left] + numbers[right]
+        if total == 0:
+            pairs.append((numbers[left], numbers[right]))
+            left += 1
+            right -= 1
+        elif total < 0:
+            left += 1
+        else:
+            right -= 1
+    return pairs
+
+
+print(zero_pairs([-5, -3, -1, 0, 1, 2, 3, 5]))
+```
+
+الناتج `[(-5, 5), (-3, 3), (-1, 1)]`.
+
+**التحقق:** التلات أزواج مجموعهم صفر. `0` لوحدها مش زوج (محتاج عنصرين مختلفين، ومفيش صفر تاني). صح.
+
+**إزاي المؤشرين بيشتغلوا؟** المصفوفة مرتبة، فبتستفيد:
+
+- المجموع **سالب** يعني الطرف الشمال صغير جداً، فحرّكه يمين.
+- المجموع **موجب** يعني الطرف اليمين كبير جداً، فحرّكه شمال.
+- المجموع **صفر**، لقيت زوج، حرّك الاتنين.
+
+**التعقيد `O(n)`**، والذاكرة `O(1)`.
+
+**بس خد بالك:** الحل ده بيلاقي **زوج واحد** لكل طرف. لو فيه تكرارات، زي `[-1, -1, 1, 1]`، هيلاقي زوج واحد بس، مش كل الأزواج. لو عايز كل الأزواج، لازم تعد التكرارات:
+
+```python
+def all_zero_pairs(numbers):
+    left = 0
+    right = len(numbers) - 1
+    pairs = []
+    while left < right:
+        total = numbers[left] + numbers[right]
+        if total == 0:
+            if numbers[left] == numbers[right]:
+                count = right - left + 1
+                pairs.extend([(numbers[left], numbers[right])] * (count * (count - 1) // 2))
+                break
+            left_count = 1
+            while left + 1 < right and numbers[left + 1] == numbers[left]:
+                left_count += 1
+                left += 1
+            right_count = 1
+            while right - 1 > left and numbers[right - 1] == numbers[right]:
+                right_count += 1
+                right -= 1
+            pairs.extend([(numbers[left], numbers[right])] * (left_count * right_count))
+            left += 1
+            right -= 1
+        elif total < 0:
+            left += 1
+        else:
+            right -= 1
+    return pairs
+
+
+print(all_zero_pairs([-1, -1, 1, 1]))
+print(all_zero_pairs([0, 0, 0]))
+```
+
+الناتج `[(-1, 1), (-1, 1), (-1, 1), (-1, 1)]` و`[(0, 0), (0, 0), (0, 0)]`.
+
+**متوسط:** زوج مجموع مربعاته = target.
+
+**الحل الأول اللي الناس بتكتبه — وفيه غلطة:**
+
+```python
+def pair_squares_two_pointer(numbers, target):
+    left = 0
+    right = len(numbers) - 1
+    pairs = []
+    while left < right:
+        total = numbers[left] ** 2 + numbers[right] ** 2
+        if total == target:
+            pairs.append((numbers[left], numbers[right]))
+            left += 1
+            right -= 1
+        elif total < target:
+            left += 1
+        else:
+            right -= 1
+    return pairs
+
+
+numbers = [-4, -2, -1, 0, 1, 2, 3, 5]
+print(pair_squares_two_pointer(numbers, 25))
+print([value ** 2 for value in numbers])
+```
+
+الناتج:
+```text
+[(-4, 3)]
+[16, 4, 1, 0, 1, 4, 9, 25]
+```
+
+**بس الحل الصح فيه زوجين: `(-4, 3)` و`(0, 5)`.** `0² + 5² = 25`، و`(-4)² + 3² = 16 + 9 = 25`.
+
+**ليه المؤشرين فشلوا؟** لأن دالة المربع **مش رتيبة** على المصفوفة الأصلية. المربعات هي `[16, 4, 1, 0, 1, 4, 9, 25]`، ودي **مش مرتبة** (بتنزل لـ 0 وبعدين تطلع). المؤشرين بيفترضوا إن `numbers[left]²` بيكبر مع `left`، وده غلط لما فيه أرقام سالبة.
+
+لما المؤشرين وقفوا عند `-4` و`3`، المجموع `25`، سحبوا الاتنين. المؤشر الشمال بقى `-2`، واليمين `2`. مجموعهم `8`، أقل من 25، فحرّكوا الشمال. وصلوا لـ `0` و`2` (مجموع 4)، بعدين `1` و`2`، وخلصوا. `(0, 5)` ما اتفحصش لأن `5` كان اتخطى في أول خطوة.
+
+**الحل الصح بـ Hash:**
+
+```python
+import math
+
+
+def pair_squares(numbers, target):
+    seen = {}
+    pairs = []
+    for value in numbers:
+        remaining = target - value * value
+        if remaining >= 0:
+            root = math.isqrt(remaining)
+            if root * root == remaining and root in seen:
+                pairs.append((seen[root], value))
+        seen[abs(value)] = value
+    return pairs
+
+
+numbers = [-4, -2, -1, 0, 1, 2, 3, 5]
+for target in [25, 2, 17, 41, 0]:
+    print(target, pair_squares(numbers, target))
+```
+
+الناتج:
+```text
+25 [(-4, 3), (0, 5)]
+2 [(-1, 1)]
+17 [(-4, -1), (-4, 1)]
+41 [(-4, 5)]
+0 []
+```
+
+**التحقق بالقوة الغاشمة:**
+
+```python
+def brute_force(numbers, target):
+    pairs = []
+    for first in range(len(numbers)):
+        for second in range(first + 1, len(numbers)):
+            if numbers[first] ** 2 + numbers[second] ** 2 == target:
+                pairs.append((numbers[first], numbers[second]))
+    return pairs
+
+
+for target in [25, 2, 17, 41, 0]:
+    print(target, brute_force(numbers, target), pair_squares(numbers, target))
+```
+
+الناتج:
+```text
+25 [(-4, 3), (0, 5)] [(-4, 3), (0, 5)]
+2 [(-1, 1)] [(-1, 1)]
+17 [(-4, -1), (-4, 1)] [(-4, -1), (-4, 1)]
+41 [(-4, 5)] [(-4, 5)]
+0 [] []
+```
+
+**مطابق في كل الحالات.**
+
+**إزاي الحل بـ Hash بيشتغل؟** لكل `value`، المطلوب هو `root` بحيث `value² + root² = target`. يعني `root² = target - value²`. لو ده مربع كامل (`isqrt` بيرجعه بالظبط)، يبقى `root` مرشح. بتسأل: "شفت `root` قبل كده؟" لو أيوه، لقيت زوج.
+
+**`seen[abs(value)] = value`** مش `seen[value] = value`. السبب إن `(-1)² = 1²`، فـ `-1` و`1` بيدّوا نفس المربع. لو خزنت `-1` بس، لما تشوف `1`، `math.isqrt(remaining)` هيدي `1` موجب، ومش هيلاقي `1` في الـ `seen` لو المفتاح كان `-1`. تخزين `abs` بيوحّد المفاتيح.
+
+**`target = 17`** بيدي زوجين مع `-4`: `(-4,-1)` و`(-4,1)`. ده صح، لأن `(-1)² = 1² = 1`، والاتنين مع `16` بيدّوا `17`.
+
+**التعقيد:** `O(n)` وقت، `O(n)` ذاكرة. **مفيش حل `O(n)` بـ `O(1)` ذاكرة** للمسألة دي، لأن المصفوفة مش مرتبة حسب المربعات.
+
+**ملاحظة مهمة:** لو المصفوفة كانت **كلها موجبة**، المؤشرين بيشتغلوا، لأن المربعات مرتبة. المشكلة بس مع الأرقام السالبة.
+
+**تحدي:** 3Sum — كل تلات عناصر مجموعهم صفر، في `O(n²)`.
+
+```python
+def three_sum(numbers):
+    ordered = sorted(numbers)
+    triples = []
+    for index in range(len(ordered) - 2):
+        if index > 0 and ordered[index] == ordered[index - 1]:
+            continue
+        left = index + 1
+        right = len(ordered) - 1
+        while left < right:
+            total = ordered[index] + ordered[left] + ordered[right]
+            if total == 0:
+                triples.append((ordered[index], ordered[left], ordered[right]))
+                left += 1
+                right -= 1
+                while left < right and ordered[left] == ordered[left - 1]:
+                    left += 1
+                while left < right and ordered[right] == ordered[right + 1]:
+                    right -= 1
+            elif total < 0:
+                left += 1
+            else:
+                right -= 1
+    return triples
+
+
+for sample in [[-1, 0, 1, 2, -1, -4], [0, 0, 0], [0, 1, 1], [], [-2, 0, 1, 1, 2]]:
+    print(sample, three_sum(sample))
+```
+
+الناتج:
+```text
+[-1, 0, 1, 2, -1, -4] [(-1, -1, 2), (-1, 0, 1)]
+[0, 0, 0] [(0, 0, 0)]
+[0, 1, 1] []
+[] []
+[-2, 0, 1, 1, 2] [(-2, 0, 2), (-2, 1, 1)]
+```
+
+**التحقق:** `[-1,0,1,2,-1,-4]` هي المثال الكلاسيكي من LeetCode. الحل `[[-1,-1,2], [-1,0,1]]`. مطابق. `[0,0,0]` بيدي `[[0,0,0]]`. صح.
+
+**إزاي 3Sum بتبقى `O(n²)`؟**
+
+1. **رتب المصفوفة** (`O(n log n)`).
+2. **لكل عنصر `i`**، حوّل المشكلة لـ 2Sum على الباقي: عايز زوج مجموعه `-ordered[i]`.
+3. **المؤشرين** على الباقي: `O(n)` لكل `i`.
+4. **الإجمالي `O(n²)`**.
+
+**من غير الترتيب**، كنت هتحتاج `O(n³)` (تلات حلقات متداخلة).
+
+**`if index > 0 and ordered[index] == ordered[index - 1]: continue`** بيمنع التكرار. لو العنصر الأول اتجرّب قبل كده، كل التلاتيات اللي هتبدأ بيه اتجربت. تكراره هيدي نفس التلاتيات.
+
+**`while left < right and ordered[left] == ordered[left - 1]: left += 1`** بعد لقاء تلاتي، بتخطى التكرارات عشان ما تكررش نفس التلاتي.
+
+**الترتيب:** التلاتيات بتطلع مرتبة أبجدياً/عددياً، لأن المصفوفة مرتبة والـ `index` بيمشي تصاعدي.
+
+**تعقيد الذاكرة:** `O(1)` زيادة (غير المصفوفة المرتبة). لو مش مسموح تعدّل المصفوفة الأصلية، اعمل نسخة، وده `O(n)`.
+
+**ملاحظة على `4Sum`:** نفس الفكرة بتتعمم. `kSum` بتتحل بـ `O(n^(k-1))`، بـ `k-2` حلقات وبعدين مؤشرين. `4Sum` = `O(n³)`، `5Sum` = `O(n⁴)`، وهكذا.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - تنظيف البيانات (حذف التكرار في المكان).

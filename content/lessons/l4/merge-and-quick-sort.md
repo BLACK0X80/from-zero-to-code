@@ -213,6 +213,308 @@ print(quick_sort(sample))
 
 **تحدي:** نفّذ Merge Sort بشكل تكرار (Iterative)، ومقارنة الأداء بـ recursion.
 
+{{< solution >}}
+
+**سهل:** ترتيب `[7, 2, 9, 4]` بالـ Merge Sort والـ Quick Sort، خطوة بخطوة.
+
+**Merge Sort:**
+
+```text
+[7, 2, 9, 4]
+  قسم لنصين: [7, 2] و [9, 4]
+    [7, 2] -> [7] و [2] -> دمج: [2, 7]
+    [9, 4] -> [9] و [4] -> دمج: [4, 9]
+  دمج [2, 7] و [4, 9]:
+    2 < 4  -> [2]
+    7 > 4  -> [2, 4]
+    7 < 9  -> [2, 4, 7]
+    الباقي 9 -> [2, 4, 7, 9]
+```
+
+**Quick Sort (بمحور من النص `2`):**
+
+```text
+[7, 2, 9, 4]  المحور 2 (الفهرس 1)
+  أصغر من 2: []  (7 و9 و4 كلهم أكبر)
+  يساوي 2: [2]
+  أكبر من 2: [7, 9, 4]
+  النتيجة: [] + [2] + quick([7, 9, 4])
+
+[7, 9, 4]  المحور 9 (الفهرس 1)
+  أصغر من 9: [7, 4]
+  يساوي 9: [9]
+  أكبر من 9: []
+  quick([7, 4]) -> المحور 4 -> [] + [4] + [7] = [4, 7]
+  النتيجة: [4, 7] + [9] + [] = [4, 7, 9]
+
+الكل: [2, 4, 7, 9]
+```
+
+```python
+def merge_sort(values):
+    if len(values) <= 1:
+        return values
+    middle = len(values) // 2
+    left = merge_sort(values[:middle])
+    right = merge_sort(values[middle:])
+    merged = []
+    first = second = 0
+    while first < len(left) and second < len(right):
+        if left[first] <= right[second]:
+            merged.append(left[first])
+            first += 1
+        else:
+            merged.append(right[second])
+            second += 1
+    merged.extend(left[first:])
+    merged.extend(right[second:])
+    return merged
+
+
+def quick_sort(values):
+    if len(values) <= 1:
+        return values
+    pivot = values[len(values) // 2]
+    smaller = [value for value in values if value < pivot]
+    equal = [value for value in values if value == pivot]
+    larger = [value for value in values if value > pivot]
+    return quick_sort(smaller) + equal + quick_sort(larger)
+
+
+print(merge_sort([7, 2, 9, 4]))
+print(quick_sort([7, 2, 9, 4]))
+```
+
+الناتج `[2, 4, 7, 9]` مرتين.
+
+**الفرق الجوهري:**
+
+- **Merge Sort** بيقسم **قبل** ما يرتب، ويدمج **بعد**. الذاكرة `O(n)` لأن كل دمج بيبني قائمة جديدة.
+- **Quick Sort** بيقسم **حول محور**، ويرتب النصين. الذاكرة `O(log n)` للنداءات العودية.
+
+الـ Quick Sort اللي فوق (`smaller`/`equal`/`larger`) بيعمل قوايم جديدة كمان، فالذاكرة مش `O(1)` فعلياً. ده **Lomuto partition** في المكان:
+
+```python
+def quick_sort_lomuto(values, low=0, high=None):
+    if high is None:
+        high = len(values) - 1
+    if low < high:
+        pivot = values[high]
+        boundary = low - 1
+        for position in range(low, high):
+            if values[position] <= pivot:
+                boundary += 1
+                values[boundary], values[position] = values[position], values[boundary]
+        values[boundary + 1], values[high] = values[high], values[boundary + 1]
+        quick_sort_lomuto(values, low, boundary)
+        quick_sort_lomuto(values, boundary + 2, high)
+    return values
+
+
+print(quick_sort_lomuto([7, 2, 9, 4]))
+```
+
+الناتج `[2, 4, 7, 9]`. الذاكرة `O(log n)` (للمكدس) بس.
+
+**متوسط:** Quick Sort بـ Median-of-Three.
+
+```python
+def choose_pivot(values, low, high):
+    middle = (low + high) // 2
+    candidates = [(values[low], low), (values[middle], middle), (values[high], high)]
+    candidates.sort()
+    return candidates[1][1]
+
+
+def quick_sort_median(values, low=0, high=None):
+    if high is None:
+        high = len(values) - 1
+    if low < high:
+        pivot_position = choose_pivot(values, low, high)
+        values[pivot_position], values[high] = values[high], values[pivot_position]
+        pivot = values[high]
+        boundary = low - 1
+        for position in range(low, high):
+            if values[position] <= pivot:
+                boundary += 1
+                values[boundary], values[position] = values[position], values[boundary]
+        values[boundary + 1], values[high] = values[high], values[boundary + 1]
+        quick_sort_median(values, low, boundary)
+        quick_sort_median(values, boundary + 2, high)
+    return values
+
+
+print(quick_sort_median([7, 2, 9, 4]))
+```
+
+الناتج `[2, 4, 7, 9]`.
+
+**القياس على البيانات المرتبة:**
+
+```python
+import random
+import sys
+import time
+
+sys.setrecursionlimit(100000)
+
+for size in [500, 1000, 2000]:
+    ordered = list(range(size))
+
+    start = time.perf_counter()
+    quick_sort_lomuto(list(ordered))
+    plain_time = time.perf_counter() - start
+
+    start = time.perf_counter()
+    quick_sort_median(list(ordered))
+    median_time = time.perf_counter() - start
+
+    print("sorted", size, "lomuto", round(plain_time, 4), "median", round(median_time, 5), "x", round(plain_time / median_time, 1))
+```
+
+الناتج:
+```text
+sorted 500 lomuto 0.0091 median 0.00039 x 23.2
+sorted 1000 lomuto 0.0352 median 0.00077 x 46.0
+sorted 2000 lomuto 0.161 median 0.00165 x 97.4
+```
+
+**الفرق بيتضاعف مع الحجم:** 23 → 46 → 97. ده بيفضل ينمو، لأن Lomuto على بيانات مرتبة بياخد `O(n²)` وMedian-of-Three بياخد `O(n log n)`.
+
+**على البيانات العشوائية:**
+
+```python
+for size in [500, 1000, 2000]:
+    random.seed(0)
+    shuffled = [random.randint(1, size) for _ in range(size)]
+
+    start = time.perf_counter()
+    quick_sort_lomuto(list(shuffled))
+    plain_time = time.perf_counter() - start
+
+    start = time.perf_counter()
+    quick_sort_median(list(shuffled))
+    median_time = time.perf_counter() - start
+
+    print("random", size, "lomuto", round(plain_time, 4), "median", round(median_time, 4), "x", round(plain_time / median_time, 2))
+```
+
+الناتج:
+```text
+random 500 lomuto 0.0005 median 0.0006 x 0.87
+random 1000 lomuto 0.0009 median 0.001 x 0.84
+random 2000 lomuto 0.0017 median 0.0022 x 0.77
+```
+
+**Median-of-Three أبطأ شوية على العشوائي** (0.77-0.87 من سرعة اللوموتو). لأن الـ `candidates.sort()` بتكلف 3 مقارنات إضافية، والعشوائي مش محتاج الحماية دي.
+
+**اكتشاف حقيقي:** أول تجربة على 1000 رقم مرتب طلّعت:
+
+```text
+RecursionError: maximum recursion depth exceeded
+```
+
+السبب إن Lomuto بيعمل شجرة عمقها `n` على البيانات المرتبة (كل محور بيقسم عنصر واحد بس)، وعمق 1000 بيتعدى حد بايثون (1000). الحل `sys.setrecursionlimit(100000)`، أو الأفضل **تجنب Lomuto على البيانات المرتبة أصلاً**.
+
+**ليه Median-of-Three بيفرق؟** لما المحور دايماً في **الطرف** (زي Lomuto مع `values[high]`)، وبيانات مرتبة، المحور هو الأكبر دايماً. القسمة بتبقى `n-1` في الشمال و`0` في اليمين. عمق الشجرة `n`.
+
+Median-of-Three بياخد **الوسيط** بين أول، وسط، آخر عنصر. على بيانات مرتبة، الوسيط هو **العنصر الوسط** فعلاً، فالقسمة متساوية `n/2` و`n/2`، والعمق `log n`.
+
+**الـ 97 مرة** مش تفصيلة، ده الفرق بين `O(n²)` و`O(n log n)` عملياً.
+
+**تحدي:** Merge Sort تكرارياً.
+
+```python
+def merge_sort_iterative(values):
+    size = len(values)
+    if size < 2:
+        return list(values)
+    result = list(values)
+    width = 1
+    while width < size:
+        start = 0
+        while start < size:
+            middle = min(start + width, size)
+            end = min(start + 2 * width, size)
+            left = result[start:middle]
+            right = result[middle:end]
+            merged = []
+            first = second = 0
+            while first < len(left) and second < len(right):
+                if left[first] <= right[second]:
+                    merged.append(left[first])
+                    first += 1
+                else:
+                    merged.append(right[second])
+                    second += 1
+            merged.extend(left[first:])
+            merged.extend(right[second:])
+            result[start:end] = merged
+            start += 2 * width
+        width *= 2
+    return result
+
+
+import random
+import time
+
+
+def merge_sort_recursive(values):
+    if len(values) <= 1:
+        return values
+    middle = len(values) // 2
+    left = merge_sort_recursive(values[:middle])
+    right = merge_sort_recursive(values[middle:])
+    merged = []
+    first = second = 0
+    while first < len(left) and second < len(right):
+        if left[first] <= right[second]:
+            merged.append(left[first])
+            first += 1
+        else:
+            merged.append(right[second])
+            second += 1
+    merged.extend(left[first:])
+    merged.extend(right[second:])
+    return merged
+
+
+random.seed(0)
+for size in [1000, 10000, 100000]:
+    data = [random.randint(1, 1000000) for _ in range(size)]
+
+    start = time.perf_counter()
+    recursive = merge_sort_recursive(data)
+    recursive_time = time.perf_counter() - start
+
+    start = time.perf_counter()
+    iterative = merge_sort_iterative(data)
+    iterative_time = time.perf_counter() - start
+
+    print(size, "recursive", round(recursive_time, 4), "iterative", round(iterative_time, 4), "x", round(recursive_time / iterative_time, 2), recursive == iterative == sorted(data))
+```
+
+الناتج:
+```text
+1000 recursive 0.0017 iterative 0.0019 x 0.89 True
+10000 recursive 0.0227 iterative 0.0253 x 0.90 True
+100000 recursive 0.3033 iterative 0.3444 x 0.88 True
+```
+
+**النتايج متطابقة على 100 ألف عنصر**، وده أهم اختبار.
+
+**التكرارية أبطأ 10-12%** بس. السبب إن بايثون محسّنة للعودية نسبياً، والفرق الحقيقي بيطلع في اللغات اللي بتستخدم مكدس صغير (زي C على embedded systems).
+
+**فايدة التكرارية الحقيقية:** مفيش حد للعمق. على 10 ملايين عنصر، العودية ممكن تفشل. التكرارية بتشتغل لحد ما الذاكرة تخلص.
+
+**`width` و`2 * width`:** التكرارية بتبدأ بقطع طولها 1، وتدمج كل قطعتين متجاورتين. بعد كل لفة، حجم القطع بيتضاعف. عدد اللفات `log₂(n)`.
+
+**`min(start + width, size)`:** ضرورية لما الحجم مش قوة 2. آخر قطعة ممكن تكون أقصر.
+
+**ملاحظة مهمة:** الـ `merge_sort_iterative` بيعمل نسخة جديدة من `result` في كل دمج (`result[start:end] = merged`). ده بالظبط اللي العودية بتعمله (بتبني قوايم جديدة). الفرق الوحيد إن التكرارية بتوفر المكدس.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - ترتيب البيانات الكبيرة.

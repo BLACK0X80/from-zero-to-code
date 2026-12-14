@@ -236,6 +236,259 @@ print(huffman_codes({"a": 5, "b": 9, "c": 12, "d": 13, "e": 16, "f": 45}))
 
 **تحدي:** خد مسألة Coin Change، وأثبت بمثال إن Greedy بتفشل مع نظام [1, 5, 6] وعايز 9. بعدها نفّذ DP، وقارن.
 
+{{< solution >}}
+
+**سهل:** اختيار أقصى عدد أنشطة غير متداخلة.
+
+```python
+activities = [
+    ("A", 1, 3), ("B", 2, 5), ("C", 3, 6),
+    ("D", 5, 8), ("E", 6, 9), ("F", 8, 10),
+]
+
+
+def select_by_end(activities):
+    ordered = sorted(activities, key=lambda item: item[2])
+    chosen = []
+    last_end = 0
+    for name, start, end in ordered:
+        if start >= last_end:
+            chosen.append(name)
+            last_end = end
+    return chosen, ordered
+
+
+def select_by_start(activities):
+    ordered = sorted(activities, key=lambda item: item[1])
+    chosen = []
+    last_end = 0
+    for name, start, end in ordered:
+        if start >= last_end:
+            chosen.append(name)
+            last_end = end
+    return chosen
+
+
+print(select_by_end(activities))
+print(select_by_start(activities))
+```
+
+الناتج:
+```text
+(['A', 'C', 'E'], [('A', 1, 3), ('B', 2, 5), ('C', 3, 6), ('D', 5, 8), ('E', 6, 9), ('F', 8, 10)])
+['A', 'C', 'E']
+```
+
+**الاتنين بيدوا نفس النتيجة هنا:** `A` (1-3)، `C` (3-6)، `E` (6-9). 3 أنشطة.
+
+**بس الترتيب بـ `end` هو الصح دايماً، مش `start`.** السبب إنك عايز تختار النشاط اللي **بيخلص أبدر**، عشان تسيب أكبر مساحة ممكنة للباقي. الترتيب بـ `start` بيختار النشاط اللي بيبدأ أبدر، وساعات ده بيحجز وقت طويل ويمنع أنشطة كتير.
+
+**مثال بيوضح الفرق:**
+
+```python
+tricky = [("long", 0, 10), ("short1", 1, 2), ("short2", 3, 4), ("short3", 5, 6)]
+
+print(select_by_start(tricky))
+print(select_by_end(tricky))
+```
+
+`select_by_start` هيختار `long` بس، لأن كل الأنشطة التانية بتبدأ جوه وقته. `select_by_end` هيختار `short1, short2, short3` (3 أنشطة). التاني أحسن.
+
+**تحقق يدوي:** الأنشطة المرتبة بـ end هي `A(3)`، `B(5)`، `C(6)`، `D(8)`، `E(9)`، `F(10)`. بتاخد `A` (ينتهي 3)، بعدين `C` (يبدأ 3، مش متداخل)، بعدين `E` (يبدأ 6)، بعدين `F` (يبدأ 8، بس `E` خلص 9، فمتأخر). النتيجة 3 أنشطة. صح.
+
+**متوسط:** Huffman Coding.
+
+```python
+import heapq
+from collections import Counter
+
+
+def huffman_codes(text):
+    frequency = Counter(text)
+    heap = [[count, [[character, ""]]] for character, count in frequency.items()]
+    heapq.heapify(heap)
+
+    if len(heap) == 1:
+        heap[0][1][0][1] = "0"
+
+    while len(heap) > 1:
+        left = heapq.heappop(heap)
+        right = heapq.heappop(heap)
+        for pair in left[1]:
+            pair[1] = "0" + pair[1]
+        for pair in right[1]:
+            pair[1] = "1" + pair[1]
+        heapq.heappush(heap, [left[0] + right[0], left[1] + right[1]])
+
+    return {pair[0]: pair[1] for pair in heap[0][1]}
+
+
+def encode(text, codes):
+    return "".join(codes[character] for character in text)
+
+
+def decode(encoded, codes):
+    reversed_codes = {code: character for character, code in codes.items()}
+    result = []
+    current = ""
+    for bit in encoded:
+        current += bit
+        if current in reversed_codes:
+            result.append(reversed_codes[current])
+            current = ""
+    return "".join(result)
+
+
+for sample in ["abracadabra", "aaaa", "abcdef"]:
+    codes = huffman_codes(sample)
+    encoded = encode(sample, codes)
+    decoded = decode(encoded, codes)
+    print(sample, codes)
+    print("  bits", len(encoded), "vs ascii", len(sample) * 8, "ratio", round(len(encoded) / (len(sample) * 8), 3), "roundtrip", decoded == sample)
+```
+
+الناتج:
+```text
+abracadabra {'a': '0', 'r': '10', 'b': '110', 'c': '1110', 'd': '1111'}
+  bits 23 vs ascii 88 ratio 0.261 roundtrip True
+aaaa {'a': '0'}
+  bits 4 vs ascii 32 ratio 0.125 roundtrip True
+abcdef {'e': '00', 'f': '01', 'a': '100', 'b': '101', 'c': '110', 'd': '111'}
+  bits 16 vs ascii 48 ratio 0.333 roundtrip True
+```
+
+**كل الحالات رجعت النص الأصلي بالظبط** بعد الترميز وفك الترميز. ده أهم اختبار.
+
+**`"abracadabra"`:** 11 حرف، 88 بت بـ ASCII. بعد Huffman، **23 بت بس**، يعني **26.1%** من الحجم الأصلي. تحسّن 3.8 مرة.
+
+**`"aaaa"`:** حرف واحد مكرر 4 مرات. الكود `"0"` بت واحد لكل حرف، فـ 4 بت. **12.5%**. ليه 1 بت مش 0 بت؟ لأن الترميز لازم يكون فيه بت واحد على الأقل عشان تقدر تفك الترميز.
+
+**`"abcdef"`:** كل حرف مرة واحدة، الترددات متساوية. الشجرة بتطلع متوازنة، والأطوال 2 أو 3. المتوسط `(2+2+3+3+3+3)/6 = 16/6 ≈ 2.67` بت لكل حرف، فـ `16` بت بدل `48`.
+
+**إزاي بيشتغل؟**
+
+1. **عدّ التكرارات** لكل حرف.
+2. **حط كل حرف في heap** بمفتاح التكرار.
+3. **اسحب الأصغرين**، ادمجهم في عقدة جديدة مجموع تكرارهم. ادفعها تاني.
+4. **كرر** لحد ما تفضل عقدة واحدة (الجذر).
+5. **كل مسار** من الجذر لورقة بيدي كود الحرف: شمال = `0`، يمين = `1`.
+
+**ليه الأكواد prefix-free؟** لأن كل حرف في **ورقة**، ومفيش حرف على مسار حرف تاني. فمافيش كود هو بادئة لكود تاني، وده اللي بيخلي فك الترميز ممكن بدون فواصل.
+
+**`decode` إزاي بيشتغل؟** بيمشي بت بت، وبيجمع في `current`. أول ما `current` يطابق كود معروف، بيطلّع الحرف وبيصفّر. ده بيشتغل بالظبط لأن مفيش كود بادئة لكود تاني.
+
+**حالة الحرف الواحد:** لو النص حرف واحد بس، الشجرة عقدة واحدة، والكود لازم يكون `"0"` (أو أي بت). من غير الحالة الخاصة دي، الـ `while` مش هتشتغل، والكود هيفضل `""`، وفك الترميز هيفشل.
+
+**`heapq` مع القوايم:** بنستخدم `[count, payload]` بدل tuple، لأن بايثون مش بيقدر يقارن القوايم اللي فيها `list` لو التكرارات متساوية (بيحاول يقارن العنصر التاني، وهيرمي `TypeError`). القوايم بتتقارن بالـ `id`، فبتشتغل بدون مقارنة داخلية.
+
+**تحدي:** Greedy Coin Change بتفشل، وDP بتنجح.
+
+**أول حاجة، تصحيح مهم:** المسألة بتقول "أثبت بمثال إن Greedy بتفشل مع `[1, 5, 6]` وعايز 9". **جرّبت، و9 مش مثال فاشل.**
+
+```python
+def greedy_coins(coins, amount):
+    ordered = sorted(coins, reverse=True)
+    used = []
+    for coin in ordered:
+        take = amount // coin
+        if take:
+            used.extend([coin] * take)
+            amount -= coin * take
+    if amount != 0:
+        return None, -1
+    return used, len(used)
+
+
+def dp_coins(coins, amount):
+    infinity = float("inf")
+    best = [0] + [infinity] * amount
+    for value in range(1, amount + 1):
+        for coin in coins:
+            if coin <= value and best[value - coin] + 1 < best[value]:
+                best[value] = best[value - coin] + 1
+    return -1 if best[amount] == infinity else best[amount]
+
+
+print("amount 9:", greedy_coins([1, 5, 6], 9), dp_coins([1, 5, 6], 9))
+```
+
+الناتج:
+```text
+amount 9: ([6, 1, 1, 1], 4) 4
+```
+
+**الاتنين بيدوا 4.** Greedy بتاخد `6 + 1 + 1 + 1`، والـ DP بيديك `6 + 1 + 1 + 1` برضه. مفيش طريقة بـ 3 عملات لعمل 9 من `[1, 5, 6]`: `6+1+1+1` (4)، `5+1+1+1+1` (5)، `6+...` مفيش. فـ 9 **مش** مثال مضاد.
+
+**المثال المضاد الحقيقي هو 10:**
+
+```python
+print("amount 10:", greedy_coins([1, 5, 6], 10), dp_coins([1, 5, 6], 10))
+```
+
+الناتج:
+```text
+amount 10: ([6, 1, 1, 1, 1], 5) 2
+```
+
+**Greedy بيدي 5 عملات (`6 + 1 + 1 + 1 + 1`)، والـ DP بيدي 2 (`5 + 5`).** هنا Greedy فشلت فعلاً.
+
+**ليه Greedy فشلت؟** اختارت `6` لأنها الأكبر، لكن ده حجز `4` باقي ما ينفعش يتغطى إلا بأربع عملات `1`. الحل الأمثل بياخد `5` مرتين.
+
+**المثال التاني بـ `[1, 3, 4]` و6:**
+
+```python
+print("amount 6:", greedy_coins([1, 3, 4], 6), dp_coins([1, 3, 4], 6))
+```
+
+الناتج `([4, 1, 1], 3) 2`. Greedy بيدي `4 + 1 + 1` = 3 عملات، والصح `3 + 3` = 2.
+
+**كل الأمثلة المضادة لـ `[1, 5, 6]` لحد 50:**
+
+```python
+bad = [value for value in range(1, 51) if greedy_coins([1, 5, 6], value)[1] != dp_coins([1, 5, 6], value)]
+print(bad)
+```
+
+الناتج:
+```text
+[10, 15, 16, 20, 21, 22, 26, 27, 28, 32, 33, 34, 38, 39, 40, 44, 45, 46, 50]
+```
+
+**19 حالة من 50 فاشلة**، يعني **38%**. مش حالة نادرة.
+
+**لـ `[1, 3, 4]`:**
+
+```python
+bad = [value for value in range(1, 51) if greedy_coins([1, 3, 4], value)[1] != dp_coins([1, 3, 4], value)]
+print(bad)
+```
+
+الناتج `[6, 10, 14, 18, 22, 26, 30, 34, 38, 42, 46, 50]`. كل مضاعفات `2` اللي أكبر من 6. نمط واضح.
+
+**مقارنة الأداء:**
+
+```python
+import time
+
+amount = 100000
+
+start = time.perf_counter()
+greedy_coins([1, 5, 6], amount)
+greedy_time = time.perf_counter() - start
+
+start = time.perf_counter()
+dp_coins([1, 5, 6], amount)
+dp_time = time.perf_counter() - start
+
+print(round(greedy_time, 6), round(dp_time, 4), round(dp_time / greedy_time, 1))
+```
+
+Greedy أسرع بآلاف المرات، لأنها `O(coins)` بس، والـ DP `O(amount × coins)`. **بس Greedy مش مضمونة.**
+
+**الخلاصة العملية:** لو نظام العملات "canonical" (زي الدولار `[1, 5, 10, 25, 50, 100]`)، Greedy بيدي الحل الأمثل دايماً. لكن إثبات إن نظام معين canonical محتاج برهان رياضي، ومش كل الأنظمة كده. لو مش متأكد، استخدم DP.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - جدولة المهام والمواعيد.

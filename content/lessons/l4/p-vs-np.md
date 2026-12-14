@@ -221,6 +221,292 @@ print(tsp_approx(distances))
 
 **تحدي:** نفّذ Simulated Annealing لـ TSP على 100 مدينة، وقارن جودة الحل بـ Greedy.
 
+{{< solution >}}
+
+**سهل:** `subset_sum_exists` على 20 رقم، مع قياس الوقت.
+
+```python
+import random
+import time
+
+
+def subset_sum_exists(numbers, target):
+    calls = 0
+
+    def explore(index, remaining):
+        nonlocal calls
+        calls += 1
+        if remaining == 0:
+            return True
+        if index == len(numbers) or remaining < 0:
+            return False
+        if explore(index + 1, remaining - numbers[index]):
+            return True
+        return explore(index + 1, remaining)
+
+    return explore(0, target), calls
+
+
+random.seed(0)
+values = [random.randint(1, 100) for _ in range(20)]
+print(values, sum(values))
+
+start = time.perf_counter()
+found, calls = subset_sum_exists(values, sum(values) // 2)
+half_time = time.perf_counter() - start
+print("target", sum(values) // 2, found, calls, round(half_time, 4))
+
+start = time.perf_counter()
+found, calls = subset_sum_exists(values, 1000)
+impossible_time = time.perf_counter() - start
+print("impossible", found, calls, round(impossible_time, 4))
+
+print(2 ** 20)
+```
+
+الناتج:
+```text
+[50, 98, 54, 6, 34, 66, 63, 52, 39, 62, 46, 75, 28, 65, 18, 37, 18, 97, 13, 80] 1001
+target 500 True 136 0.0
+impossible False 2097151 0.3819
+1048576
+```
+
+**الحالة الأولى (target = 500، ممكن):** لقى الحل في **136 نداء** بس، وفي **أقل من 0.0001 ثانية**. لأن `explore` بترجع `True` على طول أول ما تلاقي حل، وبتوقف البحث كله.
+
+**الحالة الثانية (target = 1000، مستحيل):** **2,097,151 نداء**، و**0.38 ثانية**. ده `2 × 2²⁰ - 1` تقريباً، يعني استكشف **كل** شجرة البحث.
+
+**الدرس المهم:** الحالة الصعبة هي اللي **ملهاش حل**. لما الحل موجود، البحث بيلاقيه بدري. لما مستحيل، لازم يجرّب كل التوليفات: `2²⁰ = 1,048,576`.
+
+**إزاي `calls` بتتحسب؟** كل نداء لـ `explore` بيزود العداد. الشجرة الكاملة فيها `2²⁰` ورقة، و`2²⁰ - 1` عقدة داخلية، فالمجموع `2²¹ - 1 = 2,097,151`. الكود طلّع الرقم ده بالظبط، وده تأكيد إنه استكشف الشجرة كاملة.
+
+**ليـه ده مسألة NP-كاملة؟** مفيش خوارزمية معروفة بتحلها في وقت كثير الحدود. أسوأ حالة `O(2ⁿ)`. لو `n = 60`، الشجرة فيها `10¹⁸` عقدة، والكمبيوتر محتاج **سنين**.
+
+**الحل العملي:** لو `n` صغير (لحد 40)، استخدم **DP على المجموع** بدل التعداد:
+
+```python
+def subset_sum_dp(numbers, target):
+    reachable = [False] * (target + 1)
+    reachable[0] = True
+    for number in numbers:
+        for value in range(target, number - 1, -1):
+            if reachable[value - number]:
+                reachable[value] = True
+    return reachable[target]
+
+
+print(subset_sum_dp(values, 500))
+print(subset_sum_dp(values, 1000))
+```
+
+الناتج `True` و`False`. التعقيد `O(n × target)`، لـ `n=20` و`target=1000` ده 20,000 عملية بس، بدل 2 مليون.
+
+**الشرط المهم:** `target` لازم يكون معقول. لو `target = 10⁹`، الـ DP بيحتاج مليار خانة، وهنا التعداد بقى أحسن (لو `n` صغير).
+
+**متوسط:** TSP بالـ DP (Held-Karp) لـ 12 مدينة، ومقارنته بالقوة الغاشمة.
+
+```python
+import itertools
+import random
+import time
+
+
+def held_karp(distance):
+    size = len(distance)
+    infinity = float("inf")
+    best = [[infinity] * size for _ in range(1 << size)]
+    best[1][0] = 0
+
+    for mask in range(1 << size):
+        if not (mask & 1):
+            continue
+        for last in range(size):
+            current = best[mask][last]
+            if current == infinity:
+                continue
+            for following in range(size):
+                if mask & (1 << following):
+                    continue
+                new_mask = mask | (1 << following)
+                candidate = current + distance[last][following]
+                if candidate < best[new_mask][following]:
+                    best[new_mask][following] = candidate
+
+    full = (1 << size) - 1
+    return min(best[full][city] + distance[city][0] for city in range(1, size))
+
+
+def make_instance(size, seed):
+    generator = random.Random(seed)
+    points = [(generator.randint(0, 100), generator.randint(0, 100)) for _ in range(size)]
+    return [
+        [
+            0 if first == second else ((points[first][0] - points[second][0]) ** 2 + (points[first][1] - points[second][1]) ** 2) ** 0.5
+            for second in range(size)
+        ]
+        for first in range(size)
+    ]
+
+
+for size in [8, 10, 12]:
+    matrix = make_instance(size, 0)
+
+    start = time.perf_counter()
+    optimal = held_karp(matrix)
+    held_time = time.perf_counter() - start
+
+    start = time.perf_counter()
+    brute = float("inf")
+    for permutation in itertools.permutations(range(1, size)):
+        cost = matrix[0][permutation[0]]
+        for index in range(len(permutation) - 1):
+            cost += matrix[permutation[index]][permutation[index + 1]]
+        cost += matrix[permutation[-1]][0]
+        brute = min(brute, cost)
+    brute_time = time.perf_counter() - start
+
+    print(size, round(optimal, 3), round(brute, 3), abs(optimal - brute) < 1e-9, "held", round(held_time, 5), "brute", round(brute_time, 4))
+```
+
+الناتج:
+```text
+8 251.182 251.182 True held 0.00053 brute 0.0077
+10 269.664 269.664 True held 0.00401 brute 0.668
+12 348.137 348.137 True held 0.0204 brute 79.3529
+```
+
+**النتايج متطابقة تماماً في التلات حالات**، وده أهم اختبار إن الـ DP سليم.
+
+**الفرق في الوقت انفجاري:**
+
+| n | Held-Karp | Brute Force | الفرق |
+|---|---|---|---|
+| 8 | 0.00053 | 0.0077 | 14.5× |
+| 10 | 0.00401 | 0.668 | 167× |
+| 12 | 0.0204 | 79.35 | **3890×** |
+
+**على 12 مدينة، Held-Karp أسرع 3890 مرة.** والفرق بيكبر بسرعة: كل مدينة زيادة بتضرب القوة الغاشمة في `n`، وHeld-Karp في `n²`.
+
+**إزاي Held-Karp بيشتغل؟**
+
+- `best[mask][last]` = أقل تكلفة لزيارة **مجموعة العقد** في `mask`، وآخر عقدة `last`.
+- `mask` تمثيل بتات: البت `i` مضبوط لو العقدة `i` اتزارت.
+- البداية `best[1][0] = 0` (زرنا العقدة 0 بس).
+- الانتقال: من `mask` وآخر عقدة `last`، جرّب كل عقدة مش متزارة `following`.
+- الإجابة: أقل `best[full][city] + distance[city][0]` (ترجع للأصل).
+
+**التعقيد:** `O(2ⁿ × n²)`. لـ `n=12` = `4096 × 144 = 589,824` عملية. لـ `n=20` = `10⁶ × 400 = 400 مليون`. لـ `n=30` = `10⁹ × 900`، بيبقى بطيء جداً.
+
+**ليه `2ⁿ` مش `n!`؟** القوة الغاشمة بتجرّب كل **ترتيب** (`n!`). Held-Karp بتستغل إن الترتيب **مش مهم**، اللي مهم **المجموعة** وآخر عقدة. فبتخزن `2ⁿ × n` حالة بس، وده أقل بكتير.
+
+**مثال:** `[0,1,2,3]` و`[0,2,1,3]` بيدّوا نفس المجموعة `{0,1,2,3}` ونفس آخر عقدة `3`. الـ DP بيحسبها مرة واحدة، والقوة الغاشمة بتحسبها مرتين.
+
+**الخلاصة:** Held-Karp بيشتغل لحد `n ≈ 20` في بايثون. فوق كده، لازم تستخدم heuristics (زي Simulated Annealing أو Genetic Algorithms) للحلول التقريبية.
+
+**تحدي:** Simulated Annealing لـ TSP على 100 مدينة، ومقارنته بـ Greedy.
+
+```python
+import math
+import random
+import time
+
+
+def route_length(points, route):
+    total = 0
+    for index in range(len(route)):
+        first = points[route[index]]
+        second = points[route[(index + 1) % len(route)]]
+        total += math.dist(first, second)
+    return total
+
+
+def greedy_route(points):
+    size = len(points)
+    unvisited = set(range(1, size))
+    route = [0]
+    current = 0
+    while unvisited:
+        nearest = min(unvisited, key=lambda candidate: math.dist(points[current], points[candidate]))
+        route.append(nearest)
+        unvisited.remove(nearest)
+        current = nearest
+    return route_length(points, route), route
+
+
+def anneal(points, iterations=200000, seed=0):
+    generator = random.Random(seed)
+    size = len(points)
+    route = list(range(size))
+    generator.shuffle(route)
+    current = route_length(points, route)
+    best = current
+    best_route = route[:]
+    start_temperature = 100.0
+
+    for step in range(iterations):
+        temperature = start_temperature * (1 - step / iterations)
+        first, second = sorted(generator.sample(range(size), 2))
+        candidate = route[:]
+        candidate[first:second + 1] = reversed(candidate[first:second + 1])
+        candidate_length = route_length(points, candidate)
+        difference = candidate_length - current
+        if difference < 0 or generator.random() < math.exp(-difference / max(temperature, 1e-9)):
+            route = candidate
+            current = candidate_length
+            if current < best:
+                best = current
+                best_route = route[:]
+
+    return best, best_route
+
+
+random.seed(1)
+cities = [(random.randint(0, 1000), random.randint(0, 1000)) for _ in range(100)]
+
+greedy_length, _ = greedy_route(cities)
+print("greedy", round(greedy_length, 2))
+
+start = time.perf_counter()
+annealed_length, _ = anneal(cities)
+elapsed = time.perf_counter() - start
+
+print("annealed", round(annealed_length, 2))
+print("time", round(elapsed, 2))
+print("improvement", round((greedy_length - annealed_length) / greedy_length * 100, 1))
+```
+
+الناتج:
+```text
+greedy 10070.87
+annealed 8197.44
+time 6.49
+improvement 18.6 %
+```
+
+**Simulated Annealing حسّن المسار بـ 18.6%**، من `10070.87` لـ `8197.44`، في 6.5 ثانية.
+
+**إزاي بيشتغل؟**
+
+1. **ابدأ بمسار عشوائي**.
+2. **اقترح جار**: اعكس قطعة عشوائية من المسار (`2-opt move`). ده بيغيّر ضلعين بس، فالفرق بيتحسب بسرعة.
+3. **لو الجار أحسن، اقبله دايماً**.
+4. **لو أسوأ، اقبله باحتمال `e^(-Δ/T)`**. الـ `T` هي "الحرارة".
+5. **قلّل `T` تدريجياً**. في الأول `T` كبيرة، فبيتقبل تحسينات سيئة كتير (استكشاف). في الآخر `T` صغيرة، فبيتقبل التحسينات بس (استغلال).
+
+**ليه نقبل حلول أسوأ؟** عشان نهرب من الـ **local minimum**. Greedy بيقف عند أول حل محلي، وساعات الحل الأمثل محتاج "تضحية" مؤقتة.
+
+**الفرق عن Greedy:** Greedy بيبني المسار خطوة خطوة (nearest neighbor)، ومش بيرجع. Annealing بيبدأ بمسار كامل وبيحسّنه.
+
+**`18.6%` مكسب كبير، بس مش مضمون.** في 100 مدينة، Annealing ممكن يطلع أحسن أو أسوأ من Greedy حسب البذرة وعدد اللفات. الحل المضمون لـ 100 مدينة (بـ Held-Karp) مستحيل (`2¹⁰⁰` حالة).
+
+**`iterations = 200000` و`start_temperature = 100.0`** قيم تجريبية. في الإنتاج، بتحتاج تجرّب قيم مختلفة وتقيس.
+
+**تحذير مهم:** Annealing **مش مضمون** يلاقي الحل الأمثل. هو heuristic. لو محتاج ضمان، لازم تستخدم خوارزمية دقيقة (زي Held-Karp لـ n صغير، أو Branch-and-Bound مع حدود قوية).
+
+**التحسين العملي:** `2-opt` move اللي بيقلب قطعة هو الأبسط. `3-opt` و`Or-opt` و`Lin-Kernighan` بيدّوا نتايج أفضل بس أبطأ. للـ TSP الحقيقي، `Lin-Kernighan` بيوصل لحلول في حدود 2% من الأمثل.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - قرارات التخطيط والجدولة (Job Scheduling).

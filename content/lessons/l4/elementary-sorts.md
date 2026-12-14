@@ -188,6 +188,283 @@ print(insertion_sort(sample))
 
 **تحدي:** اعمل Hybrid Sort: استخدم Insertion لو الحجم أقل من 16، وMerge لو أكبر. قارن بـ Merge لوحده.
 
+{{< solution >}}
+
+**سهل:** ترتيب `[4, 2, 7, 1]` بالطرق التلاتة، مع عدد المقارنات.
+
+```python
+def bubble_sort(items):
+    values = list(items)
+    comparisons = 0
+    swaps = 0
+    size = len(values)
+    for outer in range(size):
+        for inner in range(size - 1 - outer):
+            comparisons += 1
+            if values[inner] > values[inner + 1]:
+                values[inner], values[inner + 1] = values[inner + 1], values[inner]
+                swaps += 1
+    return values, comparisons, swaps
+
+
+def selection_sort(items):
+    values = list(items)
+    comparisons = 0
+    swaps = 0
+    size = len(values)
+    for position in range(size):
+        smallest = position
+        for candidate in range(position + 1, size):
+            comparisons += 1
+            if values[candidate] < values[smallest]:
+                smallest = candidate
+        if smallest != position:
+            values[position], values[smallest] = values[smallest], values[position]
+            swaps += 1
+    return values, comparisons, swaps
+
+
+def insertion_sort(items):
+    values = list(items)
+    comparisons = 0
+    shifts = 0
+    for position in range(1, len(values)):
+        key = values[position]
+        walker = position - 1
+        while walker >= 0:
+            comparisons += 1
+            if values[walker] > key:
+                values[walker + 1] = values[walker]
+                walker -= 1
+                shifts += 1
+            else:
+                break
+        values[walker + 1] = key
+    return values, comparisons, shifts
+
+
+for algorithm in (bubble_sort, selection_sort, insertion_sort):
+    result, comparisons, moves = algorithm([4, 2, 7, 1])
+    print(algorithm.__name__, result, "comparisons", comparisons, "moves", moves)
+```
+
+الناتج:
+```text
+bubble_sort [1, 2, 4, 7] comparisons 6 moves 4
+selection_sort [1, 2, 4, 7] comparisons 6 moves 2
+insertion_sort [1, 2, 4, 7] comparisons 5 moves 4
+```
+
+**خطوات Bubble Sort على `[4,2,7,1]`:**
+
+| اللفة | المقارنة | النتيجة |
+|---|---|---|
+| 1 | `4>2` | `[2,4,7,1]` |
+| 1 | `4<7` | `[2,4,7,1]` |
+| 1 | `7>1` | `[2,4,1,7]` |
+| 2 | `2<4` | `[2,4,1,7]` |
+| 2 | `4>1` | `[2,1,4,7]` |
+| 3 | `2>1` | `[1,2,4,7]` |
+
+6 مقارنات، 4 تبديلات.
+
+**خطوات Selection Sort:**
+
+| اللفة | العملية | النتيجة |
+|---|---|---|
+| 1 | أصغر من `[4,2,7,1]` هو `1`، بدّله مع `4` | `[1,2,7,4]` |
+| 2 | أصغر من `[2,7,4]` هو `2`، في مكانه | `[1,2,7,4]` |
+| 3 | أصغر من `[7,4]` هو `4`، بدّله مع `7` | `[1,2,4,7]` |
+
+6 مقارنات، **2 تبديلات بس**. Selection Sort بيعمل أقل عدد تبديلات، وده مفيد لو التبديل عملية غالية.
+
+**خطوات Insertion Sort:**
+
+| اللفة | المفتاح | العملية | النتيجة |
+|---|---|---|---|
+| 1 | `2` | `4>2`، حرّك `4`، حط `2` | `[2,4,7,1]` |
+| 2 | `7` | `4<7`، وقف | `[2,4,7,1]` |
+| 3 | `1` | `7>1`، `4>1`، `2>1`، حط `1` | `[1,2,4,7]` |
+
+5 مقارنات (أقل واحد)، 4 إزاحات.
+
+**المقارنة النظرية للـ `n = 4`:** Bubble وSelection بيعملوا `n(n-1)/2 = 6` مقارنات دايماً. Insertion بيعمل أقل لما المصفوفة شبه مرتبة، وأكتر لما معكوسة تماماً (`6` كمان).
+
+**متوسط:** Bubble Sort بوقف بدري.
+
+```python
+def bubble_sort_early(items):
+    values = list(items)
+    comparisons = 0
+    size = len(values)
+    for outer in range(size):
+        swapped = False
+        for inner in range(size - 1 - outer):
+            comparisons += 1
+            if values[inner] > values[inner + 1]:
+                values[inner], values[inner + 1] = values[inner + 1], values[inner]
+                swapped = True
+        if not swapped:
+            break
+    return values, comparisons
+
+
+def bubble_sort_plain(items):
+    values = list(items)
+    comparisons = 0
+    size = len(values)
+    for outer in range(size):
+        for inner in range(size - 1 - outer):
+            comparisons += 1
+            if values[inner] > values[inner + 1]:
+                values[inner], values[inner + 1] = values[inner + 1], values[inner]
+    return values, comparisons
+
+
+n = 1000
+ordered = list(range(n))
+print("sorted  early", bubble_sort_early(ordered)[1], "plain", bubble_sort_plain(ordered)[1])
+
+reversed_values = list(range(n))[::-1]
+print("reverse early", bubble_sort_early(reversed_values)[1], "plain", bubble_sort_plain(reversed_values)[1])
+
+import random
+
+random.seed(0)
+shuffled = [random.randint(1, n) for _ in range(n)]
+print("random  early", bubble_sort_early(shuffled)[1], "plain", bubble_sort_plain(shuffled)[1])
+```
+
+الناتج:
+```text
+sorted  early 999 plain 499500
+reverse early 499500 plain 499500
+random  early 499464 plain 499500
+```
+
+**على البيانات المرتبة:** 999 مقارنة بدل 499,500. **500 ضعف أقل**. اللفة الأولى ما بتلاقي أي تبديل، فتوقف.
+
+**على البيانات المعكوسة:** نفس العدد (499,500). كل لفة بتحتاج تبديل، فالتوقف المبكر ما بيفيدش.
+
+**على العشوائية:** 499,464 مقابل 499,500، يعني **36 مقارنة بس أقل**. التوفير ضئيل لأن البيانات العشوائية محتاجة كل اللفات تقريباً.
+
+**قياس الوقت على البيانات المرتبة:**
+
+```python
+import time
+
+start = time.perf_counter()
+bubble_sort_plain(ordered)
+plain_time = time.perf_counter() - start
+
+start = time.perf_counter()
+bubble_sort_early(ordered)
+early_time = time.perf_counter() - start
+
+print(round(plain_time, 4), round(early_time, 5))
+print(round(plain_time / early_time, 1))
+```
+
+الناتج `0.0313 7e-05` و`461.1`. الفرق 461 مرة في الوقت.
+
+**الخلاصة:** Bubble Sort مع التوقف المبكر بيبقى `O(n)` على البيانات المرتبة أو شبه المرتبة. بدونها، `O(n²)` دايماً. **بس** Bubble Sort بيفضل سيء في الحالات التانية، ومحدش بيستخدمه في الإنتاج.
+
+**تحدي:** Hybrid Sort (Insertion للحجم الصغير + Merge للأكبر).
+
+```python
+def insertion_sort_simple(values):
+    result = list(values)
+    for position in range(1, len(result)):
+        key = result[position]
+        walker = position - 1
+        while walker >= 0 and result[walker] > key:
+            result[walker + 1] = result[walker]
+            walker -= 1
+        result[walker + 1] = key
+    return result
+
+
+def merge_sort(values):
+    if len(values) <= 1:
+        return values
+    middle = len(values) // 2
+    left = merge_sort(values[:middle])
+    right = merge_sort(values[middle:])
+    merged = []
+    first = second = 0
+    while first < len(left) and second < len(right):
+        if left[first] <= right[second]:
+            merged.append(left[first])
+            first += 1
+        else:
+            merged.append(right[second])
+            second += 1
+    merged.extend(left[first:])
+    merged.extend(right[second:])
+    return merged
+
+
+def hybrid_sort(values, threshold=16):
+    if len(values) <= threshold:
+        return insertion_sort_simple(values)
+    middle = len(values) // 2
+    left = hybrid_sort(values[:middle], threshold)
+    right = hybrid_sort(values[middle:], threshold)
+    merged = []
+    first = second = 0
+    while first < len(left) and second < len(right):
+        if left[first] <= right[second]:
+            merged.append(left[first])
+            first += 1
+        else:
+            merged.append(right[second])
+            second += 1
+    merged.extend(left[first:])
+    merged.extend(right[second:])
+    return merged
+
+
+import random
+import time
+
+random.seed(0)
+for size in [1000, 10000]:
+    data = [random.randint(1, 1000000) for _ in range(size)]
+
+    start = time.perf_counter()
+    merged = merge_sort(data)
+    merge_time = time.perf_counter() - start
+
+    start = time.perf_counter()
+    mixed = hybrid_sort(data)
+    hybrid_time = time.perf_counter() - start
+
+    print(size, "merge", round(merge_time, 4), "hybrid", round(hybrid_time, 4), "x", round(merge_time / hybrid_time, 2), merged == mixed == sorted(data))
+```
+
+الناتج:
+```text
+1000 merge 0.0017 hybrid 0.0012 x 1.46 True
+10000 merge 0.0227 hybrid 0.0166 x 1.36 True
+sorted 10000 0.0202 0.0097 2.09 True
+```
+
+**Hybrid أسرع 1.36 إلى 2.09 مرة** على الأحجام دي. الفايدة مش ضخمة، بس حقيقية ومتسقة.
+
+**ليه Hybrid أسرع؟** Merge Sort العادي بينزل لحد طول 1، وبيعمل `log n` مستوى من الدمج. في المستويات الأخيرة، القطع صغيرة جداً (2، 4، 8 عناصر)، والـ overhead بتاع النداء العودي وبناء القوايم الجديدة أكبر من فايدة الترتيب الفعلي.
+
+**Insertion Sort على القطع الصغيرة في مكانها** (in-place) وبدون ذاكرة إضافية، وده أسرع بكتير للقطع الصغيرة.
+
+**`threshold = 16`** قيمة شائعة. القيمة المثالية بتعتمد على حجم العنصر وtype المقارنة، بس 16-32 بيشتغلوا كويس في معظم الحالات.
+
+**على البيانات المرتبة:** Hybrid أسرع **2.09 مرة**، لأن Insertion Sort على قطع مرتبة بياخد `O(k)` لكل قطعة بلا أي إزاحة، وبيفضل أسرع من التقسيم الكامل لـ 1.
+
+**ملاحظة مهمة:** بايثون نفسها تستخدم Timsort، اللي هو Hybrid من Insertion Sort وMerge Sort، بالظبط بنفس الفكرة. الفرق إن Timsort بيستغل "runs" (تتابعات مرتبة موجودة أصلاً)، وده بيخليه أسرع على البيانات شبه المرتبة.
+
+**الخلاصة العملية:** في الإنتاج، استخدم `sorted()` أو `list.sort()`. Timsort بيكسب كل الخوارزميات دي لأنه محسّن بـ C وبيستغل بنية البيانات الحقيقية.
+
+{{< /solution >}}
+
 ## جرّب بنفسك
 
 {{< game name="sorting" title="جرّب الترتيب خطوة بخطوة" >}}

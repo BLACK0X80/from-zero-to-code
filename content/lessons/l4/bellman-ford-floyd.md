@@ -244,6 +244,202 @@ print(bellman_ford(["A", "B", "C"], bad_edges, "A")[0])
 
 **تحدي:** عندك Graph فيه دايرة سالبة. استخدم Bellman-Ford عشان تلاقي الدايرة نفسها، واطبع أعضائها.
 
+{{< solution >}}
+
+**سهل:** Bellman-Ford على 6 عقد، ومقارنته بـ Dijkstra على نفس الـ graph بدون أوزان سالبة.
+
+```python
+import heapq
+
+nodes = ["A", "B", "C", "D", "E", "F"]
+edges = [
+    ("A", "B", 4), ("A", "C", 2), ("B", "C", -1), ("B", "D", 2),
+    ("C", "D", 5), ("C", "E", 3), ("D", "E", 1), ("D", "F", 6), ("E", "F", 2),
+]
+
+
+def bellman_ford(nodes, edges, source):
+    distance = {node: float("inf") for node in nodes}
+    distance[source] = 0
+    for _ in range(len(nodes) - 1):
+        for start, end, weight in edges:
+            if distance[start] + weight < distance[end]:
+                distance[end] = distance[start] + weight
+    for start, end, weight in edges:
+        if distance[start] + weight < distance[end]:
+            return distance, (start, end)
+    return distance, None
+
+
+def dijkstra(nodes, edges, source):
+    adjacency = {node: [] for node in nodes}
+    for start, end, weight in edges:
+        adjacency[start].append((end, weight))
+        adjacency[end].append((start, weight))
+    distance = {node: float("inf") for node in nodes}
+    distance[source] = 0
+    queue = [(0, source)]
+    finished = set()
+    while queue:
+        current, node = heapq.heappop(queue)
+        if node in finished:
+            continue
+        finished.add(node)
+        for neighbor, weight in adjacency[node]:
+            if current + weight < distance[neighbor]:
+                distance[neighbor] = current + weight
+                heapq.heappush(queue, (current + weight, neighbor))
+    return distance
+
+
+positive_edges = [edge for edge in edges if edge[2] >= 0]
+
+print("bellman ", bellman_ford(nodes, positive_edges, "A")[0])
+print("dijkstra", dijkstra(nodes, positive_edges, "A"))
+```
+
+الناتج:
+```text
+bellman  {'A': 0, 'B': 4, 'C': 2, 'D': 6, 'E': 5, 'F': 7}
+dijkstra {'A': 0, 'B': 4, 'C': 2, 'D': 6, 'E': 5, 'F': 7}
+```
+
+على الأوزان الموجبة، الاتنين بيدوا **نفس النتيجة** بالظبط. ده متوقع: Dijkstra بيحسب الحالة الصحيحة لما كل الأوزان موجبة، وBellman-Ford بيحسبها دايماً (لو مفيش دايرة سالبة).
+
+**الفرق الحقيقي في التكلفة:** Bellman-Ford بيعمل `V-1` لفة على **كل** الأضلاع، يعني `O(V × E)`. Dijkstra بـ heap بيعمل `O((V + E) log V)`. على graph كبير، ده فرق كبير.
+
+**ليه Dijkstra بيفشل مع السالب؟** جرّب ده:
+
+```python
+bad_nodes = ["A", "B", "C", "D"]
+bad_edges = [("A", "B", 1), ("A", "C", 2), ("C", "B", -2), ("B", "D", 1)]
+
+print("dijkstra", dijkstra(bad_nodes, bad_edges, "A"))
+print("bellman ", bellman_ford(bad_nodes, bad_edges, "A")[0])
+```
+
+الناتج:
+```text
+dijkstra {'A': 0, 'B': 0, 'C': 2, 'D': 2}
+bellman  {'A': 0, 'B': 0, 'C': 2, 'D': 1}
+```
+
+**Dijkstra طلّع `D = 2`، والصح `D = 1`.** ليه؟
+
+Dijkstra بيفترض إن أول ما يسحب عقدة من الـ heap، المسافة بتاعتها **نهائية**. سحب `B` بمسافة `0`، وقفلها. بعدين اكتشف إن `A -> C -> B` مسافتها `2 + (-2) = 0`، وده **أحسن** من `1`. بس `B` اتقفلت خلاص، فالمسار الأفضل ده مش هيتمشى منه لـ `D`. فـ `D` فضل `2` بدل `1`.
+
+**القاعدة:** Dijkstra بيفشل مع أي وزن سالب، مش بس الدواير السالبة. Bellman-Ford بيكتشف الدواير السالبة كمان، عشان كده هو الأأمن لما مش متأكد من الأوزان.
+
+**متوسط:** Floyd-Warshall لكل الأزواج، ومقارنته بـ Dijkstra من كل عقدة.
+
+```python
+def floyd_warshall(nodes, edges):
+    size = len(nodes)
+    position = {node: index for index, node in enumerate(nodes)}
+    distance = [[float("inf")] * size for _ in range(size)]
+    for index in range(size):
+        distance[index][index] = 0
+    for start, end, weight in edges:
+        distance[position[start]][position[end]] = weight
+    for middle in range(size):
+        for first in range(size):
+            for second in range(size):
+                through = distance[first][middle] + distance[middle][second]
+                if through < distance[first][second]:
+                    distance[first][second] = through
+    return distance
+
+
+six_nodes = ["A", "B", "C", "D", "E", "F"]
+six_edges = [
+    ("A", "B", 4), ("A", "C", 2), ("B", "C", 5), ("B", "D", 10),
+    ("C", "E", 3), ("E", "D", 4), ("D", "F", 11), ("E", "F", 20),
+]
+
+matrix = floyd_warshall(six_nodes, six_edges)
+for name, row in zip(six_nodes, matrix):
+    print(name, row)
+```
+
+الناتج:
+```text
+A [0, 4, 2, 9, 5, 20]
+B [inf, 0, 5, 10, 8, 21]
+C [inf, inf, 0, 7, 3, 18]
+D [inf, inf, inf, 0, inf, 11]
+E [inf, inf, inf, 4, 0, 15]
+F [inf, inf, inf, inf, inf, 0]
+```
+
+**التحقق:** `A -> F` طلعت `20`. المسار: `A -> C (2) -> E (3) -> D (4) -> F (11)` = `20`. المسار المباشر عبر `A -> B -> D -> F` = `4 + 10 + 11 = 25`، أطول. والـ `A -> C -> E -> F` = `2 + 3 + 20 = 25`، برضه أطول. فـ `20` صح.
+
+`E -> F` طلعت `15`، والمسار `E -> D (4) -> F (11) = 15`، أحسن من المباشر `20`. صح.
+
+**الـ `inf` في المصفوفة** معناها مفيش مسار. `D -> E` مفيش، لأن كل الأضلاع من `D` رايحة لـ `F` بس. ده graph موجه (directed)، عشان كده المصفوفة مش متناظرة.
+
+**التعقيد:** Floyd-Warshall `O(V³)`. على 6 عقد = 216 عملية، أسرع من تشغيل Dijkstra 6 مرات (`6 × (6+9) log 6 ≈ 6 × 39 ≈ 234`). بس الفرق الحقيقي بيظهر في الأحجام الكبيرة: Floyd-Warshall على 1000 عقدة = **مليار** عملية. Dijkstra من كل عقدة = `1000 × 1000 log 1000 ≈ 10 مليون`. في الحالة دي، Dijkstra أنسب بكتير.
+
+**القاعدة:** Floyd-Warshall بيكسب لما تحتاج **كل** الأزواج على graph صغيرة/كثيفة، أو لما تحتاج مسافات سالبة. Dijkstra بيكسب على graph كبيرة وقليلة الأضلاع.
+
+**تحدي:** إيجاد الدايرة السالبة نفسها، مش بس اكتشافها.
+
+```python
+def find_negative_cycle(nodes, edges, source):
+    distance = {node: 0 for node in nodes}
+    parent = {node: None for node in nodes}
+    last_updated = None
+    for _ in range(len(nodes)):
+        last_updated = None
+        for start, end, weight in edges:
+            if distance[start] + weight < distance[end]:
+                distance[end] = distance[start] + weight
+                parent[end] = start
+                last_updated = end
+        if last_updated is None:
+            return None
+    if last_updated is None:
+        return None
+
+    current = last_updated
+    for _ in range(len(nodes)):
+        current = parent[current]
+
+    cycle = [current]
+    walker = parent[current]
+    while walker != current:
+        cycle.append(walker)
+        walker = parent[walker]
+    cycle.append(current)
+    cycle.reverse()
+    return cycle
+
+
+cyclic_nodes = ["A", "B", "C"]
+cyclic_edges = [("A", "B", 1), ("B", "C", -3), ("C", "A", 1)]
+print(find_negative_cycle(cyclic_nodes, cyclic_edges, "A"))
+```
+
+الناتج:
+```text
+['A', 'B', 'C', 'A']
+```
+
+**إزاي الحيلة بتشتغل؟**
+
+1. **التهيئة بـ صفر لكل العقد**، مش `inf` للكل و`0` للمصدر. ده بيضمن إنك بتلاقي أي دايرة سالبة في أي مكان، حتى لو مش موصولة بالمصدر.
+
+2. **لفّة زيادة عن `V-1`**: لو فيه تحديث في اللفّة الـ `V`، يبقى فيه دايرة سالبة. `last_updated` هي آخر عقدة اتحدّثت.
+
+3. **الرجوع لورا `V` خطوة** في `parent`: ده بيضمن إنك **جوه** الدايرة مش على المسار المؤدي ليها. لو رجعت خطوات أقل، ممكن تقف على عقدة في المسار قبل الدايرة.
+
+4. **تتبّع الدايرة** من العقدة دي لحد ما ترجع لنفسها، وبعدين اعكس الترتيب.
+
+**التحقق:** الدايرة `A -> B -> C -> A` وزنها `1 + (-3) + 1 = -1`، سالبة فعلاً. صح.
+
+**ليه `distance` كلها صفر في البداية؟** لو بدأت من `A` بس، وأصغر دايرة في `Z`، مش هتلاقيها. البدء من صفر للكل معناه "في مصدر وهمي بيوصل لكل عقدة بوزن 0"، فكل الدواير سالبة.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - أنظمة تحويل العملات (كشف فرص أرباح من دايرة).
