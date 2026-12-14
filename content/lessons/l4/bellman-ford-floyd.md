@@ -539,3 +539,10 @@ print(find_negative_cycle(cyclic_nodes, cyclic_edges, "A"))
 {{< grandma >}}
 زي ما تحسب تكلفة رحلة بين مدن. ممكن تروح مباشرة، أو تعدّي على مدينة تانية أرخص. Floyd-Warshall بيسأل: «لو سمحنا بالمرور من المدينة دي، هل في طريق أرخص؟» وبيجرّب كل المدن واحدة واحدة.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [CP-Algorithms](https://cp-algorithms.com/) — خوارزميات المسابقات
+- [Algorithms — Princeton](https://algs4.cs.princeton.edu/) — الخوارزميات والـ Graph

@@ -232,3 +232,10 @@ But: ده بيحل القراءة، مش الكتابة. الكتابة محتا
 1. ناقش إزاي تتعامل مع مشكلة الـ redirect للروابط الميتة من غير تعطيل المستخدم.
 2. اقترح استراتيجية ترحيل الـ partitioning على نظام شغال (بدون Downtime).
 3. إزاي تقيس أثر كل تحسين بعد تطبيقه؟ اكتب خطة قياس.
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Operating Systems: Three Easy Pieces](https://pages.cs.wisc.edu/~remzi/OSTEP/) — نظم التشغيل والذاكرة
+- [Algorithms — Princeton](https://algs4.cs.princeton.edu/) — الخوارزميات والـ Graph

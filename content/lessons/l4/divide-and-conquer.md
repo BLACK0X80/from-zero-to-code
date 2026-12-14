@@ -552,3 +552,10 @@ True
 {{< grandma >}}
 زي ما تقسّم شغل البيت على الولاد. كل واحد ياخد حاجة، وكل واحد يخلصها، وبعدها تجمعوا. لو واحد أخد كل حاجة، مفيش فايدة من التقسيم.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Algorithms — Princeton](https://algs4.cs.princeton.edu/) — الخوارزميات والـ Graph
+- [Mathematics for Computer Science — MIT OCW](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/) — منطق وإثبات ومجموعات

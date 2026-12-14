@@ -434,3 +434,10 @@ print(shortest_path(graph, "D", "A"))
 {{< grandma >}}
 زي ما تقول «أنا أعرف فلان، وفلان يعرف فلان». الناس نقاط، والمعرفة خطوط. لو عايز تعرف إذا كان اثنين يعرفوا بعض بشكل غير مباشر، بتمشي على الخطوط. ده Graph.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [OpenDSA — Virginia Tech](https://opendsa-server.cs.vt.edu/) — هياكل البيانات بالتفصيل
+- [Mathematics for Computer Science — MIT OCW](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/) — منطق وإثبات ومجموعات

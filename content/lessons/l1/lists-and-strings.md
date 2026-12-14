@@ -364,3 +364,10 @@ unique_names = list(dict.fromkeys(names))
 {{< grandma >}}
 القائمة زي قايمة مشتريات. بتزيد فيها وتمسح منها. النص زي كلمة مكتوبة بقلم على ورق، لو عايز تغيّر حرف لازم تشطب وتكتب من جديد.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Python Documentation](https://docs.python.org/3/) — مرجع بايثون الرسمي
+- [OpenDSA — Virginia Tech](https://opendsa-server.cs.vt.edu/) — هياكل البيانات بالتفصيل

@@ -454,3 +454,10 @@ print(find_cycle_start(cyclic).value)
 {{< grandma >}}
 زي ما تقول «رايح لفلان اللي جنب فلان اللي جنب فلان». كل واحد عارف اللي جنبه بس. عايز توصل للأخير؟ لازم تسأل واحد ورا التاني.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [VisuAlgo — NUS](https://visualgo.net/) — تشغيل الهياكل خطوة بخطوة
+- [OpenDSA — Virginia Tech](https://opendsa-server.cs.vt.edu/) — هياكل البيانات بالتفصيل

@@ -480,3 +480,10 @@ same True
 {{< grandma >}}
 زي ما في البيت فيه أب بيدير المصاريف والأوض. مش كل واحد بيصرف من الجيب على مزاجه، في واحد بيظبط الحسابات. نظام التشغيل هو الأب ده، بيظبط من ياخد إيه وامتى.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Operating Systems: Three Easy Pieces](https://pages.cs.wisc.edu/~remzi/OSTEP/) — نظم التشغيل والذاكرة والـ Threads
+- [Computer Architecture — Hennessy & Patterson](https://www.elsevier.com/books/computer-architecture/hennessy/978-0-12-811905-1) — معمارية الكمبيوتر

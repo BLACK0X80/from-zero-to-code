@@ -468,3 +468,10 @@ print(deque.pop_front(), deque.pop_back(), deque.items())
 {{< grandma >}}
 زي ما تقف في طابور المخبز. مش مهم إنت مستعجل قد إيه، اللي قبلك بياخد الأول. الترتيب هو العدل.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [VisuAlgo — NUS](https://visualgo.net/) — تشغيل الهياكل خطوة بخطوة
+- [OpenDSA — Virginia Tech](https://opendsa-server.cs.vt.edu/) — هياكل البيانات بالتفصيل

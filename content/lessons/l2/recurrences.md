@@ -365,3 +365,10 @@ T(n) = 2T(n-1) + 1
 {{< grandma >}}
 زي ما تقسم كيكة: كل مرة تقسم نص، بتاخد خطوة. لو عندك 8 قطع وعايز توصل لـ 1، محتاج 3 تقسيمات. لو 16، محتاج 4. الرقم مش بيكبر بسرعة، وده سر اللوغاريتم.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Mathematics for Computer Science — MIT OCW](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/) — منطق وإثبات ومجموعات
+- [Khan Academy — Math](https://www.khanacademy.org/math) — شرح رياضيات بالأمثلة

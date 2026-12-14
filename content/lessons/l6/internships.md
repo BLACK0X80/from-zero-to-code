@@ -614,3 +614,10 @@ new 4/8 {1: ['a'], 2: ['b'], 3: ['c'], 4: ['d']} weeks 4
 {{< grandma >}}
 زي ما تدوّر على شغل. مش بتروح تقول «عايز شغل». بتسأل، وبتتعرف على الناس، وبتوريهم إنك بتعرف تشتغل. التدريب كده: بتتعرف، وبعدها بيشوفوك.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Tech Interview Handbook](https://www.techinterviewhandbook.org/) — CV والمقابلات
+- [Cracking the Coding Interview](https://www.crackingthecodinginterview.com/) — أسئلة المقابلات

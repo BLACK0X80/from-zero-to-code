@@ -623,3 +623,10 @@ plt.show()
 {{< grandma >}}
 زي ما تعلم حد يطبخ بالمشاهدة. بيتفرج عليك مرة واتنين، وبعدها بيحاول. لو غلط، بتصحح. لو نجح، بيكرر. التعلم كده: تجربة وتصحيح.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [3Blue1Brown — Neural Networks](https://www.3blue1brown.com/topics/neural-networks) — الشبكات العصبية بالرسم
+- [scikit-learn User Guide](https://scikit-learn.org/stable/user_guide.html) — تطبيق عملي للـ ML

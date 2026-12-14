@@ -400,3 +400,11 @@ for start in [-2.5, 2.5, 0.1]:
 {{< grandma >}}
 زي ما بتظبط ماء الشاي: لو تقيل زوّد ماء، لو خفيف زوّد شاي. كل مرة بتعدّل شوية، لحد ما يبقى مظبوط. مش بتحط كل السكر مرة واحدة.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [3Blue1Brown — Calculus](https://www.3blue1brown.com/topics/calculus) — المشتقات بالرسم
+- [3Blue1Brown — Neural Networks](https://www.3blue1brown.com/topics/neural-networks) — الشبكات العصبية بالرسم
+- [scikit-learn User Guide](https://scikit-learn.org/stable/user_guide.html) — تطبيق عملي للـ ML

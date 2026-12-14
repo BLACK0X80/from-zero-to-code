@@ -560,3 +560,10 @@ with open(path, encoding="utf-8") as handle:
 {{< grandma >}}
 زي ما تحط حاجاتك في الأوضة اللي إنت فيها. لو كل حاجة في مكان بعيد، هتلف كتير. لو قريبة، بتخلص بسرعة. الذاكرة كده: القريب سريع، والبعيد بطيء.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Operating Systems: Three Easy Pieces](https://pages.cs.wisc.edu/~remzi/OSTEP/) — نظم التشغيل والذاكرة والـ Threads
+- [Python Documentation](https://docs.python.org/3/) — مرجع بايثون الرسمي

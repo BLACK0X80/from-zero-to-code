@@ -370,3 +370,10 @@ print((3 * 5) % 7)
 {{< grandma >}}
 زي ما تقول «بعد 3 أيام من النهاردة» وإنت مش عارف الشهر فيه كام يوم. الحساب بيرجع للأساس، والباقي هو اللي يهم.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Mathematics for Computer Science — MIT OCW](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/) — منطق وإثبات ومجموعات
+- [CP-Algorithms](https://cp-algorithms.com/) — خوارزميات المسابقات

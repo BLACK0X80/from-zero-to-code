@@ -603,3 +603,10 @@ print(week.overlaps())
 {{< grandma >}}
 زي ما واحد يبني بيت لوحده. بيقدر، بس بياخد سنين، ولو تعب، البيت يقف. اللي بيبني مع ناس، البيت بيخلص أسرع، وكل واحد بيعرف جزء. متخليش كل حاجة على كتفك.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Operating Systems: Three Easy Pieces](https://pages.cs.wisc.edu/~remzi/OSTEP/) — نظم التشغيل والذاكرة والـ Threads
+- [Computer Architecture — Hennessy & Patterson](https://www.elsevier.com/books/computer-architecture/hennessy/978-0-12-811905-1) — معمارية الكمبيوتر

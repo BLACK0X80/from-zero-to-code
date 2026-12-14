@@ -553,3 +553,10 @@ RecursionError: maximum recursion depth exceeded
 {{< grandma >}}
 زي ما تسأل «أكبر من 50 ولا أصغر؟» في لعبة تخمين الرقم. كل سؤال بيقصّ النص. لو لعبتها بذكاء، بتوصل في 7 أسئلة من 100 رقم.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [VisuAlgo — NUS](https://visualgo.net/) — تشغيل الهياكل خطوة بخطوة
+- [OpenDSA — Virginia Tech](https://opendsa-server.cs.vt.edu/) — هياكل البيانات بالتفصيل

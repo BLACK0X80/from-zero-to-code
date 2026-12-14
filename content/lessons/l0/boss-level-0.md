@@ -157,3 +157,10 @@ else:
     )
     print("تم")
 ```
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [CS50 — Harvard](https://cs50.harvard.edu/x/) — مقدمة البرمجة والخوارزميات
+- [Python Documentation](https://docs.python.org/3/) — مرجع بايثون الرسمي

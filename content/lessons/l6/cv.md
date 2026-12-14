@@ -618,3 +618,10 @@ collect_impressions(views)
 {{< grandma >}}
 زي ما تقدم نفسك لحد أول مرة. مش بتحكي كل حاجة عنك. بتقول أهم حاجة، وبس. الـ CV كده: أهم حاجة، في أول صفحة.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Tech Interview Handbook](https://www.techinterviewhandbook.org/) — CV والمقابلات
+- [Cracking the Coding Interview](https://www.crackingthecodinginterview.com/) — أسئلة المقابلات

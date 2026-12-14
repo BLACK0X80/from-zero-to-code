@@ -646,3 +646,10 @@ file now: version 2
 {{< grandma >}}
 زي ما تحفظ صور الأولاد في ألبوم، وكل صورة ليها تاريخ. لو عايز تشوف صورة زمان، بتلاقيها. Git ألبوم شغلك، بس بيحفظ كل تعديل.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Pro Git](https://git-scm.com/book/en/v2) — Git من الأول
+- [GitHub Docs](https://docs.github.com/en) — GitHub والـ PRs

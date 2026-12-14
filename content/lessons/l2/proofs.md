@@ -389,3 +389,10 @@ print(len(failures))
 {{< grandma >}}
 زي ما الدكتور بيقولك الدوا بيشتغل. لو واحد جرّبه واتحسن، ده مش دليل. الدليل هو التجربة اللي بتشمل ألف واحد، والنتائج بتتكتب.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Mathematics for Computer Science — MIT OCW](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/) — منطق وإثبات ومجموعات
+- [Khan Academy — Math](https://www.khanacademy.org/math) — شرح رياضيات بالأمثلة

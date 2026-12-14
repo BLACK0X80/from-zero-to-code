@@ -270,3 +270,9 @@ print("النتيجة:", round(descend(12), 4))
 1. زوّد الجزء التاني لماكينتين بس، وقارن النتيجة.
 2. خد دالة `L(w) = w⁴ − 3w²` وابحث عن قيم `w` اللي ليها قاعين، وجرب Gradient Descent من 3 نقط بداية مختلفة.
 3. أثبت إن `P(A|B) + P(not A|B) = 1`، واشرح ليه ده مش صحيح لو خلطت مع `P(B|A)`.
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Mathematics for Computer Science — MIT OCW](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/) — منطق وإثبات ومجموعات

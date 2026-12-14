@@ -355,3 +355,10 @@ for name, grade in sorted(students.items(), key=lambda pair: pair[1], reverse=Tr
 {{< grandma >}}
 القاموس زي دفتر التليفونات: بتدور على الاسم، تلاقي الرقم. المجموعة زي علبة الأدوية اللي فيها كل نوع حبة واحدة، لو حطيت نفس النوع تاني مش هيتكرر.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Python Documentation](https://docs.python.org/3/) — مرجع بايثون الرسمي
+- [OpenDSA — Virginia Tech](https://opendsa-server.cs.vt.edu/) — هياكل البيانات بالتفصيل

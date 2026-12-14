@@ -543,3 +543,10 @@ long count_above(int *data, int size, int threshold) {
 {{< grandma >}}
 زي ما تجهز أكل لضيوف. مش بتخلص طبق قبل ما تبدأ التاني. بتسلق المكرونة وإنت بتعمل الصلصة وإنت بتشوي. كل حاجة بتتعمل في نفس الوقت، والأكل بيخلص أسرع.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Computer Architecture — Hennessy & Patterson](https://www.elsevier.com/books/computer-architecture/hennessy/978-0-12-811905-1) — معمارية الكمبيوتر
+- [CS50 — Harvard](https://cs50.harvard.edu/x/) — مقدمة البرمجة والخوارزميات

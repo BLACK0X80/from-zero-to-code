@@ -616,3 +616,10 @@ pbkdf2 200k guesses in 1s 11
 {{< grandma >}}
 زي ما تخبّي مفتاح البيت. مش بتحطه تحت السجادة، لأن أي حد هيلاقيه. بتحطه في مكان محدش يعرفه، وبتقول للي محتاج بس. السر كده: مش في مكان ظاهر.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [OWASP Top 10](https://owasp.org/www-project-top-ten/) — أشهر ثغرات الويب
+- [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) — حلول عملية للثغرات

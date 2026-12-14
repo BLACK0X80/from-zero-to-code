@@ -368,3 +368,10 @@ print(5 and 3)
 {{< grandma >}}
 زي ما تقول «هدخل لو معايا فلوس **و** المواصلات موجودة». لو مش دخلت، يبقى إما الفلوس مش موجودة **أو** المواصلات مش موجودة. مش الاتنين بالضرورة.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Mathematics for Computer Science — MIT OCW](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/) — منطق وإثبات ومجموعات
+- [Khan Academy — Math](https://www.khanacademy.org/math) — شرح رياضيات بالأمثلة

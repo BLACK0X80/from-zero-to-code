@@ -361,3 +361,10 @@ print(count_files(tree))
 {{< grandma >}}
 زي ما تسأل جارك عن رقم شقة حد، وهو يسأل جاره، وهكذا. لازم يكون فيه واحد يعرف الإجابة، وإلا الكل هيفضل يسأل ومحدش هيرد.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Python Documentation](https://docs.python.org/3/) — مرجع بايثون الرسمي
+- [OpenDSA — Virginia Tech](https://opendsa-server.cs.vt.edu/) — هياكل البيانات بالتفصيل

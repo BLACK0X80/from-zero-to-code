@@ -367,3 +367,10 @@ print(round(matches / trials, 4))
 {{< grandma >}}
 زي ما تقول «احتمال المطر النهاردة 70%». معناه إن من كل 10 أيام شبه النهاردة، 7 بيمطروا. مش معناه إن فيه 7 سحابات.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Khan Academy — Math](https://www.khanacademy.org/math) — شرح رياضيات بالأمثلة
+- [Mathematics for Computer Science — MIT OCW](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/) — منطق وإثبات ومجموعات

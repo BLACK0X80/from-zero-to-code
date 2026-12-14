@@ -560,3 +560,10 @@ after invalid transfer
 {{< grandma >}}
 زي ما تسجل حسابك في كشكول. لو الكشكول مليان، بتحتاج فهرس عشان تلاقي حاجة. الفهرس بيسرّع البحث، بس بيخلي الكتابة أبطأ، لأنك لازم تكتب في الفهرس كمان.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [PostgreSQL Documentation](https://www.postgresql.org/docs/current/) — مرجع SQL
+- [SQLite Documentation](https://www.sqlite.org/docs.html) — SQL خفيف للتجريب

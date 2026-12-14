@@ -524,3 +524,10 @@ second 304 abc123 0
 {{< grandma >}}
 زي ما تروح لمكتب بريد تسأل عن رسالة. بتدي اسمك، والموظف بيدور في الدفتر. لو موجودة، بيسلمها. لو مش موجودة، بيقولك «مفيش». الرقم اللي بيرجعه هو الـ Status Code.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [MDN — HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP) — مرجع HTTP
+- [Computer Networking: A Top-Down Approach](https://gaia.cs.umass.edu/kurose_ross/) — الشبكات وHTTP وDNS

@@ -636,3 +636,11 @@ speedup 2.2
 {{< grandma >}}
 زي ما تروح لخياط وتقول له «عايز قميص». هو بياخد مقاسك ويقص. لو قلت له «عايز قميص بس من غير ما تقص»، هيتلخبط. الطلب الواضح بيسهّل الشغل.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [PostgreSQL Documentation](https://www.postgresql.org/docs/current/) — مرجع SQL
+- [Use The Index, Luke!](https://use-the-index-luke.com/) — الفهارس وأداء الاستعلامات
+- [SQLite Documentation](https://www.sqlite.org/docs.html) — SQL خفيف للتجريب

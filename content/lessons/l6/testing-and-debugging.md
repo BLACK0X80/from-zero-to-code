@@ -667,3 +667,10 @@ git bisect bad 41692dcbaaa1ea4c3a351ccc1a05763ebab955fc
 {{< grandma >}}
 زي ما تتأكد الباب مقفول قبل ما تنام. مش بتفتحه وتقفله كل شوية، بس بتتأكد. الاختبار كده: تأكد إن اللي مهم شغال.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Google Engineering Practices](https://google.github.io/eng-practices/) — مراجعة الكود
+- [Python Documentation](https://docs.python.org/3/) — مرجع بايثون الرسمي

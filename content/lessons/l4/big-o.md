@@ -477,3 +477,10 @@ def zero_sum_set(numbers):
 {{< grandma >}}
 زي ما تعزم ناس على العشا. لو كل واحد عايز طبق، التكلفة بتزيد مع العدد. لو كل واحد عايز ياكل مع كل واحد تاني، التكلفة بتزيد بشكل مرعب. أول ما العدد يكبر، الحسبة التانية بتفلسك.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Mathematics for Computer Science — MIT OCW](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/) — منطق وإثبات ومجموعات
+- [Algorithms — Princeton](https://algs4.cs.princeton.edu/) — الخوارزميات والـ Graph

@@ -353,3 +353,10 @@ print(round(correlation(sales, ice_cream), 4))
 {{< grandma >}}
 زي ما تقول «أنا مشيت في الشارع في المتوسط ساعة». ممكن تكون مشيت ساعة كاملة، أو رحت ورجعت 10 مرات. المتوسط بيديك رقم، مش حكاية.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Khan Academy — Math](https://www.khanacademy.org/math) — شرح رياضيات بالأمثلة
+- [scikit-learn User Guide](https://scikit-learn.org/stable/user_guide.html) — تطبيق عملي للـ ML

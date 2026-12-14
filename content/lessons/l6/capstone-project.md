@@ -759,3 +759,11 @@ except Exception as error:
 {{< grandma >}}
 زي ما تخيط قميص. بتخلصه، وبعدها بتلبسه. لو سيبت الخياطة في النص، مفيش قميص. المشروع كده: خلّصه، وانشره.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [The Twelve-Factor App](https://12factor.net/) — إعداد ونشر التطبيقات
+- [SQLite Documentation](https://www.sqlite.org/docs.html) — SQL خفيف للتجريب
+- [Google Engineering Practices](https://google.github.io/eng-practices/) — مراجعة الكود

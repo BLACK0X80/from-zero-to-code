@@ -637,3 +637,11 @@ result: خلصنا في الموعد بدون تكرار شغل
 {{< grandma >}}
 زي ما تروح لخياط وتقول له إيه مقاسك. لو قلت «مش عارف»، هيقيس. لو قلت «عايز قميص»، هيشوف موديل. الانترفيو كده: وضّح، والناس بتساعدك.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Cracking the Coding Interview](https://www.crackingthecodinginterview.com/) — أسئلة المقابلات
+- [Tech Interview Handbook](https://www.techinterviewhandbook.org/) — CV والمقابلات
+- [STAR Method — The Muse](https://www.themuse.com/advice/star-interview-method) — طريقة STAR في الإجابة

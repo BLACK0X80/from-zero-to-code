@@ -397,3 +397,10 @@ comedy_1 0.0192
 {{< grandma >}}
 زي ما تقول «الطريق ده شمال شوية وجنوب شوية». المتجه بيوصف الاتجاه والمسافة. لو طريقين في نفس الاتجاه، هما متشابهين حتى لو واحد أطول.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [3Blue1Brown — Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra) — المتجهات والمصفوفات بالرسم
+- [Khan Academy — Math](https://www.khanacademy.org/math) — شرح رياضيات بالأمثلة

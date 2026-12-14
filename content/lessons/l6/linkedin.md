@@ -582,3 +582,10 @@ for day, kind, label in engagement_plan(date(2026, 12, 14)):
 {{< grandma >}}
 زي ما تحط لافتة على باب البيت. مكتوب عليها اسمك، وعايز إيه. لو مفيش لافتة، الناس بتدق الباب بالغلط، أو مابتدقش خالص.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Tech Interview Handbook](https://www.techinterviewhandbook.org/) — CV والمقابلات
+- [Cracking the Coding Interview](https://www.crackingthecodinginterview.com/) — أسئلة المقابلات

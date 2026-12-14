@@ -329,3 +329,10 @@ for n in [2, 10, 100, 1024, 10 ** 6]:
 {{< grandma >}}
 زي ما بتقسم فلوس على ولادك: لو عندك 1000 جنيه وبتقسمهم على 2 كل يوم، هتوصل لجنيه واحد في 10 أيام. اللوغاريتم بيقولك كام يوم، مش كام جنيه.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Khan Academy — Math](https://www.khanacademy.org/math) — شرح رياضيات بالأمثلة
+- [Mathematics for Computer Science — MIT OCW](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/) — منطق وإثبات ومجموعات

@@ -607,3 +607,10 @@ improvement 18.6 %
 {{< grandma >}}
 زي ما تدور على عنوان في مدينة كبيرة. تلاقيه صعب. لو حد قالك العنوان، بتتأكد بسهولة. الغريب إن محدش عارف إذا كان لازم تدور كتير، أو دايماً فيه طريقة سريعة. ده السؤال اللي بيحير علماء الكمبيوتر من سنين.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Mathematics for Computer Science — MIT OCW](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/) — منطق وإثبات ومجموعات
+- [Algorithms — Princeton](https://algs4.cs.princeton.edu/) — الخوارزميات والـ Graph

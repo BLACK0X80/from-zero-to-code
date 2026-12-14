@@ -345,3 +345,10 @@ subsets += [subset + [item] for subset in subsets]
 {{< grandma >}}
 زي ما تحط في سلة الفواكه: لو حطيت تفاحة وتفاحة، بتفضل تفاحة واحدة في القايمة. السلة مش بتعدّ، هي بتجمع.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Mathematics for Computer Science — MIT OCW](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/) — منطق وإثبات ومجموعات
+- [Khan Academy — Math](https://www.khanacademy.org/math) — شرح رياضيات بالأمثلة

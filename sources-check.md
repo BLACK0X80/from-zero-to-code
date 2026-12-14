@@ -1,6 +1,6 @@
 # سجل التحقق من المراجع
 
-التحقق اتعمل بتاريخ 2026-12-12 من بيئة التطوير المحلية باستخدام طلب HTTP مباشر.
+التحقق اتعمل بتاريخ 2026-12-14 من بيئة التطوير المحلية باستخدام طلب HTTP مباشر. القايمة كلها اتفحصت تاني في اليوم ده، والنتايج تحت هي من الفحص التاني.
 
 كل الروابط اتفحصت بحالة الرد الحقيقية. الرخصة اتاخدت من صفحة المصدر نفسه لما كانت مذكورة، واللي مش ظاهر فيها مكتوب عنده «راجع الرخصة من الموقع».
 
@@ -31,10 +31,19 @@
 | 23 | https://codeforces.com/ | 200 | راجع الرخصة من الموقع |
 | 24 | https://icpc.global/ | 200 | راجع الرخصة من الموقع |
 | 25 | https://cses.fi/problemset/ | 200 | راجع الرخصة من الموقع |
+| 26 | https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/ | 200 | CC BY-NC-SA 4.0 |
+| 27 | https://www.khanacademy.org/math | 200 | راجع الرخصة من الموقع |
+| 28 | https://www.3blue1brown.com/topics/calculus | 200 | راجع الرخصة من الموقع |
+| 29 | https://www.3blue1brown.com/topics/linear-algebra | 200 | راجع الرخصة من الموقع |
+| 30 | https://docs.python.org/3/ | 200 | Python Software Foundation License Version 2 |
+| 31 | https://google.github.io/eng-practices/ | 200 | راجع الرخصة من الموقع |
+| 32 | https://12factor.net/ | 200 | راجع الرخصة من الموقع |
 
 ## تصحيح اتاخد في التحقق
 
 - الرابط القديم للنسخة العربية من Pro Git كان `https://git-scm.com/book/ar/v2` وبيرجع **404**. استبدلناه بالنسخة الإنجليزية `https://git-scm.com/book/en/v2` اللي بترجع 200.
+- رخصة MIT OCW (رقم 26) اتقرت من الـ JSON اللي في صفحة الكورس نفسه (`"license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"`).
+- رخصة Python Docs (رقم 30) مكتوبة في فوتر الصفحة: «This page is licensed under the Python Software Foundation License Version 2».
 
 ## حدود التحقق
 

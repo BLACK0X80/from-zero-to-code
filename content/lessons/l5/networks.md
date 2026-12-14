@@ -497,3 +497,10 @@ round 3 seq 5.84 par 1.59 x 3.68 True
 {{< grandma >}}
 زي ما تبعت طرد. إنت بتحط الحاجة في كرتونة، والبريد بيحطها في عربية، والعربية بتسافر. كل واحد ليه شغل. لو الكرتونة اتقطعت في الطريق، البريد بيجبها تاني. UDP زي ما ترسل فلوس مع حد، مش مضمون يوصل، بس أسرع.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Computer Networking: A Top-Down Approach](https://gaia.cs.umass.edu/kurose_ross/) — الشبكات وHTTP وDNS
+- [MDN — HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP) — مرجع HTTP

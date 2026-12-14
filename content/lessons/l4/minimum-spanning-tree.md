@@ -526,3 +526,10 @@ print(kruskal_without(nodes, edges, {"A", "B"}))
 {{< grandma >}}
 زي ما توصل كل الأوض بالبيت بماس كهربا. مش بتعمل خط لكل أوضة من كل أوضة، بتوصلهم بسلك واحد بيعدّي على الكل، وبأقل طول. ده الـ MST بالظبط.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [CP-Algorithms](https://cp-algorithms.com/) — خوارزميات المسابقات
+- [Algorithms — Princeton](https://algs4.cs.princeton.edu/) — الخوارزميات والـ Graph

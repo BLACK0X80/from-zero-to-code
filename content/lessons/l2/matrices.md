@@ -419,3 +419,10 @@ print(rotate_4_times((3, 5)))
 {{< grandma >}}
 زي ما تعمل جدول ضرب: كل خانة نتيجة صف × عمود. المصفوفة نفس الفكرة، بس الأرقام بتمثل تحويلات، مش كميات.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [3Blue1Brown — Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra) — المتجهات والمصفوفات بالرسم
+- [Khan Academy — Math](https://www.khanacademy.org/math) — شرح رياضيات بالأمثلة

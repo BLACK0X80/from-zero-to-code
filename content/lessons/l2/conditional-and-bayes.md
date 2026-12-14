@@ -309,3 +309,10 @@ print(round(spam, 4))
 {{< grandma >}}
 زي ما الدكتور يقولك «التحليل طلع حاجة بسيطة، بس عايزين نتأكد». ممكن التحليل يطلع إشارة، والدكتور يعرف إن الإشارة دي بتحصل كتير لوحدها، فمش بيقلق على طول.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Khan Academy — Math](https://www.khanacademy.org/math) — شرح رياضيات بالأمثلة
+- [Mathematics for Computer Science — MIT OCW](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/) — منطق وإثبات ومجموعات

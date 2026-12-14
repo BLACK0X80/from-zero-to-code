@@ -356,3 +356,10 @@ print(pascal_row(6))
 {{< grandma >}}
 زي ما تختار 3 فواكه من سلة فيها 5. السلة فيها كام طريقة تطلع 3؟ الفرق بين تفاحة وبرتقانة وموزة، وتفاحة وموزة وبرتقانة، مش فرق، هي نفس التلاتة.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [Mathematics for Computer Science — MIT OCW](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/) — منطق وإثبات ومجموعات
+- [Khan Academy — Math](https://www.khanacademy.org/math) — شرح رياضيات بالأمثلة

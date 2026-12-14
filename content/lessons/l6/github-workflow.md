@@ -560,3 +560,10 @@ for title, body, files, lines in cases:
 {{< grandma >}}
 زي ما تدي أكل لحد يقوله إيه رأيه قبل ما تقدمه للضيوف. لو قال «الملح زيادة»، بتظبط. لو قال «تمام»، بتقدم. المراجعة كده.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [GitHub Docs](https://docs.github.com/en) — GitHub والـ PRs
+- [Google Engineering Practices](https://google.github.io/eng-practices/) — مراجعة الكود

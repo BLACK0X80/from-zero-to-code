@@ -33,6 +33,33 @@
 - الرخصة: راجع الرخصة من الموقع
 - مناسب لـ: الترتيب، شجرة البحث الثنائية، الـ Heap، المرور على الـ Graph
 
+## رياضيات ومهارات أساسية
+
+### Mathematics for Computer Science — MIT OCW (6.042J)
+- الرابط: https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/
+- الرخصة: CC BY-NC-SA 4.0
+- مناسب لـ: المنطق، الإثبات، المجموعات، العلاقات، الاستقراء، المعادلات التكرارية
+
+### Khan Academy — Math
+- الرابط: https://www.khanacademy.org/math
+- الرخصة: راجع الرخصة من الموقع
+- مناسب لـ: الكسور والنسب، الأسس واللوغاريتمات، الاحتمال، الإحصاء
+
+### 3Blue1Brown — Calculus
+- الرابط: https://www.3blue1brown.com/topics/calculus
+- الرخصة: راجع الرخصة من الموقع
+- مناسب لـ: النهايات والمشتقات، Gradient Descent
+
+### 3Blue1Brown — Linear Algebra
+- الرابط: https://www.3blue1brown.com/topics/linear-algebra
+- الرخصة: راجع الرخصة من الموقع
+- مناسب لـ: المتجهات، المصفوفات، التحويلات
+
+### Python Documentation
+- الرابط: https://docs.python.org/3/
+- الرخصة: Python Software Foundation License Version 2
+- مناسب لـ: كل دروس بايثون في L0 وL1، وقراءة رسائل الخطأ
+
 ## الأنظمة والشبكات
 
 ### Operating Systems: Three Easy Pieces
@@ -112,6 +139,18 @@
 - الرابط: https://linuxcommand.org/tlcl.php
 - الرخصة: CC BY-NC-ND 3.0
 - مناسب لـ: لينكس
+
+## هندسة برمجيات
+
+### Google Engineering Practices
+- الرابط: https://google.github.io/eng-practices/
+- الرخصة: راجع الرخصة من الموقع
+- مناسب لـ: مراجعة الكود، طريقة العمل على GitHub، الاختبار
+
+### The Twelve-Factor App
+- الرابط: https://12factor.net/
+- الرخصة: راجع الرخصة من الموقع
+- مناسب لـ: مشروع التخرج، النشر، إعدادات البيئة
 
 ## مقابلات وتوظيف
 

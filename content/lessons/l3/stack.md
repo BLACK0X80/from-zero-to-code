@@ -464,3 +464,10 @@ print(stack.pop(), "min", stack.get_min())
 {{< grandma >}}
 زي ما تكوّم أطباق بعد الغسيل. آخر طبق حطيتيه هو أول واحد هتاخديه. مش بتحاولي تسحبي من النص، ده هيكسر كل حاجة.
 {{< /grandma >}}
+
+## للاستزادة
+
+روابط عامة للتوسع، مش مصادر نقل منها الدرس.
+
+- [VisuAlgo — NUS](https://visualgo.net/) — تشغيل الهياكل خطوة بخطوة
+- [OpenDSA — Virginia Tech](https://opendsa-server.cs.vt.edu/) — هياكل البيانات بالتفصيل
