@@ -161,6 +161,104 @@ show_table("(not A) and (not B)", lambda a, b, c: (not a) and (not b))
 
 **تحدي:** عندك 3 شروط: السن 18+، عنده بطاقة، أو معاه تصريح موقّع. اكتب الشرط بأوضح صورة ممكنة، وبعدين نفيه.
 
+{{< solution >}}
+
+**سهل:** جدول الصدق لـ `A XOR B`: النتيجة `True` لما القيمتين مختلفتين بس.
+
+| A | B | A XOR B |
+|---|---|---|
+| True | True | False |
+| True | False | True |
+| False | True | True |
+| False | False | False |
+
+```python
+import itertools
+
+for a, b in itertools.product([True, False], repeat=2):
+    print(a, b, a != b)
+```
+
+الناتج `True True False`، `True False True`، `False True True`، `False False False`.
+
+في بايثون مفيش معامل `xor` مباشر للأقواس المنطقية، فأشهر طريقة `a != b`. فيه طريقة تانية `a ^ b` ودي بتشتغل على الأعداد الصحيحة (`True` و`False` هما `1` و`0`)، فبتدي `1`/`0` مش `True`/`False`. الفرق بيفرق في الطباعة.
+
+`XOR` مهمة في الشغل: بتستخدم في التشفير (بتشفر وتفك بنفس المفتاح)، وفي كشف الغلط (checksum)، وفي تبديل قيمتين من غير متغير مؤقت.
+
+**متوسط:** قانون دي مورجان: `not (A or B) = (not A) and (not B)`، و`not (A and B) = (not A) or (not B)`.
+
+عندك `not (not A or not B)`. نطبّق القانون الأول:
+
+```text
+not (not A or not B) = (not not A) and (not not B)
+                     = A and B
+```
+
+فالتعبير بيساوي `A and B`.
+
+```python
+import itertools
+
+values = [True, False]
+for a, b in itertools.product(values, repeat=2):
+    left = not (not a or not b)
+    right = a and b
+    print(a, b, left, right, left == right)
+```
+
+كل الأربع حالات طلعت `True`، يعني التعبيرين متكافئين.
+
+الخطوة اللي بتلخبط الناس هي `not not A`. النفي المزدوج بيرجع القيمة الأصلية، لأن `not True = False` و`not False = True`، فلو نفيت مرتين رجعت لما بدأت.
+
+دي مش حيلة رياضية بس. `if not (not is_valid or not is_ready)` في الكود بتتحول لـ `if is_valid and is_ready`، وده أوضح بكتير للقارئ.
+
+**تحدي:** الشرط: السن 18+ **و** (عنده بطاقة **أو** معاه تصريح موقّع).
+
+```python
+def can_enter(age, has_card, has_permit):
+    return age >= 18 and (has_card or has_permit)
+```
+
+الأقواس حول `has_card or has_permit` ضرورية. من غيرها، الأسبقية بتخلي `and` تتنفذ الأول، والشرط بيبقى:
+
+```text
+(age >= 18 and has_card) or has_permit
+```
+
+وده معناه إن طفل عنده تصريح يدخل، وده مش المطلوب.
+
+النفي:
+
+```python
+def cannot_enter(age, has_card, has_permit):
+    return age < 18 or (not has_card and not has_permit)
+```
+
+طبقنا دي مورجان على الشرط الأصلي: نفي `A and B` بيبقى `not A or not B`، ونفي `(C or D)` بيبقى `not C and not D`.
+
+```python
+import itertools
+
+cases = list(itertools.product([16, 20], [True, False], [True, False]))
+for age, card, permit in cases:
+    allowed = can_enter(age, card, permit)
+    denied = cannot_enter(age, card, permit)
+    print(age, card, permit, allowed, denied, allowed != denied)
+```
+
+العمود الأخير كله `True`، يعني الشرطين دايماً متعاكسين ومفيش حالة فاضلة بينهم.
+
+بس فيه صيغة أنضف للنفي:
+
+```python
+def cannot_enter(age, has_card, has_permit):
+    return not can_enter(age, has_card, has_permit)
+```
+
+دي أبسط وأأمن، لأنها مش بتكرر المنطق. لو غيّرت شرط الدخول بعدين، النفي بيتحدث لوحده. لما تكتب النفي بإيدك، لازم تفتكر تحدّثه في المكانين، وده مصدر باجات حقيقي.
+
+{{< /solution >}}
+
 ## جرّب بنفسك
 
 {{< game name="logic-gates" title="جرّب البوابات المنطقية" >}}

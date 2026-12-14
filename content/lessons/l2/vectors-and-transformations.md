@@ -173,6 +173,132 @@ for name, score in sorted(scores.items(), key=lambda x: -x[1]):
 
 **تحدي:** اكتب دالة بتعمل تصويت (Recommendation) بناءً على متوسط متجهات الأفلام اللي المستخدم عجبته.
 
+{{< solution >}}
+
+**سهل:** الطول بـ Pythagorean: `√(3² + 4²) = √25 = 5`. والضرب النقطي `(∂, ∂) = 3×1 + 4×0 = 3`.
+
+```python
+import math
+
+
+def length(vector):
+    return math.sqrt(sum(component ** 2 for component in vector))
+
+
+def dot(left, right):
+    return sum(a * b for a, b in zip(left, right))
+
+
+first = (3, 4)
+second = (1, 0)
+
+print(length(first))
+print(length(second))
+print(dot(first, second))
+```
+
+الناتج `5.0` و`1.0` و`3`.
+
+تحقق يدوي: `(3,4)` طوله 5 (مثلث 3-4-5 الشهير)، و`(1,0)` طوله 1 (متجه وحدة)، والضرب النقطي `3×1 + 4×0 = 3`.
+
+الضرب النقطي بمعنى هندسي: طول الأول × طول التاني × جيب تمام الزاوية بينهم. هنا `5 × 1 × cos(θ) = 3`، يعني `cos(θ) = 0.6`، والزاوية حوالي 53 درجة.
+
+**متوسط:** التشابه بـ Cosine بيقيس الزاوية بين المتجهات، مش المسافة بينهم.
+
+```python
+import math
+
+
+def cosine_similarity(first, second):
+    dot_product = sum(a * b for a, b in zip(first, second))
+    norm_first = math.sqrt(sum(a ** 2 for a in first))
+    norm_second = math.sqrt(sum(b ** 2 for b in second))
+    return dot_product / (norm_first * norm_second)
+
+
+sentences = {
+    "s1": [1, 0, 0, 0],
+    "s2": [0.9, 0.1, 0, 0],
+    "s3": [0, 1, 0, 0],
+    "s4": [0.4, 0.4, 0.2, 0],
+    "s5": [0, 0, 1, 0],
+}
+
+query = [1, 0, 0, 0]
+
+for name, vector in sentences.items():
+    print(name, round(cosine_similarity(query, vector), 4))
+```
+
+الناتج:
+```text
+s1 1.0
+s2 0.9939
+s3 0.0
+s4 0.6667
+s5 0.0
+```
+
+الترتيب المنطقي: `s1` مطابقة تامة (1.0)، بعدها `s2` قريبة جداً (0.99)، بعدها `s4` متوسطة (0.67)، و`s3` و`s5` مالهمش علاقة (0).
+
+الفرق المهم بين Cosine وEuclidean: لو `s2` طوله أصغر بكتير (`[0.09, 0.01, 0, 0]`)، الـ Cosine هيفضل `0.9939`، لأن الزاوية هي هي. لكن المسافة Euclidean هتبقى كبيرة. Cosine بتقيس **الاتجاه** مش **المقدار**، وده اللي بيخليها مناسبة للنصوص، لأن النص الطويل والقصير بنفس الموضوع لازم يتشابهوا.
+
+**تحدي:** التوصية بمتوسط متجهات الأفلام اللي عجبته.
+
+```python
+movies = {
+    "action_1": [0.9, 0.1, 0.0, 0.0],
+    "action_2": [0.8, 0.2, 0.0, 0.0],
+    "comedy_1": [0.0, 0.1, 0.9, 0.0],
+    "drama_1": [0.0, 0.2, 0.0, 0.9],
+    "action_comedy": [0.5, 0.1, 0.5, 0.0],
+}
+
+liked = ["action_1", "action_2"]
+
+profile = [0.0] * 4
+for name in liked:
+    for index, value in enumerate(movies[name]):
+        profile[index] += value
+profile = [value / len(liked) for value in profile]
+
+
+def cosine_similarity(first, second):
+    dot_product = sum(a * b for a, b in zip(first, second))
+    norm_first = math.sqrt(sum(a ** 2 for a in first))
+    norm_second = math.sqrt(sum(b ** 2 for b in second))
+    if norm_first == 0 or norm_second == 0:
+        return 0.0
+    return dot_product / (norm_first * norm_second)
+
+
+scores = []
+for name, vector in movies.items():
+    if name in liked:
+        continue
+    scores.append((round(cosine_similarity(profile, vector), 4), name))
+
+for score, name in sorted(scores, reverse=True):
+    print(name, score)
+```
+
+الناتج:
+```text
+action_comedy 0.7138
+drama_1 0.0377
+comedy_1 0.0192
+```
+
+البروفايل اتحسب كمتوسط `action_1` و`action_2` = `[0.85, 0.15, 0.0, 0.0]`. الأفلام المشابهة لده هي اللي فيها نسبة أكشن عالية. `action_comedy` فيها `[0.5, 0.1, 0.5, 0]`، فبتشبه البروفايل في بعد الأكشن، فطلعت الأول بـ 0.71.
+
+فيه تفصيلة مهمة: `action_comedy` فيها كوميدي 0.5، والبروفايل مالوش كوميدي خالص. ده بيخفّض التشابه من حوالي 0.96 (لو كانت أكشن خالص) لـ 0.71، قارنت: لو الفيلم كان `[0.9, 0.1, 0, 0]` (أكشن خالص)، التشابه بيطلع `0.998` مش `0.71`. البعد الزيادة في الكوميدي لوحده هو اللي نزّل الرقم.
+
+فيه مشكلة في الطريقة دي: لو المستخدم عجبته فيلم واحد بس، البروفايل بيبقى هو نفس الفيلم، والتوصيات هتبقى شبهه بشكل مبالغ فيه. ومفيش تنويع. الحلول الحقيقية بتضيف عوامل زي الشعبية والتنوع، ومابتستخدمش متوسط بسيط.
+
+كمان، لو المستخدم عنده أذواق متعارضة (أكشن ودراما في نفس الوقت)، المتوسط بيطلع متجه في النص مابيشبه حاجة، والتوصيات هتبقى ضعيفة. عشان كده الأنظمة الحقيقية بتستخدم عوامل متعددة (matrix factorization) مش متوسط واحد.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - أنظمة التوصية.

@@ -188,6 +188,90 @@ print(is_injective(lambda x: x, range(-5, 6)))
 
 **تحدي:** اكتب دالة بتاخد دالتين وترجع التركيب بتاعهم، وتستخدمها لبناء سلسلة تحويلات نصية (تنظيف، تحويل لحروف صغيرة، إزالة التكرار).
 
+{{< solution >}}
+
+**سهل:** `f(x) = 2x + 3`.
+
+```text
+f(0)  = 2×0 + 3 = 3
+f(5)  = 2×5 + 3 = 13
+f(-1) = 2×(-1) + 3 = 1
+```
+
+```python
+def f(x):
+    return 2 * x + 3
+
+
+print(f(0), f(5), f(-1))
+```
+
+الناتج `3 13 1`.
+
+**متوسط:** `f(x) = x³` واحد لواحد على الأعداد الحقيقية، لأن أي رقمين مختلفين ليهم مكعبين مختلفين. لو `a³ = b³`، يبقى `a³ - b³ = 0`، و`(a-b)(a²+ab+b²) = 0`. والتاني دايماً موجب (مش صفر)، فـ `a = b`.
+
+`f(x) = x²` مش واحد لواحد، لأن `f(2) = 4` و`f(-2) = 4`. رقمين مختلفين بيدو نفس الناتج.
+
+```python
+def is_injective(func, domain):
+    values = [func(x) for x in domain]
+    return len(set(values)) == len(domain)
+
+
+domain = list(range(-50, 51))
+print(is_injective(lambda x: x ** 3, domain))
+print(is_injective(lambda x: x ** 2, domain))
+print(len({x ** 2 for x in domain}))
+```
+
+الناتج `True` و`False` و`51`.
+
+الـ 51 مهمة: المجال فيه 101 رقم، لكن المربعات الفريدة 51 بس، لأن كل رقم موجب ليه توأم سالب بنفس المربع (`2² = (-2)²`)، و`0` لوحده.
+
+خد بالك: `x²` واحد لواحد لو حصرت المجال في الأعداد الموجبة بس. الدالة نفسها مش واحد لواحد على كل الأعداد، بس على `x ≥ 0` بتبقى كذلك. ده بيوضح إن "واحد لواحد" خاصية للدالة **مع مجالها**، مش للصيغة لوحدها.
+
+**تحدي:** التركيب: `(f ∘ g)(x) = f(g(x))`. الترتيب مهم، وتطبيق التحويلات بالترتيب بيعمل خط أنابيب.
+
+```python
+def compose(*functions):
+    def runner(value):
+        for function in functions:
+            value = function(value)
+        return value
+
+    return runner
+
+
+def clean(text):
+    return text.strip()
+
+
+def lower(text):
+    return text.lower()
+
+
+def remove_duplicates(text):
+    return "".join(dict.fromkeys(text))
+
+
+pipeline = compose(clean, lower, remove_duplicates)
+print(pipeline("  AABbCC  "))
+```
+
+الناتج `abc`.
+
+تتبع التحويلات: `"  AABbCC  "` -> `clean` -> `"AABbCC"` -> `lower` -> `"aabbcc"` -> `remove_duplicates` -> `"abc"`.
+
+`dict.fromkeys` بتحافظ على ترتيب أول ظهور، وده اللي بيخلي الناتج `"abc"` مش `"cab"`. لو استخدمت `set`، الترتيب هيبقى عشوائي.
+
+الترتيب مش اختياري. لو بدأت بـ `lower` قبل `clean`، النتيجة نفسها هنا، بس لو التحويلات فيها شرط (زي "اقطع أول 3 حروف")، الترتيب بيغيّر الناتج تماماً.
+
+ميزة `compose` دي إنك بتضيف أو تشيل خطوة من غير ما تعيد كتابة الدالة. لو عايز تحط خطوة "شيل الأرقام" بين `lower` و`remove_duplicates`، بتضيفها في `compose` وخلاص.
+
+فيه أكتر من تصميم: ممكن `compose` تشتغل من اليمين للشمال (`compose(f, g)(x) = f(g(x))`) زي الرياضيات، أو من الشمال لليمين زي الكود فوق. اختر واحدة واكتبها في التوثيق، لأن الخلط بينهم بيعمل باجات صامتة.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - الـ Pure Functions هي أساس الاختبار والتوازي.

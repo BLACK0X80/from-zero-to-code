@@ -214,6 +214,127 @@ print("عدد الأضلاع:", sum(g.degree(n) for n in g.nodes()) // 2)
 
 **تحدي:** اكتب دالة بتلاقي أقصر مسار بين عقدتين بـ BFS (بدون أوزان).
 
+{{< solution >}}
+
+**سهل:** ارسم 4 عقد: A، B، C، D. الأضلاع: A-B، B-C، C-A (مثلث)، وA-D، B-D.
+
+```text
+    D
+   / \
+  A---B
+   \ /
+    C
+```
+
+درجات العقد: A = 3 (متصل بـ B وC وD)، B = 3 (A وC وD)، C = 2 (A وB)، D = 2 (A وB).
+
+```python
+graph = {
+    "A": ["B", "C", "D"],
+    "B": ["A", "C", "D"],
+    "C": ["A", "B"],
+    "D": ["A", "B"],
+}
+
+for node, neighbors in graph.items():
+    print(node, len(neighbors))
+
+total = sum(len(neighbors) for neighbors in graph.values())
+print("مجموع الدرجات:", total, "عدد الأضلاع:", total // 2)
+```
+
+الناتج درجات `3 3 2 2`، والمجموع `10`، وعدد الأضلاع `5`.
+
+قانون مهم: مجموع الدرجات = ضعف عدد الأضلاع، لأن كل ضلع بيتحسب مرتين (من الطرفين). ده بيديك طريقة سريعة تتحقق بيها: لو جمعت الدرجات وطلع فردي، فيه غلطة في رسمك.
+
+الحساب: `3 + 3 + 2 + 2 = 10`، و`10 / 2 = 5` ضلع. مطابق.
+
+**متوسط:** الـ Graph بتبقى شجرة لو (1) متصلة (كل العقد متوصلة ببعض)، و(2) مفيش Cycle، و(3) عدد الأضلاع = عدد العقد − 1.
+
+```python
+def is_tree(graph):
+    nodes = set(graph)
+    for neighbors in graph.values():
+        nodes.update(neighbors)
+
+    if not nodes:
+        return False
+
+    start = next(iter(nodes))
+    seen = {start}
+    stack = [start]
+    while stack:
+        node = stack.pop()
+        for neighbor in graph.get(node, []):
+            if neighbor not in seen:
+                seen.add(neighbor)
+                stack.append(neighbor)
+
+    if seen != nodes:
+        return False
+
+    edges = sum(len(neighbors) for neighbors in graph.values()) // 2
+    return edges == len(nodes) - 1
+
+
+tree = {"A": ["B", "C"], "B": ["A", "D"], "C": ["A"], "D": ["B"]}
+cycle = {"A": ["B", "C"], "B": ["A", "C"], "C": ["A", "B"]}
+
+print(is_tree(tree))
+print(is_tree(cycle))
+```
+
+الناتج `True` و`False`.
+
+الـ tree فيها 4 عقد و3 أضلاع (`4 - 1 = 3`)، ومتصلة، فشجرة. الـ cycle فيها 4 عقد? لأ، 3 عقد و3 أضلاع، فعدد الأضلاع أكبر من `3 - 1 = 2`، وفيها دورة، فمش شجرة.
+
+شرط الاتصال لوحده مش كفاية. ممكن يكون عندك graph متصلة وفيها دورة، زي `A-B-C-A`. عدد الأضلاع بيكشف ده: أي graph متصلة فيها `n` عقد و`n` ضلع أو أكتر فيها دورة.
+
+**تحدي:** BFS بتلاقي أقصر مسار في graph من غير أوزان، لأنها بتستكشف طبقة طبقة.
+
+```python
+from collections import deque
+
+
+def shortest_path(graph, start, target):
+    queue = deque([(start, [start])])
+    visited = {start}
+
+    while queue:
+        node, path = queue.popleft()
+        if node == target:
+            return path
+        for neighbor in graph.get(node, []):
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append((neighbor, path + [neighbor]))
+
+    return None
+
+
+graph = {
+    "A": ["B", "C"],
+    "B": ["D"],
+    "C": ["D"],
+    "D": [],
+}
+
+print(shortest_path(graph, "A", "D"))
+print(shortest_path(graph, "D", "A"))
+```
+
+الناتج `['A', 'B', 'D']` و`None`.
+
+المسار `A -> D` ممكن يكون `A-B-D` أو `A-C-D`، والاتنين نفس الطول (2 أضلاع). BFS رجّعت `A-B-D` لأن `B` دخل الـ queue قبل `C` (ترتيب قائمة الجيران).
+
+`shortest_path(graph, "D", "A")` رجّعت `None` لأن الـ graph **موجهة** (directed): الضلع من A لـ D بس، مفيش ضلع عكسي. ده فرق مهم عن الـ graph غير الموجهة، ولو عايز الاتجاهين لازم تضيف أسهم عكسية في البيانات.
+
+خد بالك: رجّعت `None` مش قائمة فاضية، عشان تفرّق بين "مفيش مسار" و"المسار فاضي" (لما start == target).
+
+`visited` بتتحط وقت الإضافة للـ queue مش وقت السحب منها. لو حطيتها وقت السحب، نفس العقدة ممكن تتضاف أكتر من مرة وتشتغل ببطء أكتر.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - الخرايط والملاحة.

@@ -174,6 +174,123 @@ print("المثال المضاد:", bad)
 
 **تحدي:** خد دالة من مشروعك، حدد خاصية (زي إن الطول بيفضل زي ما هو بعد الترتيب)، واكتب Property-Based Test.
 
+{{< solution >}}
+
+**سهل:** أي عدد زوجي شكله `2k`، وأي عدد فردي شكله `2m+1`، حيث `k` و`m` أعداد صحيحة.
+
+```text
+زوجي + فردي = 2k + (2m + 1)
+            = 2k + 2m + 1
+            = 2(k + m) + 1
+```
+
+و`2(k+m)+1` شكله شكل العدد الفردي بالظبط (ضعف عدد صحيح زائد 1)، فهو فردي. البرهان تم.
+
+```python
+def check(limit=1000):
+    for even in range(0, limit, 2):
+        for odd in range(1, limit, 2):
+            if (even + odd) % 2 != 1:
+                return False, even, odd
+    return True, None, None
+
+
+print(check())
+```
+
+الناتج `(True, None, None)`، يعني مفيش حالة واحدة خالفت في نطاق الألف.
+
+البرهان مش محتاج الكود، بس الكود بيديك ثقة إنك مش غلطان في الفهم. الفرق مهم: الكود بيختبر حالات محدودة، والبرهان بيغطي كل الأعداد. عشان كده الرياضيات أقوى من الاختبار.
+
+**متوسط:** إثبات إن مفيش أكبر عدد أولي، بحجة إقليدس.
+
+**البرهان بالتناقض:** افترض إن فيه عدد نهائي من الأعداد الأولية، وسمّيهم `p₁, p₂, ..., pₙ`، وإن `pₙ` هو الأكبر.
+
+كوّن الرقم:
+
+```text
+N = p₁ × p₂ × ... × pₙ + 1
+```
+
+دلوقتي `N` أكبر من `pₙ` (لأنه حاصل ضرب كل الأعداد الأولية زائد 1)، فلو كان `N` أولي، يبقى فيه عدد أولي أكبر من `pₙ`، وده يناقض الافتراض.
+
+ولو `N` مش أولي، يبقى ليه قاسم أولي `p`. بس `p` لازم يكون واحد من `p₁...pₙ` (لأن دي كل الأعداد الأولية المفترضة). ولو `p` بيقسم `N`، وبيقسم حاصل الضرب `p₁ × ... × pₙ` كمان، يبقى بيقسم الفرق بينهم، والفرق هو `1`. مفيش عدد أولي بيقسم `1`، فتناقض.
+
+فالافتراض غلط، والأعداد الأولية لا نهائية.
+
+```python
+def first_primes_after(value):
+    candidate = value + 1
+    while True:
+        if all(candidate % d for d in range(2, int(candidate ** 0.5) + 1)):
+            return candidate
+        candidate += 1
+
+
+primes = [2, 3, 5, 7, 11, 13]
+product = 1
+for prime in primes:
+    product *= prime
+
+n = product + 1
+print(product, n, first_primes_after(n))
+```
+
+الناتج `30030` و`30031` و`30047`.
+
+`30031` مش أولي (زي ما هنشوف تحت)، فأول عدد أولي بعده هو `30047` وهو أكبر من 13. الفكرة اتحققت: دايماً فيه عدد أولي أكبر من أكبر عدد أولي افترضته.
+
+تحذير مهم: حجة إقليدس **مش** بتقول إن `N` نفسه أولي. `30031` مثلاً = `59 × 509`، والاتنين أوليين وأكبر من 13، وده كفاية للتناقض. البرهان سليم رغم إن `N` مش أولي دايماً.
+
+**تحدي:** Property-Based Test: بدل ما تكتب حالات إدخال محددة، بتكتب **خاصية** لازم تتحقق لكل مدخل.
+
+```python
+import random
+
+
+def sort_values(values):
+    return sorted(values)
+
+
+def property_length_preserved(values):
+    return len(sort_values(values)) == len(values)
+
+
+def property_sorted(values):
+    result = sort_values(values)
+    return all(result[i] <= result[i + 1] for i in range(len(result) - 1))
+
+
+def property_same_elements(values):
+    return sorted(sort_values(values)) == sorted(values)
+
+
+random.seed(42)
+failures = []
+
+for _ in range(1000):
+    size = random.randint(0, 20)
+    sample = [random.randint(-50, 50) for _ in range(size)]
+    if not property_length_preserved(sample):
+        failures.append(("length", sample))
+    if not property_sorted(sample):
+        failures.append(("sorted", sample))
+    if not property_same_elements(sample):
+        failures.append(("elements", sample))
+
+print(len(failures))
+```
+
+الناتج `0`، يعني الخواص التلاتة اتحققت في ألف حالة عشوائية.
+
+الفرق عن الاختبار العادي: بدل ما تكتب `assert sort_values([3,1,2]) == [1,2,3]`، بتكتب "الطول بيفضل زي ما هو" و"الناتج مرتب" و"نفس العناصر موجودة". الخواص دي بتغطي مدخلات إنت مكنتش هتفكر فيها، زي القائمة الفاضية (`size = 0`) والعناصر المكررة والسلبية.
+
+أهم خاصية هنا هي التالتة: لو `sorted` فيها باج بيحذف عنصر مكرر، خاصية الطول والتساوي هتكشفها. الاختبار العادي بـ 3 عناصر ممكن يعدي.
+
+للإنتاج، مكتبة `hypothesis` بتعمل ده بشكل أقوى، وبتصغّر المدخل اللي بيفشل تلقائياً لحالة بسيطة تفهمها.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - تصميم الخوارزميات: إثبات إن الحل بيشتغل لكل الحالات.

@@ -194,6 +194,84 @@ print(is_prime(97))
 
 **تحدي:** اكتب دالة بتحسب المعكوس الضربي بـ Extended Euclidean، واستخدمها لحل `3x ≡ 1 (mod 7)`.
 
+{{< solution >}}
+
+**سهل:** `2¹⁰ = 1024`. وباقي قسمة 1024 على 7: `7 × 146 = 1022`، فالباقي `2`. يعني `2¹⁰ mod 7 = 2`.
+
+الحساب بالسطر الواحد:
+
+```python
+print(pow(2, 10, 7))
+```
+
+الناتج `2`.
+
+`pow(a, b, m)` بتحسب `aᵇ mod m` مباشرة من غير ما تكوّن الرقم الكبير. لو حسبت `2**10 % 7` هتطلع نفس النتيجة، بس الطريقة دي بتفرق جداً لما الأس يبقى كبير.
+
+**متوسط:** الأس السريع (Exponentiation by Squaring) بيقسّم الأس لنص كل خطوة.
+
+```python
+def mod_power(base, exponent, modulus):
+    result = 1
+    base = base % modulus
+    while exponent > 0:
+        if exponent % 2 == 1:
+            result = result * base % modulus
+        base = base * base % modulus
+        exponent //= 2
+    return result
+
+
+print(mod_power(2, 10, 7))
+print(mod_power(3, 200, 1000000007))
+print(pow(3, 200, 1000000007))
+```
+
+الناتج `2` و`136318165` و`136318165`. الحالة التانية مطابقة للدالة المدمجة `pow`.
+
+الفكرة: `a^8` مش محتاج 8 ضربات، محتاج 3 (`a²`، ثم `(a²)² = a⁴`، ثم `(a⁴)² = a⁸`). والحالة الفردية بتضرب واحد زيادة.
+
+التعقيد اتغير من `O(b)` لـ `O(log b)`. الفرق مش نظري: `200` مش رقم كبير، بس `2^200` رقم فيه 60 خانة. لو حسبت `3**200 % 1000000007` بالطريقة الساذجة، بايثون هيحسب رقم فلكي أولاً، وده بطيء وممكن ياخد ذاكرة كبيرة.
+
+سبب `base = base % modulus` في الأول: لو الـ base أكبر من الـ modulus، الـ modulo بتصغّره من غير ما تغير النتيجة.
+
+**تحدي:** Extended Euclidean بيلاقي الأرقام `x` و`y` اللي بتحقق `a·x + b·y = gcd(a, b)`.
+
+```python
+def extended_gcd(a, b):
+    if b == 0:
+        return a, 1, 0
+    gcd_value, x1, y1 = extended_gcd(b, a % b)
+    return gcd_value, y1, x1 - (a // b) * y1
+
+
+def modular_inverse(a, modulus):
+    gcd_value, x, _ = extended_gcd(a, modulus)
+    if gcd_value != 1:
+        return None
+    return x % modulus
+
+
+print(extended_gcd(3, 7))
+print(modular_inverse(3, 7))
+```
+
+الناتج `(1, -2, 1)` و`5`.
+
+تحقق: `3 × (-2) + 7 × 1 = -6 + 7 = 1`. فالمعكوس هو `-2`، وبالـ modulo 7 بيبقى `-2 + 7 = 5`.
+
+```python
+print((3 * 5) % 7)
+```
+
+الناتج `1`، يعني `3 × 5 ≡ 1 (mod 7)`. فحل `3x ≡ 1 (mod 7)` هو `x = 5` (وأي `x = 5 + 7k`).
+
+فيه شرط مهم: المعكوس موجود بس لو `gcd(a, m) = 1`. لو `a` و`m` بينهم قاسم مشترك أكبر من 1، مفيش معكوس، والدالة بترجع `None`. ده أحد الأسباب اللي بتخلي `a` لازم يكون أولي مع الـ modulus في خوارزميات التشفير.
+
+حالات خاصة: `modular_inverse(2, 4)` بترجع `None`، لأن `gcd(2, 4) = 2`، و`2x ≡ 1 (mod 4)` مالهاش حل، لأن الطرف الشمال زوجي دايماً واليمين فردي.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - التشفير (RSA، Diffie-Hellman).
