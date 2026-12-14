@@ -5,6 +5,7 @@ weight: 22
 date: 2026-12-09
 tags: ["algorithms", "theory"]
 description: "فيه مسائل بنعرف نحلها بسرعة، وفيه مسائل بنعرف نتأكد من الحل بسرعة بس مش عارفين نحلها. الفرق ده هو جوهر P وNP."
+reviewed: false
 ---
 
 {{< learn >}}

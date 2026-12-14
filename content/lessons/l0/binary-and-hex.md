@@ -5,6 +5,7 @@ weight: 2
 date: 2026-12-11
 tags: ["fundamentals", "math"]
 description: "ليه الكمبيوتر بيفهم 0 و1 بس، وإزاي تكتب أي رقم بيهم، وإزاي الـ Hex بيختصر عليك."
+reviewed: false
 ---
 
 {{< learn >}}

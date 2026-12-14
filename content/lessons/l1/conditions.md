@@ -5,6 +5,7 @@ weight: 3
 date: 2026-12-11
 tags: ["python"]
 description: "البرنامج من غير شروط بيبقى خط واحد. الشروط هي اللي بتخليه يفتكر ويتصرف."
+reviewed: false
 ---
 
 {{< learn >}}

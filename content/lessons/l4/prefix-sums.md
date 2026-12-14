@@ -5,6 +5,7 @@ weight: 8
 date: 2026-12-09
 tags: ["algorithms"]
 description: "لو هتسأل عن مجموع جزء متصل كذا مرة، بجمع واحد مقدم تقدر تجاوب على أي جزء في O(1)."
+reviewed: false
 ---
 
 {{< learn >}}

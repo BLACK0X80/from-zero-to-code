@@ -5,6 +5,7 @@ weight: 21
 date: 2026-12-09
 tags: ["algorithms"]
 description: "لما البيانات بتتغير والاستعلامات نطاقات، Segment Tree بيديك الاتنين في O(log n)."
+reviewed: false
 ---
 
 {{< learn >}}

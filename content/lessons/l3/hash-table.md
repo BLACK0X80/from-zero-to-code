@@ -5,6 +5,7 @@ weight: 5
 date: 2026-12-11
 tags: ["data-structures"]
 description: "جدول التجزئة بيحوّل البحث من O(n) لـ O(1). الثمن: ذاكرة أكتر، والأسوأ: التصادم."
+reviewed: false
 ---
 
 {{< learn >}}

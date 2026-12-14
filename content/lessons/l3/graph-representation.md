@@ -5,6 +5,7 @@ weight: 9
 date: 2026-12-09
 tags: ["data-structures", "graphs"]
 description: "الـ Graph هو عقد وأضلاع. لكن التمثيل في الذاكرة هو اللي بيحدد سرعة كل خوارزمية عليه."
+reviewed: false
 ---
 
 {{< learn >}}

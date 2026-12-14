@@ -5,6 +5,7 @@ weight: 18
 date: 2026-12-09
 tags: ["algorithms", "graphs"]
 description: "ترتيب المهام اللي بتعتمد على بعض. لو فيه دايرة، مفيش ترتيب ممكن. خوارزميتين: Kahn وDFS."
+reviewed: false
 ---
 
 {{< learn >}}

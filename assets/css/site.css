@@ -567,6 +567,13 @@ html.theme-dark ::selection {
   color: var(--ok);
 }
 
+.chip--reviewed {
+  border-color: var(--warn);
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-family: var(--font-sans);
+}
+
 .section-head h1,
 .section-head h2 {
   font-size: 1.6rem;

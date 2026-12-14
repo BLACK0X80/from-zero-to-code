@@ -6,6 +6,7 @@ date: 2026-12-09
 tags: ["career"]
 boss: true
 description: "خمس جولات: كود، تعقيد، تصميم، سلوكي، وأسئلة منك. زي المقابلة الحقيقية، بس هنا الحل مكتوب، عشان تعرف إيه اللي بيتوقع منك."
+reviewed: false
 ---
 
 {{< boss title="Boss Fight · L6" >}}

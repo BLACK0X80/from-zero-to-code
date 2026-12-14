@@ -5,6 +5,7 @@ weight: 9
 date: 2026-12-09
 tags: ["algorithms"]
 description: "قسّم المسألة لنصين، حل كل نص، وادمج. الفكرة دي ورا Merge Sort والبحث الثنائي وFast Exponentiation."
+reviewed: false
 ---
 
 {{< learn >}}

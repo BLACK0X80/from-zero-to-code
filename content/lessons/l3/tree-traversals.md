@@ -5,6 +5,7 @@ weight: 7
 date: 2026-12-09
 tags: ["data-structures"]
 description: "كل شجرة ممكن تتمشى عليها بأربع طرق. كل طريقة بتطلع ترتيب مختلف، وكل ترتيب ليه استخدام."
+reviewed: false
 ---
 
 {{< learn >}}

@@ -6,6 +6,7 @@ date: 2026-12-09
 tags: ["fundamentals"]
 boss: true
 description: "من غير شرح جديد. هنا بتستخدم كل اللي اتعلمته في L0 على مسألة واحدة كبيرة."
+reviewed: false
 ---
 
 {{< boss title="Boss Fight · L0" >}}

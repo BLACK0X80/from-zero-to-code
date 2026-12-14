@@ -5,6 +5,7 @@ weight: 13
 date: 2026-12-09
 tags: ["algorithms", "dp"]
 description: "لما المسألة تبقى على نصين أو جدول، الـ state بيبقى بعدين. Edit Distance وLCS وKnapsack كلهم نفس الشكل."
+reviewed: false
 ---
 
 {{< learn >}}

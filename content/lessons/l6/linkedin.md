@@ -5,6 +5,7 @@ weight: 7
 date: 2026-12-09
 tags: ["career"]
 description: "LinkedIn مش شبكة اجتماعية. هو محرك بحث بيستخدموه المسؤولين. لو حسابك فاضي، إنت مش موجود في نتايج البحث."
+reviewed: false
 ---
 
 {{< learn >}}

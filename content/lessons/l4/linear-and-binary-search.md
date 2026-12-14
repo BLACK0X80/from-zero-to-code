@@ -5,6 +5,7 @@ weight: 2
 date: 2026-12-11
 tags: ["algorithms", "search"]
 description: "البحث الخطي بيلف على كل حاجة. البحث الثنائي بيقصّ النص كل مرة، بس بشرط واحد: البيانات لازم تكون مرتبة."
+reviewed: false
 ---
 
 {{< learn >}}

@@ -5,6 +5,7 @@ weight: 3
 date: 2026-12-09
 tags: ["algorithms", "search"]
 description: "أقوى استخدام للبحث الثنائي مش على مصفوفة. هو على الإجابة نفسها: لما تقدر تجرب قيمة وتقول «دي كفاية ولا لأ»."
+reviewed: false
 ---
 
 {{< learn >}}

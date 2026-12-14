@@ -9,6 +9,7 @@
       <div class="lesson-kicker">
         <span class="chip chip--level">{{ $levelID }} · {{ $level.name }}</span>
         {{ with .Params.tags }}{{ range first 3 . }}<span class="chip" dir="ltr">#{{ . }}</span>{{ end }}{{ end }}
+        {{ if not .Params.reviewed }}<span class="chip chip--reviewed">{{ i18n "reviewedBadge" }}</span>{{ end }}
       </div>
       <h1 class="post-title">{{ .Title }}</h1>
       <p class="post-meta">

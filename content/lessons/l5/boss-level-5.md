@@ -6,6 +6,7 @@ date: 2026-12-09
 tags: ["systems"]
 boss: true
 description: "هنا مفيش كود جديد. في نظام شغال قدامك، وفيه مشاكل. إنت بتشخّص، وبتحدد نقاط الفشل، وبتقترح إصلاح. ده شغل المهندس الحقيقي."
+reviewed: false
 ---
 
 {{< boss title="Boss Fight · L5" >}}

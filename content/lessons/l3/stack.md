@@ -5,6 +5,7 @@ weight: 3
 date: 2026-12-11
 tags: ["data-structures"]
 description: "Stack هو آخر واحد يدخل أول واحد يخرج. أبسط هيكل، وأكتر هيكل بتستخدمه وإنت مش واخد بالك."
+reviewed: false
 ---
 
 {{< learn >}}

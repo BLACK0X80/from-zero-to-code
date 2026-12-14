@@ -5,6 +5,7 @@ weight: 5
 date: 2026-12-09
 tags: ["algorithms", "sorting"]
 description: "الاتنين O(n log n)، لكن كل واحد بيشتغل بطريقة مختلفة. Merge مضمون، Quick أسرع عملياً وأخطر في أسوأ حالة."
+reviewed: false
 ---
 
 {{< learn >}}

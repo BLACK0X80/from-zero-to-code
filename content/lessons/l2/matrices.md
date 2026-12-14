@@ -5,6 +5,7 @@ weight: 14
 date: 2026-12-09
 tags: ["math", "linear-algebra"]
 description: "المصفوفة جدول أرقام، لكنها كمان عملية تحويل. الضرب فيها مش عشوائي، هو تطبيق تحويلين ورا بعض."
+reviewed: false
 ---
 
 {{< learn >}}

@@ -5,6 +5,7 @@ weight: 13
 date: 2026-12-09
 tags: ["math"]
 description: "الباقي من القسمة مش تفصيلة، ده عالم كامل. منه جاي التشفير، والـ Hashing، وتوزيع البيانات على سيرفرات."
+reviewed: false
 ---
 
 {{< learn >}}

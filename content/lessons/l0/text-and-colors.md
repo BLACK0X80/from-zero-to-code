@@ -5,6 +5,7 @@ weight: 3
 date: 2026-12-10
 tags: ["fundamentals"]
 description: "إزاي حرف عربي بقى رقم، وإزاي لون بقى ثلاثة أرقام. الفكرة واحدة: اتفقنا على جدول."
+reviewed: false
 ---
 
 {{< learn >}}

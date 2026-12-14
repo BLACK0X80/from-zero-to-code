@@ -5,6 +5,7 @@ weight: 7
 date: 2026-12-10
 tags: ["tools"]
 description: "ليه مشروع بيتقسم لأكتر من ملف، وإزاي ترتب مجلدك قبل ما تكتب سطر كود."
+reviewed: false
 ---
 
 {{< learn >}}

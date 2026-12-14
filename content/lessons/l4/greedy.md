@@ -5,6 +5,7 @@ weight: 10
 date: 2026-12-11
 tags: ["algorithms"]
 description: "Greedy بتاخد أحسن قرار دلوقتي وبتكمل. سريعة وبسيطة، لكن فيها فخ: القرار المحلي مش دايماً بيوصل للأحسن العام."
+reviewed: false
 ---
 
 {{< learn >}}

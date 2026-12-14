@@ -5,6 +5,7 @@ weight: 15
 date: 2026-12-09
 tags: ["algorithms", "graphs"]
 description: "Dijkstra بيلاقي أقصر مسار في Graph بأوزان موجبة. الفكرة: دايماً خد أقرب عقدة لسه ما اتأكدتش، وحدّث جيرانها."
+reviewed: false
 ---
 
 {{< learn >}}

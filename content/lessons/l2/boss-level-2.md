@@ -6,6 +6,7 @@ date: 2026-12-09
 tags: ["math", "proof", "probability"]
 boss: true
 description: "آخر محطة في L2. مسألة مركبة بتجمع إثبات، واحتمال شرطي، ونزول بالميل. مفيش شرح جديد هنا، ده تطبيق."
+reviewed: false
 ---
 
 {{< boss title="Boss Fight · L2" >}}

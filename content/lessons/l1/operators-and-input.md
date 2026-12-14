@@ -5,6 +5,7 @@ weight: 2
 date: 2026-12-12
 tags: ["python"]
 description: "الحساب مش بس + و-. هنا العمليات كلها، وأولوياتها، وإزاي المدخل بيغيّر كل حاجة."
+reviewed: false
 ---
 
 {{< learn >}}

@@ -6,6 +6,7 @@ date: 2026-12-09
 tags: ["python"]
 boss: true
 description: "أول برنامج حقيقي بيكامل كل حاجة في L1: ملفات، قواميس، دوال، أخطاء، وكلاسات. مفيش شرح جديد هنا."
+reviewed: false
 ---
 
 {{< boss title="Boss Fight · L1" >}}

@@ -5,6 +5,7 @@ weight: 15
 date: 2026-12-09
 tags: ["math", "linear-algebra"]
 description: "المتجه مش سهم في الفراغ، هو قائمة أرقام ليها معنى. والضرب النقطي هو السؤال «قد إيه الاتنين في نفس الاتجاه؟»"
+reviewed: false
 ---
 
 {{< learn >}}

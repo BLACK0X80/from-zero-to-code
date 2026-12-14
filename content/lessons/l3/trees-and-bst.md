@@ -5,6 +5,7 @@ weight: 6
 date: 2026-12-11
 tags: ["data-structures"]
 description: "الشجرة هيكل بيفرّع، وBST شجرة بتحفظ الترتيب. منه جاي فهارس قواعد البيانات وكل مكان محتاج بحث وترتيب مع بعض."
+reviewed: false
 ---
 
 {{< learn >}}

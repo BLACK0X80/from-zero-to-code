@@ -5,6 +5,7 @@ weight: 14
 date: 2026-12-11
 tags: ["algorithms", "graphs"]
 description: "BFS بيمشي مستوى مستوى، وDFS بيمشي غرقان في الطريق. الاتنين O(n+m)، والفرق في اللي بيسألوا عنه."
+reviewed: false
 ---
 
 {{< learn >}}

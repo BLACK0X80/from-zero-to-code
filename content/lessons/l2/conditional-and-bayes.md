@@ -5,6 +5,7 @@ weight: 11
 date: 2026-12-09
 tags: ["math", "probability"]
 description: "أهم فكرة في الإحصاء: المعلومة الجديدة بتغيّر الاحتمال. وBayes هو القانون اللي بيقولك بكام بالظبط."
+reviewed: false
 ---
 
 {{< learn >}}

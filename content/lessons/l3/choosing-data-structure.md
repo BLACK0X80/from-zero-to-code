@@ -5,6 +5,7 @@ weight: 10
 date: 2026-12-09
 tags: ["data-structures"]
 description: "مفيش هيكل بيانات أفضل. فيه هيكل مناسب لسؤال معين. الدرس ده بيديك جدول قرار عملي."
+reviewed: false
 ---
 
 {{< learn >}}

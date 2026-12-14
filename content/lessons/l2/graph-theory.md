@@ -5,6 +5,7 @@ weight: 16
 date: 2026-12-09
 tags: ["math", "graphs"]
 description: "الـ Graph هو أبسط تمثيل للعلاقات: نقاط وخطوط بينها. منه جاي الخرايط، والشبكات الاجتماعية، والإنترنت نفسه."
+reviewed: false
 ---
 
 {{< learn >}}

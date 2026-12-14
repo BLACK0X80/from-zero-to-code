@@ -5,6 +5,7 @@ weight: 1
 date: 2026-12-11
 tags: ["algorithms", "complexity"]
 description: "Big O مش رياضيات للتعقيد. هي طريقة تتكلم بيها عن التكلفة بشكل مايتغيرش مع الجهاز، عشان تقدر تقارن حلين قبل ما تكتبهم."
+reviewed: false
 ---
 
 {{< learn >}}

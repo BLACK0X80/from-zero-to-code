@@ -5,6 +5,7 @@ weight: 8
 date: 2026-12-09
 tags: ["data-structures"]
 description: "Heap هي شجرة بتخلي أكبر عنصر (أو أصغر) دايماً فوق. منها جاي Priority Queue، وكل مكان بيحتاج «الأهم الأول»."
+reviewed: false
 ---
 
 {{< learn >}}

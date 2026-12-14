@@ -6,6 +6,7 @@ date: 2026-12-09
 tags: ["data-structures"]
 boss: true
 description: "مشكلة واحدة، خمس حلول. هنا بتختار الهيكل وتبرر بالتعقيد، مش بالراحة. مفيش شرح جديد."
+reviewed: false
 ---
 
 {{< boss title="Boss Fight · L3" >}}

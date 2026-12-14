@@ -5,6 +5,7 @@ weight: 11
 date: 2026-12-11
 tags: ["python"]
 description: "الـ Recursion مش سحر، هي دالة بتنادي نفسها على مشكلة أصغر. وهنا بتتعلم تكتبها وتوقفها صح."
+reviewed: false
 ---
 
 {{< learn >}}

@@ -5,6 +5,7 @@ weight: 10
 date: 2026-12-09
 tags: ["math", "probability"]
 description: "الاحتمال مش تخمين، هو عدّ. بتعدّ الحالات اللي بتهمك، وتقسم على كل الحالات. المشكلة كلها في العدّ الصح."
+reviewed: false
 ---
 
 {{< learn >}}

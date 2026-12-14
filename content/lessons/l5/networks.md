@@ -5,6 +5,7 @@ weight: 4
 date: 2026-12-09
 tags: ["networks"]
 description: "الشبكات طبقات فوق بعض. كل طبقة ليها شغل محدد، وكل حاجة بتتحول من فكرة لبتات على السلك. الفكرة دي هي أساس Internet."
+reviewed: false
 ---
 
 {{< learn >}}
