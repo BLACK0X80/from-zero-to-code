@@ -194,6 +194,135 @@ print(sum_matrix(grid))
 
 **تحدي:** خد مصفوفة فيها أرقام من 1 لـ n ما عدا رقم واحد مفقود، ولاقيه في O(n) وقت وO(1) ذاكرة.
 
+{{< solution >}}
+
+**سهل:** بدون `reverse` و`[::-1]`، بتلف على القائمة من الآخر للأول وتضيف في قائمة جديدة.
+
+```python
+def reverse_list(items):
+    result = []
+    for index in range(len(items) - 1, -1, -1):
+        result.append(items[index])
+    return result
+
+
+print(reverse_list([1, 2, 3, 4, 5]))
+print(reverse_list([]))
+print(reverse_list([7]))
+```
+
+الناتج `[5, 4, 3, 2, 1]`، `[]`، `[7]`.
+
+التعقيد: `O(n)` وقت و`O(n)` ذاكرة، لأنك بتعمل قائمة جديدة. `range(len-1, -1, -1)` معناها "ابدأ من آخر فهرس وارجع للصفر".
+
+لو عايز `O(1)` ذاكرة، لازم تبدّل في المكان نفسه:
+
+```python
+def reverse_in_place(items):
+    left = 0
+    right = len(items) - 1
+    while left < right:
+        items[left], items[right] = items[right], items[left]
+        left += 1
+        right -= 1
+    return items
+
+
+print(reverse_in_place([1, 2, 3, 4, 5]))
+```
+
+الناتج `[5, 4, 3, 2, 1]` برضه، بس من غير قائمة جديدة. الحيلة إنك بتوقف لما المؤشرين يتقابلوا في النص، فكل زوج بيتبدل مرة واحدة بس.
+
+الحالة `[7]`: `left = 0` و`right = 0`، فالشرط `left < right` غلط من الأول، والحلقة مش بتشتغل خالص. القائمة بتفضل زي ما هي، وده الصح.
+
+الحالة الفاضية: `right = -1`، والشرط غلط برضه، مفيش مشكلة. مفيش `IndexError` لأن الحلقة مش بتشتغل.
+
+**متوسط:** الدوران بـ k خطوة في `O(1)` ذاكرة بيستخدم حيلة عكس ثلاث أجزاء.
+
+```python
+def rotate_right(items, k):
+    values = list(items)
+    size = len(values)
+    if size == 0:
+        return values
+    k %= size
+
+    def reverse(start, end):
+        while start < end:
+            values[start], values[end] = values[end], values[start]
+            start += 1
+            end -= 1
+
+    reverse(0, size - 1)
+    reverse(0, k - 1)
+    reverse(k, size - 1)
+    return values
+
+
+for steps in [0, 1, 3, 5, 7]:
+    print(steps, rotate_right([1, 2, 3, 4, 5], steps))
+```
+
+الناتج:
+```text
+0 [1, 2, 3, 4, 5]
+1 [5, 1, 2, 3, 4]
+3 [3, 4, 5, 1, 2]
+5 [1, 2, 3, 4, 5]
+7 [4, 5, 1, 2, 3]
+```
+
+تتبع حالة `k = 3` على `[1,2,3,4,5]`:
+
+1. اعكس الكل: `[5,4,3,2,1]`
+2. اعكس أول 3: `[3,4,5,2,1]`
+3. اعكس الباقي: `[3,4,5,1,2]`
+
+النتيجة صح: آخر 3 عناصر (`3,4,5`) انتقلوا للأول بالترتيب الأصلي.
+
+`k %= size` ضرورية. `k = 5` على قائمة 5 عناصر معناها دوران كامل، فالناتج زي الأصل. `k = 7` = `7 % 5 = 2`، فبتدوّر خطوتين بس. من غير الـ modulo، `reverse(0, k-1)` هتطلع برة حدود القائمة.
+
+**تحدي:** الرقم المفقود من 1 لـ n. الحل الرياضي: مجموع 1 لـ n معروف، فالمفقود هو الفرق.
+
+```python
+def find_missing(values, n):
+    expected = n * (n + 1) // 2
+    return expected - sum(values)
+
+
+print(find_missing([1, 2, 3, 5, 6], 6))
+print(find_missing([2, 3, 4], 4))
+```
+
+الناتج `4` و`1`.
+
+الحالة الأولى: المتوقع `6×7/2 = 21`، والمجموع `17`، فالفرق `4`. صح.
+
+الحالة التانية: `n = 4`، المتوقع `10`، المجموع `9`، فالفرق `1`. صح.
+
+التعقيد `O(n)` وقت و`O(1)` ذاكرة، لأنك مش بتعمل أي هيكل إضافي، بس بتحسب مجموع.
+
+فيه حل تاني بـ XOR بيشتغل حتى لو الأرقام كبيرة جداً ومجموعها يتجاوز حدود الأعداد:
+
+```python
+def find_missing_xor(values, n):
+    result = 0
+    for number in range(1, n + 1):
+        result ^= number
+    for number in values:
+        result ^= number
+    return result
+
+
+print(find_missing_xor([1, 2, 3, 5, 6], 6))
+```
+
+الناتج `4`. كل رقم بيظهر مرتين (مرة من النطاق ومرة من القائمة) فبيلغي نفسه في XOR، والمفقود بيظهر مرة واحدة بس فبيفضل.
+
+`n(n+1)/2` أسرع وأوضح للقراءة، و`XOR` أأمن ضد التجاوز. للاستخدام العادي، الصيغة الرياضية كفاية.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - أي قائمة بيانات بتيجي بالترتيب.

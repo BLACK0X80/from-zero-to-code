@@ -256,6 +256,179 @@ print("عدد العقد:", count_nodes(root))
 
 **تحدي:** اكتب دالة بتطبع الشجرة بشكل مرئي (زي الشجر اللي فوق)، باستخدام Pre-order مع مسافات.
 
+{{< solution >}}
+
+**سهل:** شجرة صغيرة، والأربع ترتيبات.
+
+```text
+        50
+       /  \
+      30   70
+     / \   / \
+    20 40 60 80
+```
+
+```python
+from collections import deque
+
+
+class Node:
+    __slots__ = ("value", "left", "right")
+
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+
+
+root = Node(50)
+root.left = Node(30)
+root.right = Node(70)
+root.left.left = Node(20)
+root.left.right = Node(40)
+root.right.left = Node(60)
+root.right.right = Node(80)
+
+
+def inorder(node, result):
+    if node:
+        inorder(node.left, result)
+        result.append(node.value)
+        inorder(node.right, result)
+    return result
+
+
+def preorder(node, result):
+    if node:
+        result.append(node.value)
+        preorder(node.left, result)
+        preorder(node.right, result)
+    return result
+
+
+def postorder(node, result):
+    if node:
+        postorder(node.left, result)
+        postorder(node.right, result)
+        result.append(node.value)
+    return result
+
+
+def level_order(node):
+    if node is None:
+        return []
+    result = []
+    queue = deque([node])
+    while queue:
+        current = queue.popleft()
+        result.append(current.value)
+        if current.left:
+            queue.append(current.left)
+        if current.right:
+            queue.append(current.right)
+    return result
+
+
+print("in   ", inorder(root, []))
+print("pre  ", preorder(root, []))
+print("post ", postorder(root, []))
+print("level", level_order(root))
+```
+
+الناتج:
+```text
+in    [20, 30, 40, 50, 60, 70, 80]
+pre   [50, 30, 20, 40, 70, 60, 80]
+post  [20, 40, 30, 60, 80, 70, 50]
+level [50, 30, 70, 20, 40, 60, 80]
+```
+
+**الفرق بينهم في مكان زيارة الجذر:**
+
+- **In-order:** شمال، **جذر**، يمين. في BST بيطلع الأرقام مرتبة تصاعدي، وده اللي شايفينه فوق.
+- **Pre-order:** **جذر**، شمال، يمين. بيبدأ بالجذر، مفيد لو عايز تنسخ الشجرة.
+- **Post-order:** شمال، يمين، **جذر**. الجذر آخر حاجة، مفيد لو عايز تحذف الشجرة (بتحذف الأبناء قبل الأب) أو تحسب حجم مجلد.
+- **Level-order:** مش عودية، بيستخدم Queue. بيمشي مستوى مستوى من فوق لتحت.
+
+**متوسط:** حساب حجم كل مجلد في شجرة ملفات. ده Post-order أصيل: لازم تعرف حجم المجلدات الفرعية **قبل** ما تحسب الأب.
+
+```python
+tree = {
+    "a.py": 10,
+    "src": {"b.py": 20, "lib": {"c.py": 30, "d.py": 40}},
+    "tests": {"e.py": 50},
+}
+
+
+def directory_size(node):
+    if not isinstance(node, dict):
+        return node
+    return sum(directory_size(child) for child in node.values())
+
+
+print(directory_size(tree))
+print({name: directory_size(child) for name, child in tree.items() if isinstance(child, dict)})
+```
+
+الناتج:
+```text
+150
+{'src': 90, 'tests': 50}
+```
+
+تحقق: `10 + 20 + 30 + 40 + 50 = 150`. مجلد `src` فيه `20 + 30 + 40 = 90`. مجلد `tests` فيه `50` بس.
+
+**ليه Post-order؟** `directory_size` بتحسب أبناء العقدة **قبل** ما ترجع قيمتها، لأن `sum(...)` لازم تخلص الأول. ده بالظبط ترتيب Post-order: الأبناء الأول، الأب بعدين.
+
+لو حاولت تحسب بطريقة Pre-order (تضيف حجم المجلد قبل ما تعرف محتواه)، كنت محتاج تعدي على الشجرة مرتين. Post-order بيعملها في مرور واحد.
+
+**تحدي:** طباعة الشجرة بشكل مرئي بـ Pre-order مع مسافات.
+
+```python
+def render(node, prefix=""):
+    lines = []
+    names = list(node.keys())
+    for position, name in enumerate(names):
+        is_last = position == len(names) - 1
+        branch = "└── " if is_last else "├── "
+        lines.append(prefix + branch + name)
+        if isinstance(node[name], dict):
+            extension = "    " if is_last else "│   "
+            lines.extend(render(node[name], prefix + extension))
+    return lines
+
+
+for line in render(tree):
+    print(line)
+```
+
+الناتج:
+```text
+├── a.py
+├── src
+│   ├── b.py
+│   └── lib
+│       ├── c.py
+│       └── d.py
+└── tests
+    └── e.py
+```
+
+**المنطق:** لكل عقدة، بتعرف هل هي **آخر** ابن ولا لأ، لأن ده بيحدد شكل الفرع:
+
+- آخر ابن: `└──`، والأبناء بتوعه بياخدوا مسافة فاضية `    ` قبلهم، لأن مفيش خط نازل تحتهم.
+- مش آخر ابن: `├──`، والأبناء بتوعه بياخدوا `│   ` (خط رأسي)، لأن فيه إخوات لسه جايين تحت.
+
+الـ `prefix` بيتراكم مع كل مستوى، فكل ما تنزل أعمق، المسافة بتزيد. ده اللي بيعمل الشكل الهرمي.
+
+الطباعة نفسها Pre-order: بتطبع العقدة، وبعدين تنزل على أبنائها. بس **بناء** الشكل محتاج تعرف إخواتك، فبنجهز الـ `names` الأول.
+
+**ملاحظة على الـ Unicode:** الرموز `├ └ │ ─` هي box-drawing characters. بتشتغل في التيرمنال والملفات، بس ممكن تطلع مربعات لو الخط مش داعمها. لو ده حصل، استبدلها بـ `|--` و`` `-- ``.
+
+التعقيد `O(n)` وقت و`O(n)` ذاكرة في أعمق حالة (عمق الشجرة).
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - عرض ملفات ومجلدات.

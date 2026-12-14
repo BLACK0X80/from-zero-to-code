@@ -240,6 +240,155 @@ print(heap.pop(), heap.pop(), heap.peek())
 
 **تحدي:** نفّذ Median Finder: دالة `add(x)` و`median()` في O(log n). استخدم Min-Heap وMax-Heap.
 
+{{< solution >}}
+
+**سهل:** `heapq.nlargest` بتجيب أكبر 5 أرقام من غير ما ترتب القائمة كلها.
+
+```python
+import heapq
+import random
+
+random.seed(0)
+numbers = [random.randint(1, 1000) for _ in range(100)]
+
+top_five = heapq.nlargest(5, numbers)
+print(top_five)
+print(sorted(numbers)[-5:])
+```
+
+السطرين بيدوا نفس الأرقام، بس `nlargest` بتشتغل `O(n log k)` والترتيب الكامل `O(n log n)`. لما `k` صغيرة و`n` كبيرة، الفرق كبير.
+
+`nlargest` بترجع القايمة **بترتيب تنازلي** (الأكبر الأول)، عكس `sorted()[-5:]` اللي بيدي تصاعدي.
+
+**متوسط:** Max-Heap بإيدك.
+
+```python
+class MaxHeap:
+    def __init__(self):
+        self.data = []
+
+    def push(self, value):
+        self.data.append(value)
+        index = len(self.data) - 1
+        while index > 0:
+            parent = (index - 1) // 2
+            if self.data[parent] >= self.data[index]:
+                break
+            self.data[parent], self.data[index] = self.data[index], self.data[parent]
+            index = parent
+
+    def pop(self):
+        if not self.data:
+            raise IndexError("الـ heap فاضي")
+        top = self.data[0]
+        last = self.data.pop()
+        if self.data:
+            self.data[0] = last
+            index = 0
+            while True:
+                left = 2 * index + 1
+                right = 2 * index + 2
+                biggest = index
+                if left < len(self.data) and self.data[left] > self.data[biggest]:
+                    biggest = left
+                if right < len(self.data) and self.data[right] > self.data[biggest]:
+                    biggest = right
+                if biggest == index:
+                    break
+                self.data[index], self.data[biggest] = self.data[biggest], self.data[index]
+                index = biggest
+        return top
+
+
+heap = MaxHeap()
+for value in [5, 3, 9, 1, 7, 2]:
+    heap.push(value)
+
+print([heap.pop() for _ in range(6)])
+```
+
+الناتج `[9, 7, 5, 3, 2, 1]`، يعني تنازلي، وده الصح لـ Max-Heap.
+
+المقارنة بـ `heapq` بالسالب:
+
+```python
+import heapq
+
+values = [5, 3, 9, 1, 7, 2]
+negated = [-value for value in values]
+heapq.heapify(negated)
+result = [-heapq.heappop(negated) for _ in range(len(negated))]
+print(result)
+```
+
+الناتج `[9, 7, 5, 3, 2, 1]`، نفس النتيجة.
+
+`heapq` في بايثون **Min-Heap** بس. عشان تحصل على Max-Heap، بتخزن الأرقام بالسالب. أصغر سالب (`-9`) بيمثل أكبر رقم (`9`)، فلما تسحب وتنفي السالب، بتطلع الأكبر.
+
+`heapify` بتعمل heap من قائمة موجودة في `O(n)` بدل `O(n log n)` لو ضفتهم واحد واحد. لو عندك القائمة جاهزة، استخدمها دايماً.
+
+الفروق بين التنفيذين: تنفيذي بيحتفظ بـ `data` مرتبة كـ heap دايماً، و`heapq` بتعمل نفس الحاجة بس بكود محسّن بـ C. للاستخدام الحقيقي، `heapq` أسرع وأضمن.
+
+**تحدي:** Median Finder بـ Min-Heap وMax-Heap.
+
+```python
+import heapq
+
+
+class MedianFinder:
+    def __init__(self):
+        self.lower = []
+        self.upper = []
+
+    def add(self, value):
+        heapq.heappush(self.lower, -value)
+        heapq.heappush(self.upper, -heapq.heappop(self.lower))
+        if len(self.upper) > len(self.lower):
+            heapq.heappush(self.lower, -heapq.heappop(self.upper))
+
+    def median(self):
+        if len(self.lower) > len(self.upper):
+            return -self.lower[0]
+        return (-self.lower[0] + self.upper[0]) / 2
+
+
+finder = MedianFinder()
+for value in [5, 2, 9, 1, 7, 3]:
+    finder.add(value)
+    print(value, finder.median())
+```
+
+الناتج:
+```text
+5 5
+2 3.5
+9 5
+1 3.5
+7 5
+3 4.0
+```
+
+تحقق: بعد `[5, 2]` الوسيط `(2+5)/2 = 3.5`. بعد `[5,2,9]` الوسيط `5`. بعد `[5,2,9,1]` الوسيط `(2+5)/2 = 3.5`. بعد `[5,2,9,1,7]` الوسيط `5`. بعد `[5,2,9,1,7,3]` الوسيط `(3+5)/2 = 4.0`. كله صح.
+
+**المنطق:** `lower` بيحتفظ بالنص الأصغر (كـ Max-Heap بالسالب)، و`upper` بالنص الأكبر (Min-Heap).
+
+عشان الوسيط في `O(1)`، لازم:
+1. `lower` فيه نفس عدد `upper`، أو واحد زيادة.
+2. كل عنصر في `lower` أصغر أو يساوي كل عنصر في `upper`.
+
+الخطوات في `add`:
+1. ضيف في `lower`.
+2. انقل الأكبر من `lower` لـ `upper` (وده بيضمن الشرط التاني).
+3. لو `upper` بقى أطول، رجّع الأصغر منه لـ `lower` (وده بيضمن الشرط الأول).
+
+النتيجة: الوسيط دايماً في قمة `lower`، أو متوسط قمتي الاتنين.
+
+الوقت: `add` = `O(log n)` لأن كل عملية heap لوجاريتمية. `median` = `O(1)`.
+
+**ليه ده مهم؟** لو حسبت الوسيط بـ `sorted` في كل مرة، كان `O(n log n)` لكل إضافة. مع مليون إضافة، الفرق بين ثانية وسنة تقريباً.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - Priority Queue في أنظمة التشغيل.

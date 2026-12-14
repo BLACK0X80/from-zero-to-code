@@ -203,6 +203,162 @@ print(evaluate_rpn(["3", "4", "2", "*", "+"]))
 
 **تحدي:** اكتب Stack بيدعم `getMin()` في O(1) — يعني بترجع أصغر عنصر في أي لحظة.
 
+{{< solution >}}
+
+**سهل:** عكس نص باستخدام Stack.
+
+```python
+def reverse_text(text):
+    stack = []
+    for character in text:
+        stack.append(character)
+    result = []
+    while stack:
+        result.append(stack.pop())
+    return "".join(result)
+
+
+print(reverse_text("مرحبا"))
+print(reverse_text("abc"))
+```
+
+الناتج:
+```text
+ابحرم
+cba
+```
+
+**ليه ده صح؟** الـ Stack بيحفظ العناصر بترتيب الدخول، و`pop` بيسحب **آخر** واحد دخل. فآخر حرف في النص بيتسحب الأول، وده بالظبط العكس.
+
+ملاحظة مهمة عن العربي: `"مرحبا"` بتنعكس حرف حرف لـ `"ابحرم"`. ده صح تقنياً، بس مش هو اللي بيحصل في الواجهات. المتصفح بيعرض العربي من اليمين لليسار، فلو عايز تعكس **كلمات** جملة مش حروف كلمة، لازم تقسم على المسافات وتعكس ترتيب الكلمات بس.
+
+التعقيد `O(n)` وقت و`O(n)` ذاكرة، لأن الـ Stack بياخد نفس حجم النص.
+
+**متوسط:** تحويل من Infix لـ RPN، وبعدين تقييم الـ RPN.
+
+```python
+def to_rpn(expression):
+    precedence = {"+": 1, "-": 1, "*": 2, "/": 2}
+    output = []
+    operators = []
+    for token in expression.split():
+        if token.isdigit():
+            output.append(token)
+        elif token in precedence:
+            while operators and precedence.get(operators[-1], 0) >= precedence[token]:
+                output.append(operators.pop())
+            operators.append(token)
+        elif token == "(":
+            operators.append(token)
+        elif token == ")":
+            while operators and operators[-1] != "(":
+                output.append(operators.pop())
+            operators.pop()
+    while operators:
+        output.append(operators.pop())
+    return output
+
+
+def evaluate_rpn(tokens):
+    stack = []
+    for token in tokens:
+        if token in "+-*/":
+            second = stack.pop()
+            first = stack.pop()
+            if token == "+":
+                stack.append(first + second)
+            elif token == "-":
+                stack.append(first - second)
+            elif token == "*":
+                stack.append(first * second)
+            else:
+                stack.append(first / second)
+        else:
+            stack.append(float(token))
+    return stack[0]
+
+
+for expression in ["3 + 4", "3 + 4 * 2", "( 3 + 4 ) * 2", "10 - 2 * 3"]:
+    rpn = to_rpn(expression)
+    print(expression, "->", rpn, "=", evaluate_rpn(rpn))
+```
+
+الناتج:
+```text
+3 + 4 -> ['3', '4', '+'] = 7.0
+3 + 4 * 2 -> ['3', '4', '2', '*', '+'] = 11.0
+( 3 + 4 ) * 2 -> ['3', '4', '+', '2', '*'] = 14.0
+10 - 2 * 3 -> ['10', '2', '3', '*', '-'] = 4.0
+```
+
+**خوارزمية Shunting Yard** (التحويل):
+
+- الرقم بيروح على طول للـ `output`.
+- العامل (`+ - * /`): طالما فيه عامل فوق الـ Stack أولويته **أعلى أو متساوية**، سحبه للـ `output` الأول. بعدين حط العامل الجديد.
+- `(` بتتحط في الـ Stack كعلامة.
+- `)` بتسحب كل العوامل لحد ما تلاقي `(`، وبعدين ترمي الـ `(` نفسها.
+- في الآخر، اسحب أي عوامل باقية.
+
+السبب إن `3 + 4 * 2` بتطلع `3 4 2 * +`: لما شاف `*`، لقى `+` فوقه أولويته أقل، فسابه. فلما `*` خلص، الـ `+` اتسحب في الآخر.
+
+**تقييم الـ RPN** سهل جداً مقارنة بـ Infix: بتمشي على العناصر، الرقم يتزق في Stack، والعامل بيسحب **اتنين** ويحسب. مهم الترتيب: أول سحب هو المعامل **التاني**، والتاني هو الأول، لأن الطرح والقسمة مش تبادليين. لو عكستهم، `10 - 2` هتطلع `-8`.
+
+**الشرط `token.isdigit()`** بيشتغل للأرقام الموجبة بس. الأرقام السالبة زي `-5` محتاجة معالجة خاصة (تفرّق بين "سالب" و"طرح" حسب اللي قبله).
+
+**تحدي:** Stack بـ `getMin()` في `O(1)`.
+
+```python
+class MinStack:
+    def __init__(self):
+        self.data = []
+        self.minimums = []
+
+    def push(self, value):
+        self.data.append(value)
+        if not self.minimums:
+            self.minimums.append(value)
+        else:
+            self.minimums.append(min(value, self.minimums[-1]))
+
+    def pop(self):
+        self.minimums.pop()
+        return self.data.pop()
+
+    def get_min(self):
+        return self.minimums[-1]
+
+
+stack = MinStack()
+for value in [5, 3, 7, 2]:
+    stack.push(value)
+    print(value, "min", stack.get_min())
+
+print(stack.pop(), "min", stack.get_min())
+print(stack.pop(), "min", stack.get_min())
+```
+
+الناتج:
+```text
+5 min 5
+3 min 3
+7 min 3
+2 min 2
+2 min 3
+7 min 3
+```
+
+**الفكرة:** Stack تاني `minimums` بيسجل **أصغر قيمة في الـ Stack عند كل مستوى**. لما تضغط 5، الأصغر هو 5. لما تضغط 3، الأصغر بقى 3. لما تضغط 7، الأصغر لسه 3 (اللي تحت). لما تضغط 2، بقى 2.
+
+لما تسحب 2، الـ `minimums` بيسحب آخر قيمة (2)، واللي فاضل هو 3. فالأصغر الحالي رجع 3 تلقائياً.
+
+**ليه `min(value, self.minimums[-1])` مش مجرد `value`؟** لأن القيمة الجديدة ممكن تكون **أكبر** من الأصغر الحالي. في الحالة دي، الأصغر لسه هو اللي تحت.
+
+التعقيد: كل العمليات `O(1)`، والذاكرة `O(n)` بدل `O(1)` لأننا بنخزن نسخة من الأصغر مع كل عنصر.
+
+فيه نسخة بتوفر ذاكرة أكتر بتسجل الأصغر بس لما بيتغير (يعني بتخزن (القيمة، العدد) لما القيمة تساوي الأصغر الحالي)، بس النسخة دي أوضح.
+
+{{< /solution >}}
+
 ## جرّب بنفسك
 
 {{< game name="stack-queue" title="جرّب الـ Stack" >}}

@@ -211,6 +211,163 @@ print(top_k_stream([5, 1, 9, 3, 7, 2, 8], 3))
 
 **تحدي:** صمّم هيكل لمحرر نصوص فيه: كتابة، تراجع، بحث عن كلمة، وإحصاء تكرار. حدد كل هيكل لكل وظيفة.
 
+{{< solution >}}
+
+**سهل:** الهيكل الصح هو `set` (أو `dict`)، لأن التحقق من وجود عنصر فيه `O(1)` بدل `O(n)`.
+
+```python
+import random
+import time
+
+random.seed(0)
+numbers = list(range(1000))
+
+start = time.perf_counter()
+has_duplicate = len(set(numbers)) != len(numbers)
+set_time = time.perf_counter() - start
+
+start = time.perf_counter()
+ordered = sorted(numbers)
+sort_time = time.perf_counter() - start
+has_duplicate_sorted = any(ordered[i] == ordered[i + 1] for i in range(len(ordered) - 1))
+
+start = time.perf_counter()
+naive = any(numbers[i] in numbers[:i] for i in range(len(numbers)))
+naive_time = time.perf_counter() - start
+
+print(round(set_time, 6), has_duplicate)
+print(round(sort_time, 6), has_duplicate_sorted)
+print(round(naive_time, 6), naive)
+```
+
+الناتج عندي:
+```text
+3.2e-05 False
+8.5e-05 False
+0.005376 False
+```
+
+الـ `set` أسرع بمرتين ونص من الترتيب، وحوالي **168 مرة** أسرع من الطريقة الساذجة. السبب إن `set` بتبني جدول تجزئة في `O(n)`، والترتيب `O(n log n)`، والساذجة `O(n²)`.
+
+الطريقة الساذجة `numbers[i] in numbers[:i]` بتعمل نسخة من القائمة في كل خطوة، وده بيخليها أغلى من `O(n²)` كمان.
+
+**متوسط:** أعلى 10 أسعار من 10 آلاف طلب في الثانية. الهيكل الصح هو **Min-Heap بحجم 10**.
+
+```python
+import heapq
+import random
+
+random.seed(0)
+prices = [random.randint(1, 1000) for _ in range(10000)]
+
+top = []
+for price in prices:
+    heapq.heappush(top, price)
+    if len(top) > 10:
+        heapq.heappop(top)
+
+print(len(top))
+print(sorted(top))
+```
+
+الناتج `10` وقائمة أعلى 10 بترتيب تصاعدي.
+
+المنطق: الـ heap بيحتفظ بأصغر عنصر في القمة. لما بيزيد عن 10، بنشيل الأصغر، فالـ 10 الباقيين هما الأعلى. كل عنصر بيكلف `O(log 10)` يعني `O(1)` عملياً، فالإجمالي `O(n)`.
+
+المقارنة بـ `heapq.nlargest(10, prices)`:
+
+```python
+import time
+
+start = time.perf_counter()
+direct = heapq.nlargest(10, prices)
+nlargest_time = time.perf_counter() - start
+
+start = time.perf_counter()
+sorted_all = sorted(prices)[-10:]
+sort_time = time.perf_counter() - start
+
+print(round(nlargest_time, 6), round(sort_time, 6))
+print(round(sort_time / nlargest_time, 2))
+```
+
+قست الاتنين 50 مرة وأخدت المتوسط: `0.000232` لـ `nlargest` و`0.001386` للترتيب الكامل، يعني الترتيب أبطأ حوالي **6 مرات**.
+
+ليه Min-Heap مش Max-Heap؟ لأنك عايز تشيل **الأصغر** من الـ 10. لو استخدمت Max-Heap، هتشيل الأكبر وده عكس المطلوب.
+
+الفايدة الحقيقية في نظام حقيقي: البيانات **بتيجي مستمرة** (streaming) مش دفعة واحدة. الـ heap بيشتغل على بيانات لا نهائية، والـ `sorted` محتاج كل البيانات في الذاكرة الأول.
+
+**تحدي:** محرر نصوص فيه أربع وظائف. كل وظيفة ليها هيكل مختلف:
+
+**1. الكتابة (insert):** القائمة أو `list` العادية. الإضافة في الآخر `O(1)` amortized.
+
+**2. التراجع (undo):** **Stack**. كل تعديل بيتحط في الـ stack، والتراجع بيسحب آخر واحد. `O(1)`.
+
+**3. البحث عن كلمة:** لو النص كبير ومحتاج بحث سريع متكرر، **Hash Set** للكلمات (بعد التقسيم) بيدي `O(1)` للكلمة الواحدة، أو **Trie** لو عايز بحث بالبادئة (autocomplete).
+
+**4. إحصاء التكرار:** **Hash Map** (`dict`) من الكلمة للعدد. `O(1)` للتحديث.
+
+```python
+from collections import Counter
+
+class TextEditor:
+    def __init__(self):
+        self.text = []
+        self.history = []
+        self.words = Counter()
+
+    def write(self, word):
+        self.history.append(len(self.text))
+        self.text.append(word)
+        self.words[word] += 1
+
+    def undo(self):
+        if not self.history:
+            return None
+        position = self.history.pop()
+        removed = self.text.pop(position)
+        self.words[removed] -= 1
+        if self.words[removed] == 0:
+            del self.words[removed]
+        return removed
+
+    def search(self, word):
+        return self.words.get(word, 0) > 0
+
+    def count(self, word):
+        return self.words.get(word, 0)
+
+
+editor = TextEditor()
+for item in ["hello", "world", "hello"]:
+    editor.write(item)
+
+print(editor.text)
+print(editor.count("hello"))
+print(editor.search("world"))
+print(editor.undo())
+print(editor.text)
+print(editor.count("hello"))
+```
+
+الناتج:
+```text
+['hello', 'world', 'hello']
+2
+True
+hello
+['hello', 'world']
+1
+```
+
+بعد التراجع، `hello` رجع مرة واحدة بس، والـ `Counter` اتحدّث صح.
+
+نقطة مهمة: التراجع هنا بيمسح **آخر** كلمة، مش بيمسح الكلمة اللي المستخدم بيعتها. ده تبسيط للتوضيح، المحرر الحقيقي بيسجل كل عملية (كتابة/حذف) بحالتها، وبيسترجع الحالة السابقة، مش بس الكلمة.
+
+ولو الأوامر دي بتتنفذ كتير جداً على نص ضخم، القائمة بتفشل لأن الإضافة في النص مش في الآخر بتبقى `O(n)`. الحل الحقيقي **Rope** أو **Gap Buffer**، وده اللي بيستخدمه VS Code.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - مقابلات العمل: كل سؤال تصميم بيبدأ باختيار الهيكل.

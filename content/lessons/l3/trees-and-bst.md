@@ -239,6 +239,216 @@ print("الارتفاع:", tree.height())
 
 **تحدي:** قيس ارتفاع BST بعد إضافة 1000 رقم مرتب، وبعد إضافة 1000 رقم عشوائي، وقارن.
 
+{{< solution >}}
+
+**سهل:** إضافة 10 أرقام عشوائية على BST وطباعة الترتيبات التلاتة.
+
+```python
+import random
+
+
+class Node:
+    __slots__ = ("value", "left", "right")
+
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+
+
+def insert(root, value):
+    if root is None:
+        return Node(value)
+    if value < root.value:
+        root.left = insert(root.left, value)
+    elif value > root.value:
+        root.right = insert(root.right, value)
+    return root
+
+
+def inorder(node, result):
+    if node:
+        inorder(node.left, result)
+        result.append(node.value)
+        inorder(node.right, result)
+    return result
+
+
+def preorder(node, result):
+    if node:
+        result.append(node.value)
+        preorder(node.left, result)
+        preorder(node.right, result)
+    return result
+
+
+def postorder(node, result):
+    if node:
+        postorder(node.left, result)
+        postorder(node.right, result)
+        result.append(node.value)
+    return result
+
+
+random.seed(7)
+values = random.sample(range(1, 100), 10)
+print(values)
+
+root = None
+for value in values:
+    root = insert(root, value)
+
+print("in   ", inorder(root, []))
+print("pre  ", preorder(root, []))
+print("post ", postorder(root, []))
+```
+
+الناتج عندي ببذرة `7`:
+```text
+[42, 20, 51, 84, 7, 10, 69, 13, 47, 75]
+in    [7, 10, 13, 20, 42, 47, 51, 69, 75, 84]
+pre   [42, 20, 7, 10, 13, 51, 47, 84, 69, 75]
+post  [13, 10, 7, 20, 47, 75, 69, 84, 51, 42]
+```
+
+**تحقق سريع:** الـ in-order **مرتب تصاعدي** دايماً، وده أهم اختبار إن الشجرة BST سليمة. لو طلعت مش مرتبة، يبقى فيه خطأ في الإدخال.
+
+`random.seed(7)` عشان الناتج يبقى قابل للتكرار. لو شلت السطر، هتطلع أرقام مختلفة كل مرة، والشجرة هتختلف.
+
+**متوسط:** حذف عقدة من BST، بكل الحالات التلاتة.
+
+```python
+def delete(root, value):
+    if root is None:
+        return None
+    if value < root.value:
+        root.left = delete(root.left, value)
+    elif value > root.value:
+        root.right = delete(root.right, value)
+    else:
+        if root.left is None:
+            return root.right
+        if root.right is None:
+            return root.left
+        successor = root.right
+        while successor.left:
+            successor = successor.left
+        root.value = successor.value
+        root.right = delete(root.right, successor.value)
+    return root
+
+
+for value in [7, 20, 42]:
+    root = delete(root, value)
+    print("delete", value, "->", inorder(root, []))
+```
+
+الناتج:
+```text
+delete 7 -> [10, 13, 20, 42, 47, 51, 69, 75, 84]
+delete 20 -> [10, 13, 42, 47, 51, 69, 75, 84]
+delete 42 -> [10, 13, 47, 51, 69, 75, 84]
+```
+
+**الحالات التلاتة:**
+
+1. **العقدة ورقة (مفيش أبناء):** `7` مالهاش أبناء. الشرط `root.left is None` بيتحقق، وبيرجع `root.right` اللي هو `None`. الأب بيستقبل `None`، فالعقدة اتشالت.
+
+2. **العقدة لها ابن واحد:** لو العقدة عندها `left` بس، بيرجع `root.left`، والابن بياخد مكان الأب. العكس لو عندها `right` بس.
+
+3. **العقدة لها ابنين:** دي الحالة الصعبة. مش ممكن تشيلها وترجع واحد منهم، لأن التاني هيتعلق في الهوا. الحل: بدّل قيمتها بـ **أصغر قيمة في الشجرة الفرعية اليمين** (الـ successor)، وبعدين احذف الـ successor من اليمين.
+
+**ليه الـ successor؟** لأنه أصغر قيمة أكبر من العقدة، فلو حطيتها مكانها، كل الشمال أصغر منها، وكل اليمين أكبر منها. الشرط بتاع BST بيفضل متحقق.
+
+**الحالة `42`:** عندها ابنين (`20` و`51`). الـ successor هو أصغر قيمة في الشجرة اليمين، يعني `47`. `42` بقت `47`، وبعدين حذفنا `47` من اليمين (وهي كانت ورقة، فاتشالت بسهولة).
+
+**الحالة `20`:** عندها ابنين (`10` و`13`... لأ، `20` عندها `10` شمال و`42` يمين وقت الحذف). الـ successor هو `42` نفسه، لأن `42` مالهاش شمال. القيمة اتبدلت، والحذف من اليمين شال `42`.
+
+**تحدي:** مقارنة ارتفاع BST بعد 1000 رقم مرتب و1000 رقم عشوائي.
+
+```python
+import random
+import sys
+
+
+def insert_iterative(root, value):
+    node = Node(value)
+    if root is None:
+        return node
+    current = root
+    while True:
+        if value < current.value:
+            if current.left is None:
+                current.left = node
+                return root
+            current = current.left
+        elif value > current.value:
+            if current.right is None:
+                current.right = node
+                return root
+            current = current.right
+        else:
+            return root
+
+
+def height(root):
+    if root is None:
+        return 0
+    depth = 0
+    level = [root]
+    while level:
+        depth += 1
+        following = []
+        for node in level:
+            if node.left:
+                following.append(node.left)
+            if node.right:
+                following.append(node.right)
+        level = following
+    return depth
+
+
+def build(values):
+    root = None
+    for value in values:
+        root = insert_iterative(root, value)
+    return root
+
+
+sorted_values = list(range(1, 1001))
+random.seed(0)
+shuffled = random.sample(range(1, 1001), 1000)
+
+print("sorted height", height(build(sorted_values)))
+print("random height", height(build(shuffled)))
+print("log2(1000)", round(__import__("math").log2(1000), 2))
+print("recursion limit", sys.getrecursionlimit())
+```
+
+الناتج:
+```text
+sorted height 1000
+random height 21
+log2(1000) 9.97
+recursion limit 1000
+```
+
+**الفرق كارثي: 1000 مقابل 21.** الشجرة المرتبة بقت **قائمة متصلة** فعلياً. كل رقم جديد أكبر من اللي قبله، فبيروح دايماً على اليمين، ومفيش أي فرع شمال. الارتفاع = عدد العناصر، والبحث بقى `O(n)` بدل `O(log n)`.
+
+الشجرة العشوائية ارتفاعها 21، قريب من `2 × log2(1000) ≈ 20`. النظري `9.97` هو الحد الأدنى لشجرة متوازنة تماماً، والعشوائية بيديها أعمق شوية لأن مفيش ضمان توازن.
+
+**اكتشاف حقيقي أثناء التجربة:** أول ما كتبت `insert` بشكل عودي (زي السهل)، إدخال 1000 رقم مرتب طلّع:
+
+```text
+RecursionError: maximum recursion depth exceeded
+```
+
+لأن الشجرة بقت بعمق 1000، وكل إدخال بيعمل نداء عودي جديد، وحد بايثون الافتراضي 1000. **فالحل هنا لازم يستخدم `insert_iterative`**، مش النسخة العودية. ده مش تفصيلة أكاديمية: أي كود BST عودي هيفشل على بيانات مرتبة حقيقية.
+
+**الحل الحقيقي للمشكلة دي في الإنتاج:** شجرة متوازنة ذاتياً زي **AVL** أو **Red-Black**. الاتنين بيعملوا دورانات (rotations) بعد كل إدخال عشان يحافظوا على الارتفاع `O(log n)` مهما كان ترتيب البيانات. `dict` في بايثون مش شجرة، بس في لغات تانية (Java's TreeMap) بيستخدموا Red-Black لهذا السبب بالظبط.
+
+{{< /solution >}}
+
 ## جرّب بنفسك
 
 {{< game name="bst" title="جرّب شجرة البحث" >}}

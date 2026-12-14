@@ -205,6 +205,163 @@ print(list(dq))
 
 **تحدي:** نفّذ Deque (إضافة وحذف من الطرفين) في O(1) من غير مكتبات.
 
+{{< solution >}}
+
+**سهل:** Queue بمصفوفة دائرية. المؤشر `head` بيمشي، والحجم بيفضل منفصل عشان نفرّق بين "فاضية" و"مليانة".
+
+```python
+class CircularQueue:
+    def __init__(self, capacity):
+        self.data = [None] * capacity
+        self.capacity = capacity
+        self.head = 0
+        self.size = 0
+
+    def enqueue(self, value):
+        if self.size == self.capacity:
+            raise OverflowError("الطابور ممتلي")
+        position = (self.head + self.size) % self.capacity
+        self.data[position] = value
+        self.size += 1
+
+    def dequeue(self):
+        if self.size == 0:
+            raise IndexError("الطابور فاضي")
+        value = self.data[self.head]
+        self.head = (self.head + 1) % self.capacity
+        self.size -= 1
+        return value
+
+    def is_full(self):
+        return self.size == self.capacity
+
+
+queue = CircularQueue(3)
+queue.enqueue(1)
+queue.enqueue(2)
+queue.enqueue(3)
+print(queue.is_full())
+
+try:
+    queue.enqueue(4)
+except OverflowError as error:
+    print("overflow:", error)
+
+print(queue.dequeue(), queue.dequeue())
+queue.enqueue(4)
+queue.enqueue(5)
+print([queue.dequeue() for _ in range(3)])
+```
+
+الناتج:
+```text
+True
+overflow: الطابور ممتلي
+1 2
+[3, 4, 5]
+```
+
+**ليه `size` منفصل؟** لو حسبت الحالة من `head == tail` بس، مفيش طريقة تفرّق بين الطابور الفاضي والطابور المليان، لأن الاتنين بيدّوا نفس المؤشر. بتضحي بخانة واحدة (تسيبها فاضية دايماً)، أو بتحتفظ بالحجم. الحجم أوضح وأسهل.
+
+الـ modulo `% capacity` هو اللي بيخلي المصفوفة "دائرية": لما المؤشر يوصل لآخر خانة، بيرجع للصفر.
+
+**متوسط:** Queue بقائمتين. الفكرة إن كل عنصر بينقل من `inbox` لـ `outbox` **مرة واحدة** بس في حياته.
+
+```python
+class TwoStackQueue:
+    def __init__(self):
+        self.inbox = []
+        self.outbox = []
+
+    def enqueue(self, value):
+        self.inbox.append(value)
+
+    def dequeue(self):
+        if not self.outbox:
+            while self.inbox:
+                self.outbox.append(self.inbox.pop())
+        if not self.outbox:
+            raise IndexError("الطابور فاضي")
+        return self.outbox.pop()
+
+
+queue = TwoStackQueue()
+for value in [1, 2, 3]:
+    queue.enqueue(value)
+
+print(queue.dequeue(), queue.dequeue())
+queue.enqueue(4)
+print(queue.dequeue(), queue.dequeue())
+```
+
+الناتج:
+```text
+1 2
+3 4
+```
+
+**إزاي بنضمن إن كل عنصر بينقل مرة واحدة؟** لما `outbox` فيه عناصر، بنسحب منه على طول من غير ما نلمس `inbox`. بننقل بس لما `outbox` يفضى تماماً. في اللحظة دي، `inbox` ممكن يكون فيه عناصر جديدة، وبنقلهم كلهم مرة واحدة بالعكس.
+
+السحب من `outbox` بيدي أقدم عنصر، لأن أول عنصر اتضاف في `inbox` كان آخر واحد اتسحب منه، فبقى أول واحد في `outbox`. الترتيب محفوظ.
+
+التعقيد: `enqueue` = `O(1)`. `dequeue` = `O(1)` **amortized**، لأن كل عنصر بيتنقل مرة واحدة بس على مدار عمره، حتى لو عملية واحدة معينة كلفت `O(n)`.
+
+**تحدي:** Deque في `O(1)` من الطرفين، من غير مكتبات.
+
+```python
+class Deque:
+    def __init__(self):
+        self.data = {}
+        self.left = 0
+        self.right = 0
+
+    def push_front(self, value):
+        self.left -= 1
+        self.data[self.left] = value
+
+    def push_back(self, value):
+        self.data[self.right] = value
+        self.right += 1
+
+    def pop_front(self):
+        if self.left == self.right:
+            raise IndexError("الـ deque فاضي")
+        value = self.data.pop(self.left)
+        self.left += 1
+        return value
+
+    def pop_back(self):
+        if self.left == self.right:
+            raise IndexError("الـ deque فاضي")
+        self.right -= 1
+        return self.data.pop(self.right)
+
+    def items(self):
+        return [self.data[index] for index in range(self.left, self.right)]
+
+
+deque = Deque()
+deque.push_back(2)
+deque.push_back(3)
+deque.push_front(1)
+print(deque.items())
+print(deque.pop_front(), deque.pop_back(), deque.items())
+```
+
+الناتج:
+```text
+[1, 2, 3]
+1 3 [2]
+```
+
+**إزاي `dict` بيدي `O(1)` من الطرفين؟** المفتاح رقم صحيح، والقيمة بتتحط في مكانها. `push_front` بينقص `left`، و`push_back` بيزود `right`. مفيش أي إزاحة لعناصر تانية، عكس القائمة العادية اللي `insert(0, x)` فيها بيكلف `O(n)`.
+
+المشكلة الوحيدة إن `dict` مش محتفظ بترتيب الأرقام لو خزنت مفاتيح سالبة وجابت `items()`، فبنستخدم `range(left, right)` عشان نرجعهم بالترتيب الصح.
+
+في بايثون العملي، استخدم `collections.deque`، لأنها مبنية بـ C وبتحتفظ بأداء `O(1)` مع ذاكرة أقل وتحسينات على الكاش. الهدف هنا إنك تفهم المبدأ، مش إنك تعيد اختراع المكتبة.
+
+{{< /solution >}}
+
 ## جرّب بنفسك
 
 {{< game name="stack-queue" title="جرّب الـ Queue" >}}

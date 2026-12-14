@@ -199,6 +199,157 @@ print(ll.find(2))
 
 **تحدي:** اكتب دالة بتلاقي العقدة في النص (بسرعة السلحفاة والأرنب)، وجربها على قائمة فيها دورة.
 
+{{< solution >}}
+
+**سهل:** طباعة القائمة من الآخر للأول بـ Stack أو Recursion.
+
+```python
+class Node:
+    __slots__ = ("value", "next")
+
+    def __init__(self, value, following=None):
+        self.value = value
+        self.next = following
+
+
+def build(values):
+    head = None
+    for value in reversed(values):
+        head = Node(value, head)
+    return head
+
+
+def to_list(head):
+    result = []
+    while head:
+        result.append(head.value)
+        head = head.next
+    return result
+
+
+def print_reverse_stack(head):
+    stack = []
+    while head:
+        stack.append(head.value)
+        head = head.next
+    result = []
+    while stack:
+        result.append(stack.pop())
+    return result
+
+
+def print_reverse_recursion(head):
+    if head is None:
+        return []
+    return print_reverse_recursion(head.next) + [head.value]
+
+
+head = build([1, 2, 3, 4, 5])
+print(to_list(head))
+print(print_reverse_stack(head))
+print(print_reverse_recursion(head))
+```
+
+الناتج تلات مرات `[5, 4, 3, 2, 1]`.
+
+الـ Stack بيشتغل لأن `append` و`pop` من الآخر `O(1)`، فبتحط العناصر بالترتيب وبعدين تسحبهم بالعكس.
+
+العودية بتعمل نفس الشغل بشكل تلقائي: كل نداء بيستنى اللي بعده يرجع، والـ `+ [head.value]` بيلزق القيمة **بعد** النتيجة، فالترتيب بينعكس.
+
+**تحذير العودية:** لو القائمة فيها أكتر من ~1000 عقدة، هتطلع `RecursionError`. النسخة بـ Stack مالهاش الحد ده، فهي أأمن للاستخدام الحقيقي.
+
+**متوسط:** شيل التكرار من قائمة مرتبة في `O(n)` و`O(1)` ذاكرة.
+
+```python
+def remove_duplicates(head):
+    current = head
+    while current and current.next:
+        if current.value == current.next.value:
+            current.next = current.next.next
+        else:
+            current = current.next
+    return head
+
+
+print(to_list(remove_duplicates(build([1, 1, 2, 3, 3, 3, 4]))))
+```
+
+الناتج `[1, 2, 3, 4]`.
+
+الحيلة: مش بتحتاج تتحرك إلا لما تلاقي قيمتين **مختلفتين**. لو لقيت تكرار، بتشيل العقدة اللي بعدك وبتفضل في مكانك، عشان تشوف لو فيه تكرار تالت.
+
+تتبع `[1, 1, 2, 3, 3, 3, 4]`:
+- `1` و`1` متساويين: نشيل التاني. القائمة `[1, 2, 3, 3, 3, 4]`، ونفضل على `1`.
+- `1` و`2` مختلفين: نتحرك لـ `2`.
+- `2` و`3` مختلفين: نتحرك لـ `3`.
+- `3` و`3` متساويين: نشيل. `[1, 2, 3, 3, 4]`، ونفضل على `3`.
+- `3` و`3` متساويين: نشيل. `[1, 2, 3, 4]`، ونفضل على `3`.
+- `3` و`4` مختلفين: نتحرك لـ `4`.
+- `4` آخر عنصر: الحلقة بتوقف.
+
+الذاكرة `O(1)` لأنك مش بتعمل أي هيكل جديد، بس بتغيّر المؤشرات. الشرط `current and current.next` مهم، لأنه بيمنع `AttributeError` لما توصل لآخر عنصر.
+
+**ملاحظة:** الحل ده بيشتغل على قائمة **مرتبة** بس. لو القائمة مش مرتبة، لازم تستخدم `set`، وده هيبقى `O(n)` ذاكرة.
+
+**تحدي:** العقدة في النص بـ Floyd's cycle detection (السلحفاة والأرنب).
+
+```python
+def has_cycle(head):
+    slow = head
+    fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            return True
+    return False
+
+
+print(has_cycle(build([1, 2, 3])))
+
+cyclic = build([1, 2, 3, 4])
+cyclic.next.next.next.next = cyclic.next
+print(has_cycle(cyclic))
+```
+
+الناتج `False` و`True`.
+
+**إزاي بيكتشف الدورة؟** السلحفاة بتتحرك خطوة، والأرنب خطوتين. لو فيه دورة، الأرنب هيلف ويلحق السلحفاة في الآخر، لأن الفرق بينهم بيزيد خطوة في كل لفّة، والفرق ده modulo طول الدورة بيوصل صفر.
+
+لو مفيش دورة، الأرنب بيوصل لـ `None` قبل السلحفاة، والحلقة بتوقف.
+
+**ليه `fast and fast.next`؟** لأنك بتقرا `fast.next.next`. لو `fast` هو `None`، أو `fast.next` هو `None`، القراءة هترمي `AttributeError`.
+
+**إيجاد بداية الدورة** محتاج خطوة زيادة:
+
+```python
+def find_cycle_start(head):
+    slow = head
+    fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            break
+    else:
+        return None
+
+    slow = head
+    while slow is not fast:
+        slow = slow.next
+        fast = fast.next
+    return slow
+
+
+cyclic = build([1, 2, 3, 4])
+cyclic.next.next.next.next = cyclic.next
+print(find_cycle_start(cyclic).value)
+```
+
+الناتج `2`، وهي العقدة اللي الدورة بتبدأ منها. الإثبات رياضي (المسافة من البداية لبداية الدورة بتساوي المسافة من نقطة اللقاء لبداية الدورة)، بس الفكرة إنك بترجع السلحفاة للبداية وبتخلي الاتنين يتحركوا بسرعة واحدة، وهيتقابلوا عند بداية الدورة.
+
+{{< /solution >}}
+
 ## جرّب بنفسك
 
 {{< game name="linked-list" title="جرّب المشي على القائمة" >}}

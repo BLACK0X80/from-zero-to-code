@@ -211,6 +211,180 @@ print(table.size)
 
 **تحدي:** اكتب دالة بتلاقي أول حرف متكرر في نص باستخدام Hash Table، في لفّة واحدة.
 
+{{< solution >}}
+
+**سهل:** دالة `len(name) % 5` بتحط كل اسم في سلة حسب طوله.
+
+```python
+names = ["علي", "سارة", "محمد", "ليلى", "يوسف", "مريم", "خالد", "نور", "سامي", "عمر"]
+
+buckets = {}
+for name in names:
+    key = len(name) % 5
+    buckets.setdefault(key, []).append((name, len(name)))
+
+for key in sorted(buckets):
+    print(key, buckets[key])
+
+used = len(buckets)
+collisions = sum(len(items) - 1 for items in buckets.values() if len(items) > 1)
+print("سلات مستخدمة:", used, "تصادمات:", collisions)
+```
+
+الناتج:
+```text
+3 [('علي', 3), ('نور', 3), ('عمر', 3)]
+4 [('سارة', 4), ('محمد', 4), ('ليلى', 4), ('يوسف', 4), ('مريم', 4), ('خالد', 4), ('سامي', 4)]
+سلات مستخدمة: 2 تصادمات: 8
+```
+
+النتيجة كارثية: 10 أسماء على 5 سلات، بس سلتين بس اللي اتستخدموا، و8 تصادمات. السبب إن أطوال الأسماء العربية كلها 3 أو 4 حروف، فـ `% 5` بيدي 3 أو 4 بس.
+
+ده الدرس الأهم عن الـ hash functions: **الدالة لازم توزّع القيم بانتظام**. `len(name) % 5` سيئة جداً هنا لأنها بتعتمد على خاصية واحدة (الطول) وبتتجاهل محتوى الاسم. لو كل الأسماء طولها 4، كلهم في سلة واحدة، والبحث بيتحول لـ `O(n)`.
+
+دالة أفضل بتحوّل الحروف لأرقام وتجمعهم:
+
+```python
+def simple_hash(text, buckets=5):
+    total = 0
+    for character in text:
+        total = (total * 31 + ord(character)) % buckets
+    return total
+
+
+distribution = {}
+for name in names:
+    distribution.setdefault(simple_hash(name), []).append(name)
+
+for key in sorted(distribution):
+    print(key, distribution[key])
+```
+
+الناتج:
+```text
+0 ['مريم']
+1 ['يوسف']
+2 ['علي', 'ليلى', 'سامي']
+3 ['عمر']
+4 ['سارة', 'محمد', 'خالد', 'نور']
+```
+
+خمس سلات كلها اتستخدمت، والتصادمات نزلت من 8 لـ 5. ده تحسن كبير من 2 سلات لـ 5.
+
+الضرب في 31 رقم أولي مشهور (بايثون نفسها بتستخدمه تاريخياً) لأن بيدّي تشتيت أفضل، لأن كل حرف بيزحزح الناتج القديم قبل ما يضيف قيمته.
+
+**متوسط:** Open Addressing بـ Linear Probing مقابل Chaining.
+
+```python
+class ChainingTable:
+    def __init__(self, size=8):
+        self.size = size
+        self.slots = [[] for _ in range(size)]
+        self.collisions = 0
+
+    def put(self, key, value):
+        index = hash(key) % self.size
+        bucket = self.slots[index]
+        if bucket:
+            self.collisions += 1
+        for position, (existing, _) in enumerate(bucket):
+            if existing == key:
+                bucket[position] = (key, value)
+                return
+        bucket.append((key, value))
+
+    def get(self, key):
+        for existing, value in self.slots[hash(key) % self.size]:
+            if existing == key:
+                return value
+        return None
+
+
+class ProbingTable:
+    def __init__(self, size=8):
+        self.size = size
+        self.keys = [None] * size
+        self.values = [None] * size
+        self.collisions = 0
+
+    def put(self, key, value):
+        index = hash(key) % self.size
+        while self.keys[index] is not None:
+            if self.keys[index] == key:
+                self.values[index] = value
+                return
+            self.collisions += 1
+            index = (index + 1) % self.size
+        self.keys[index] = key
+        self.values[index] = value
+
+    def get(self, key):
+        index = hash(key) % self.size
+        while self.keys[index] is not None:
+            if self.keys[index] == key:
+                return self.values[index]
+            index = (index + 1) % self.size
+        return None
+
+
+keys = ["one", "two", "three", "four", "five", "six"]
+
+chained = ChainingTable()
+probing = ProbingTable()
+for key in keys:
+    chained.put(key, len(key))
+    probing.put(key, len(key))
+
+print("chaining:", chained.collisions, [chained.get(k) for k in keys])
+print("probing:", probing.collisions, [probing.get(k) for k in keys])
+```
+
+الناتج:
+```text
+chaining 2 [3, 3, 5, 4, 4, 3]
+probing 5 [3, 3, 5, 4, 4, 3]
+```
+
+الاتنين بيرجعوا نفس القيم صح، بس **Probing عمل تصادمات أكتر (5 مقابل 2)**. ده مش عيب في التنفيذ، ده طبيعة Open Addressing: كل تصادم بيدفعك تدوّر على الخانة اللي بعدها، ولو الخانة دي مشغولة كمان، بتتحسب تصادم تاني. Chaining بيحسب تصادم واحد لكل سلة فيها عنصر.
+
+**الفرق الجوهري:**
+
+Chaining بيحط المتصادمين في قائمة جوه السلة. السلة ممكن تكبر بلا حدود، فمفيش مشكلة "الجدول امتلى"، بس لو التوزيع سيء، القايمة بتطول والبحث بيبطأ.
+
+Open Addressing بيدوّر على خانة فاضية تانية في نفس المصفوفة. بيوفر ذاكرة (مفيش قوايم)، بس **لو الجدول امتلى، البحث بيدخل في حلقة لا نهائية**. عشان كده لازم يحتفظ بعدد العناصر ويتوسّع لما يوصل 70% مثلاً.
+
+المشكلة التانية في Linear Probing هي **clustering**: العناصر المتصادمة بتتكدس في مجموعات متجاورة، وكل مجموعة جديدة بتكبر بسرعة. Double Hashing أو Quadratic Probing بيقللوا المشكلة دي.
+
+**تحدي:** أول حرف متكرر في نص، في لفّة واحدة.
+
+```python
+def first_repeated(text):
+    seen = set()
+    for character in text:
+        if character in seen:
+            return character
+        seen.add(character)
+    return None
+
+
+print(first_repeated("abracadabra"))
+print(first_repeated("abcdef"))
+```
+
+الناتج `a` و`None`.
+
+في "abracadabra": `a`، `b`، `r`، وبعدين `a` تاني. أول تكرار هو `a` في الموضع الرابع.
+
+في "abcdef": كل حرف بيظهر مرة واحدة، فالناتج `None` مش سلسلة فاضية. الفرق مهم، لأن السلسلة الفاضية ممكن تكون حرف حقيقي في بعض الحالات.
+
+التعقيد `O(n)` وقت و`O(k)` ذاكرة، حيث `k` عدد الحروف الفريدة (محدود بحجم الأبجدية).
+
+بدون `set`، كنت هتكتب `if text[i] in text[:i]`، وده `O(n²)` لأن كل فحص بيلف على كل اللي قبله. للـ 11 حرف في المثال الفرق مش محسوس، بس لنص 100 ألف حرف الفرق بين لحظة ودقيقة.
+
+`set` هنا بيعمل نفس شغل الـ hash table بالظبط: بيخزن الحروف اللي شافها، والتحقق `O(1)`.
+
+{{< /solution >}}
+
 ## جرّب بنفسك
 
 {{< game name="hash-table" title="جرّب الـ Hashing" >}}

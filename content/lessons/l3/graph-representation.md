@@ -212,6 +212,169 @@ print(dict(converted))
 
 **تحدي:** خد Graph قليل الأضلاع، ونفّذ BFS بالتمثيلين، وقارن الوقت الحقيقي. اشرح الفرق.
 
+{{< solution >}}
+
+**سهل:** الـ Graph فيه 5 عقد في حلقة: A-B-C-D-E-A. التمثيلات التلاتة:
+
+**1. Edge List** (قائمة أضلاع):
+
+```python
+edges = [("A", "B"), ("B", "C"), ("C", "D"), ("D", "E"), ("A", "E")]
+print(edges)
+```
+
+**2. Adjacency List** (قائمة جيران لكل عقدة):
+
+```python
+nodes = ["A", "B", "C", "D", "E"]
+adjacency = {node: [] for node in nodes}
+for first, second in edges:
+    adjacency[first].append(second)
+    adjacency[second].append(first)
+print(adjacency)
+```
+
+الناتج `{'A': ['B', 'E'], 'B': ['A', 'C'], 'C': ['B', 'D'], 'D': ['C', 'E'], 'E': ['D', 'A']}`.
+
+**3. Adjacency Matrix** (مصفوفة):
+
+```python
+index = {node: position for position, node in enumerate(nodes)}
+matrix = [[0] * len(nodes) for _ in nodes]
+for first, second in edges:
+    matrix[index[first]][index[second]] = 1
+    matrix[index[second]][index[first]] = 1
+
+for row in matrix:
+    print(row)
+```
+
+الناتج:
+```text
+[0, 1, 0, 0, 1]
+[1, 0, 1, 0, 0]
+[0, 1, 0, 1, 0]
+[0, 0, 1, 0, 1]
+[1, 0, 0, 1, 0]
+```
+
+كل عقدة درجتها 2، لأن كل واحدة متصلة بجارين. المصفوفة متناظرة (`matrix[i][j] == matrix[j][i]`) لأن الـ graph غير موجهة.
+
+**متوسط:** التحويل من Edge List لـ Adjacency List على 10 آلاف ضلع.
+
+```python
+import random
+import time
+
+random.seed(0)
+edges = [(random.randrange(500), random.randrange(500)) for _ in range(10000)]
+
+start = time.perf_counter()
+adjacency = {}
+for first, second in edges:
+    adjacency.setdefault(first, []).append(second)
+    adjacency.setdefault(second, []).append(first)
+list_time = time.perf_counter() - start
+
+start = time.perf_counter()
+matrix = [[0] * 500 for _ in range(500)]
+for first, second in edges:
+    matrix[first][second] = 1
+    matrix[second][first] = 1
+matrix_time = time.perf_counter() - start
+
+print(round(list_time, 5), round(matrix_time, 5))
+print(sum(len(neighbors) for neighbors in adjacency.values()))
+```
+
+الناتج `0.0036` و`0.00265`، ومجموع الجيران `20000`.
+
+البناء نفسه أسرع شوية في المصفوفة، بس ده مش القياس المهم. المهم الذاكرة:
+
+```python
+print(500 * 500)
+print(sum(len(neighbors) for neighbors in adjacency.values()))
+```
+
+الناتج `250000` مقابل `20000`. المصفوفة بتحجز 250 ألف خانة، والـ list بتحتفظ بـ 20 ألف بس. المصفوفة بتخزن 12 ضعف اللي محتاجه.
+
+**تحدي:** BFS بالتمثيلين على graph قليلة الأضلاع، مع قياس حقيقي.
+
+```python
+import random
+import time
+from collections import deque
+
+random.seed(1)
+size = 500
+edges = [(random.randrange(size), random.randrange(size)) for _ in range(1000)]
+
+adjacency = {}
+for first, second in edges:
+    adjacency.setdefault(first, []).append(second)
+    adjacency.setdefault(second, []).append(first)
+
+matrix = [[0] * size for _ in range(size)]
+for first, second in edges:
+    matrix[first][second] = 1
+    matrix[second][first] = 1
+
+
+def bfs_list(source, target):
+    queue = deque([source])
+    seen = {source}
+    while queue:
+        node = queue.popleft()
+        if node == target:
+            return True
+        for neighbor in adjacency.get(node, []):
+            if neighbor not in seen:
+                seen.add(neighbor)
+                queue.append(neighbor)
+    return False
+
+
+def bfs_matrix(source, target):
+    queue = deque([source])
+    seen = {source}
+    while queue:
+        node = queue.popleft()
+        if node == target:
+            return True
+        row = matrix[node]
+        for neighbor in range(size):
+            if row[neighbor] and neighbor not in seen:
+                seen.add(neighbor)
+                queue.append(neighbor)
+    return False
+
+
+start = time.perf_counter()
+for _ in range(200):
+    bfs_list(0, size - 1)
+list_time = (time.perf_counter() - start) / 200
+
+start = time.perf_counter()
+for _ in range(200):
+    bfs_matrix(0, size - 1)
+matrix_time = (time.perf_counter() - start) / 200
+
+print(round(list_time, 7), round(matrix_time, 7))
+print(round(matrix_time / list_time, 1))
+```
+
+الناتج `3.21e-05` و`0.0010086`، يعني المصفوفة أبطأ حوالي **31 مرة**.
+
+**السبب:** في الـ adjacency list، كل عقدة بتلف على جيرانها الحقيقيين بس (متوسط 4 جيران). في المصفوفة، كل عقدة بتلف على **500 خانة** كل مرة، حتى لو 496 منهم صفر.
+
+الكثافة هنا `1000 / (500×499/2) = 0.008`، يعني أقل من 1% من الأضلاع الممكنة موجودة. في الحالة دي الـ adjacency list بتكسب بفارق كبير.
+
+**إمتى المصفوفة تكسب؟** لما الـ graph **كثيفة** (قريبة من كل الأضلاع الممكنة). المصفوفة بتبقى أسرع في فحص "هل فيه ضلع بين A وB؟" لأنها `O(1)` بقراءة خانة واحدة، والـ list محتاجة تلف على الجيران. كمان لو بتعمل عمليات على كل الأزواج (زي Floyd-Warshall)، المصفوفة أنسب.
+
+القاعدة العملية: **أغلب الـ graphs الحقيقية قليلة الأضلاع** (شبكات اجتماعية، خرائط، تبعيات كود)، فالـ adjacency list هو الاختيار الافتراضي.
+
+{{< /solution >}}
+
 ## بنستخدمه فين في الشغل
 
 - الخرايط والملاحة: List.
