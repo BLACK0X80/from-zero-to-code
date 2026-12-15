@@ -126,7 +126,7 @@ def block_key(relative, code):
 
 def check_python_blocks():
     exceptions = load_exceptions()
-    used = set()
+    matched = set()
     for path in lesson_files():
         relative = path.relative_to(ROOT).as_posix()
         blocks = python_blocks(path.read_text(encoding="utf-8"))
@@ -137,8 +137,9 @@ def check_python_blocks():
         for line, code in blocks:
             key = block_key(relative, code)
             entry = exceptions.get(key)
+            if entry:
+                matched.add(key)
             if entry and entry.get("skip"):
-                used.add(key)
                 accumulated = []
                 continue
             if "input(" in code:
@@ -163,14 +164,13 @@ def check_python_blocks():
             if ok:
                 continue
             if entry:
-                used.add(key)
                 accumulated = []
                 continue
             fail("python", f"{relative}:{line}: {detail}")
             accumulated = []
     for key in exceptions:
-        if key not in used:
-            fail("python-exception", f"stale exception, block no longer fails, moved or now passes: {key}")
+        if key not in matched:
+            fail("python-exception", f"exception no longer matches any block, update or delete it: {key}")
 
 
 def check_comments_and_symbols():

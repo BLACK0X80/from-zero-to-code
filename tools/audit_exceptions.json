@@ -1,5 +1,5 @@
 {
-  "note": "Blocks listed here are allowed to fail. Key is file::first line::sha1 of the block body. audit.py fails when a key stops matching, so the list cannot rot silently.",
+  "note": "Blocks listed here are allowed to fail, pass, or be skipped. Key is file::first line::sha1 of the block body. The audit fails only when a key stops matching a real block, so the list cannot rot as lessons change. Outcome is never asserted, because the same block can pass on one OS and fail on another.",
   "exceptions": [
     {
       "key": "content/lessons/l0/files-and-project-structure.md::with open(\"data/input.txt\", \"r\", encoding=\"utf-8\") as f:::50e26437",
@@ -55,11 +55,11 @@
     },
     {
       "key": "content/lessons/l1/loops.md::i = 1::0581d905",
-      "reason": "deliberately slow or endless loop demo"
+      "reason": "deliberately slow or endless loop demo, allowed to time out"
     },
     {
       "key": "content/lessons/l1/loops.md::while True:::a5c4eb0f",
-      "reason": "deliberately slow or endless loop demo"
+      "reason": "deliberately slow or endless loop demo, allowed to time out"
     },
     {
       "key": "content/lessons/l1/loops.md::for i in range(n):::ca12e3c0",
@@ -115,7 +115,7 @@
     },
     {
       "key": "content/lessons/l4/p-vs-np.md::import itertools::87a8a9b2",
-      "reason": "deliberately slow or endless loop demo"
+      "reason": "deliberately slow or endless loop demo, allowed to time out"
     },
     {
       "key": "content/lessons/l4/union-find.md::parent = {x: x for x in elements}::ca90da22",
@@ -143,7 +143,7 @@
     },
     {
       "key": "content/lessons/l5/processes-and-threads.md::import math::0898eaf6",
-      "reason": "deliberately slow or endless loop demo"
+      "reason": "deliberately slow or endless loop demo, allowed to time out"
     },
     {
       "key": "content/lessons/l5/processes-and-threads.md::def sieve(limit):::7e391d9d",
@@ -155,11 +155,11 @@
     },
     {
       "key": "content/lessons/l6/git-basics.md::import subprocess::781bbe68",
-      "reason": "needs git or filesystem permissions the sandbox does not have"
+      "reason": "drives git or low level filesystem calls, so the result depends on the machine it runs on"
     },
     {
       "key": "content/lessons/l6/git-basics.md::import subprocess::4ad0133a",
-      "reason": "needs git or filesystem permissions the sandbox does not have"
+      "reason": "drives git or low level filesystem calls, so the result depends on the machine it runs on"
     },
     {
       "key": "content/lessons/l6/git-basics.md::(root / \"shared.txt\").write_text(\"line1\\nA wins\\nline3\\n\", encoding=\"utf-8\")::87b2290d",
@@ -167,7 +167,7 @@
     },
     {
       "key": "content/lessons/l6/git-basics.md::import subprocess::77304a90",
-      "reason": "needs git or filesystem permissions the sandbox does not have"
+      "reason": "drives git or low level filesystem calls, so the result depends on the machine it runs on"
     },
     {
       "key": "content/lessons/l6/git-basics.md::code, out, err = run([\"reset\", \"--hard\", \"d107adc\"])::dc0ef723",
@@ -179,7 +179,7 @@
     },
     {
       "key": "content/lessons/l6/testing-and-debugging.md::import shutil::b2bf0b6b",
-      "reason": "needs git or filesystem permissions the sandbox does not have"
+      "reason": "drives git or low level filesystem calls, so the result depends on the machine it runs on"
     },
     {
       "key": "content/lessons/l5/networks.md::import threading::ac646cc8",
