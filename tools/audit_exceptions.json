@@ -1,0 +1,215 @@
+{
+  "note": "Blocks listed here are allowed to fail. Key is file::first line::sha1 of the block body. audit.py fails when a key stops matching, so the list cannot rot silently.",
+  "exceptions": [
+    {
+      "key": "content/lessons/l0/files-and-project-structure.md::with open(\"data/input.txt\", \"r\", encoding=\"utf-8\") as f:::50e26437",
+      "reason": "needs a data file the lesson tells the reader to create"
+    },
+    {
+      "key": "content/lessons/l0/files-and-project-structure.md::with open(\"input.txt\") as f:::9e55c262",
+      "reason": "needs a data file the lesson tells the reader to create"
+    },
+    {
+      "key": "content/lessons/l0/files-and-project-structure.md::with open(\"big.txt\", encoding=\"utf-8\") as f:::91837eaa",
+      "reason": "needs a data file the lesson tells the reader to create"
+    },
+    {
+      "key": "content/lessons/l0/files-and-project-structure.md::from pathlib import Path::57c46cdf",
+      "reason": "needs a data file the lesson tells the reader to create"
+    },
+    {
+      "key": "content/lessons/l0/files-and-project-structure.md::from collections import Counter::f31a49c7",
+      "reason": "needs a data file the lesson tells the reader to create"
+    },
+    {
+      "key": "content/lessons/l0/read-error-messages.md::total = pric * 2::3cf0f242",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l1/conditions.md::if x = 5:::e78b9fd1",
+      "reason": "intentional error demo, the lesson explains the traceback"
+    },
+    {
+      "key": "content/lessons/l1/conditions.md::actions = {\"زائد\": add, \"ناقص\": sub}::b6fed8f3",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l1/dicts-and-sets.md::s = {3, 1, 2}::d7d54f31",
+      "reason": "intentional error demo, the lesson explains the traceback"
+    },
+    {
+      "key": "content/lessons/l1/errors-and-exceptions.md::try:::010c803e",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l1/files.md::from pathlib import Path::d83badb6",
+      "reason": "needs a data file the lesson tells the reader to create"
+    },
+    {
+      "key": "content/lessons/l1/lists-and-strings.md::s = \"سلام\"::642f76d0",
+      "reason": "intentional error demo, the lesson explains the traceback"
+    },
+    {
+      "key": "content/lessons/l1/lists-and-strings.md::s = \"ك\" + s[1:]::c0610ba0",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l1/loops.md::i = 1::0581d905",
+      "reason": "deliberately slow or endless loop demo"
+    },
+    {
+      "key": "content/lessons/l1/loops.md::while True:::a5c4eb0f",
+      "reason": "deliberately slow or endless loop demo"
+    },
+    {
+      "key": "content/lessons/l1/loops.md::for i in range(n):::ca12e3c0",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l1/variables-and-types.md::print(abs((integer_part + fraction_part) - value) < 1e-9)::bbf35405",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l2/logic-and-truth-tables.md::if not (age >= 18 and has_id):::90c8b63e",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l2/logic-and-truth-tables.md::if a or b and c:::9d1e1751",
+      "reason": "intentional error demo, the lesson explains the traceback"
+    },
+    {
+      "key": "content/lessons/l2/sets.md::subsets += [subset + [item] for subset in subsets]::9bed94b5",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l3/boss-level-3.md::orders = {}::a695dbd2",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l3/boss-level-3.md::by_customer = defaultdict(list)::7e731dbf",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l3/boss-level-3.md::by_city = defaultdict(list)::f8c095b6",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l3/queue.md::queue = []::f8ab8fae",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l3/stack.md::stack = []::0bf80300",
+      "reason": "intentional error demo, the lesson explains the traceback"
+    },
+    {
+      "key": "content/lessons/l3/stack.md::if stack:::51192916",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l4/backtracking.md::path.append(value)::fb77cdaa",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l4/linear-and-binary-search.md::items = [5, 1, 9, 3, 7]::345b8149",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l4/p-vs-np.md::import itertools::87a8a9b2",
+      "reason": "deliberately slow or endless loop demo"
+    },
+    {
+      "key": "content/lessons/l4/union-find.md::parent = {x: x for x in elements}::ca90da22",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l4/union-find.md::if parent[a] == parent[b]:::37068374",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l4/union-find.md::if find(a) == find(b):::60c6a928",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l5/http-and-dns.md::retry_after = error.headers.get(\"Retry-After\")::3a306bcf",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l5/memory.md::with open(path, encoding=\"utf-8\") as handle:::8219a632",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l5/processes-and-threads.md::while len(buffer) >= capacity:::003089fa",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l5/processes-and-threads.md::import math::0898eaf6",
+      "reason": "deliberately slow or endless loop demo"
+    },
+    {
+      "key": "content/lessons/l5/processes-and-threads.md::def sieve(limit):::7e391d9d",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l5/security-basics.md::query = \"SELECT * FROM users WHERE email = '\" + email + \"'\"::0d789424",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l6/git-basics.md::import subprocess::781bbe68",
+      "reason": "needs git or filesystem permissions the sandbox does not have"
+    },
+    {
+      "key": "content/lessons/l6/git-basics.md::import subprocess::4ad0133a",
+      "reason": "needs git or filesystem permissions the sandbox does not have"
+    },
+    {
+      "key": "content/lessons/l6/git-basics.md::(root / \"shared.txt\").write_text(\"line1\\nA wins\\nline3\\n\", encoding=\"utf-8\")::87b2290d",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l6/git-basics.md::import subprocess::77304a90",
+      "reason": "needs git or filesystem permissions the sandbox does not have"
+    },
+    {
+      "key": "content/lessons/l6/git-basics.md::code, out, err = run([\"reset\", \"--hard\", \"d107adc\"])::dc0ef723",
+      "reason": "excerpt that depends on names defined earlier in the prose"
+    },
+    {
+      "key": "content/lessons/l6/linux.md::import os::6d2ff67d",
+      "reason": "needs a data file the lesson tells the reader to create"
+    },
+    {
+      "key": "content/lessons/l6/testing-and-debugging.md::import shutil::b2bf0b6b",
+      "reason": "needs git or filesystem permissions the sandbox does not have"
+    },
+    {
+      "key": "content/lessons/l5/networks.md::import threading::ac646cc8",
+      "reason": "makes real HTTP requests to example.com, so it is never run by the audit",
+      "skip": true
+    },
+    {
+      "key": "content/lessons/l5/memory.md::import numpy as np::bd8ff152",
+      "reason": "needs numpy, which is not part of the standard library",
+      "skip": true
+    },
+    {
+      "key": "content/lessons/l5/ai-basics.md::import matplotlib.pyplot as plt::fc511721",
+      "reason": "draws a matplotlib chart, which needs a display or an Agg backend",
+      "skip": true
+    },
+    {
+      "key": "content/lessons/l6/capstone-project.md::import sqlite3::f799ae51",
+      "reason": "needs flask, which is not part of the standard library",
+      "skip": true
+    },
+    {
+      "key": "content/lessons/l5/operating-systems.md::import os::c7785fe3",
+      "reason": "needs psutil, which is not part of the standard library",
+      "skip": true
+    },
+    {
+      "key": "content/lessons/l2/proofs.md::from hypothesis import given, strategies as st::83b1ea58",
+      "reason": "needs hypothesis, which is not part of the standard library",
+      "skip": true
+    }
+  ]
+}

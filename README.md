@@ -282,6 +282,57 @@ for i in range(3):
 | `static/pyodide/py-worker.js` | يشغّل الكود ويلمّ الـ stdout/stderr |
 | `static/pyodide/` | ملفات Pyodide (شوف `README.md` جواه) |
 
+## الفحص الشامل: `tools/audit.py`
+
+`tools/audit.py` بيجمع كل الفحوصات في أداة واحدة، وبيزيد عليها حاجات
+مكانتش بتتفحص خالص. بيرجع `1` لو فيه أي مشكلة، فبيوقف الـ CI.
+
+```powershell
+python -X utf8 tools/audit.py --stage static
+python -X utf8 tools/audit.py --stage built
+```
+
+### إيه اللي بيتفحص
+
+| الفحص | بيدوّر على إيه |
+| --- | --- |
+| `further-reading` | كل درس فيه قسم «للاستزادة» |
+| `solution` | كل درس فيه تمارين عنده بلوك حل |
+| `python` | كل بلوك بايثون بيتنفذ فعلاً، واحد ورا التاني في نفس الدرس |
+| `comment` | صفر تعليقات في الكود التعليمي |
+| `emoji` | صفر إيموجي في المحتوى والكود |
+| `dates` | تاريخ كل درس بين أول commit والنهارده |
+| `sources` | `sources.md` مفيهوش ادعاء «اتقرأ» أو «اتفتح» |
+| `links` | صفر رابط مكسور في `public/` |
+| `overflow` | صفر عنصر بيخرج عن الشاشة على 360px |
+| `h1` | صفحة واحدة بس `h1` في كل صفحة |
+| `button-name` | كل زرار/رابط عنده اسم مقروء |
+
+الفحوصات اللي بتشتغل على `public/` (الروابط والزحف) بتشتغل على سيرفر
+محلي بيقدّم الموقع تحت `/from-zero-to-code/`، مش على `file://`. ده مهم
+لأن المسارات المطلقة (`/from-zero-to-code/css/...`) مش بتتحمّل خالص على
+`file://`، فأي فحص بصري على `file://` بيقيس صفحة من غير ستايل وشبه فاضي.
+
+### البلوكات اللي مسموح لها تفشل
+
+مش كل بلوك بايثون في الدروس المفروض يشتغل لوحده. فيه:
+
+- بلوكات بتقرا من `input()`.
+- بلوكات جزئية بتعتمد على متغيرات متعرّفة في النص قبلها.
+- بلوكات بتوريك خطأ عمداً (الدرس بيشرح الـ traceback).
+- بلوكات محتاجة ملف بيانات المستخدم بيعمله بنفسه.
+- بلوكات بطيئة عمداً أو بلا نهاية (بتوريك لفة ما بتقفش).
+
+دي كلها مسجّلة في `tools/audit_exceptions.json` بمفتاح
+`file::أول سطر::sha1`، وسبب مكتوب لكل واحدة. الأداة بتفشل لو المفتاح
+ما بقاش يطابق (يعني البلوك اتغيّر أو اتنقل)، فالقايمة مش ممكن تفسد
+في السر.
+
+بلوكات المكتبات الخارجية (`numpy` و`flask` و`psutil` و`matplotlib`
+و`hypothesis`) وبلوك الشبكة متعلّمة `skip`، يعني الأداة مش بتشغّلها
+خالص. السبب إن نتيجة الفحص متبقاش معتمدة على إيه اللي متثبّت على
+جهازك. `tools/requirements.txt` فيه نفس النسخ اللي الـ CI بيستخدمها.
+
 ## النشر على GitHub Pages
 
 ### مرة واحدة: إعداد المستودع
@@ -331,16 +382,23 @@ jobs:
         with:
           hugo-version: "0.171.2"
           extended: true
+      - name: Install audit tools
+        run: |
+          python3 -m pip install -r tools/requirements.txt
+          python3 -m playwright install --with-deps chromium
       - name: Check lessons
         run: |
           python3 tools/check_lessons.py
           python3 tools/check_manifest.py
           python3 tools/check_code_comments.py
           python3 tools/check_chars.py
+          python3 tools/audit.py --stage static
       - name: Build
         run: hugo --minify --gc
       - name: Check links
         run: python3 tools/check_links.py
+      - name: Audit rendered pages
+        run: python3 tools/audit.py --stage built
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./public

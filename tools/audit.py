@@ -1,0 +1,412 @@
+import functools
+import hashlib
+import http.server
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import threading
+from datetime import date
+from pathlib import Path
+from urllib.parse import unquote
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
+ROOT = Path(__file__).resolve().parent.parent
+CONTENT = ROOT / "content"
+LESSONS = CONTENT / "lessons"
+PUBLIC = ROOT / "public"
+SOURCES = ROOT / "sources.md"
+EXCEPTIONS = ROOT / "tools" / "audit_exceptions.json"
+
+BASE = "/from-zero-to-code"
+BLOCK_TIMEOUT = 60
+SKIP_DIRS = {".git", "public", "resources", "themes", "node_modules", "static", "__pycache__"}
+TEXT_EXT = {".md", ".html", ".yaml", ".yml", ".toml", ".js", ".css", ".json"}
+PY_LANGS = {"python", "py"}
+C_LIKE = {"c", "cpp", "c++", "java", "js", "javascript", "ts", "typescript", "cs", "csharp", "go", "rust", "php", "swift", "kotlin"}
+HASH_LIKE = {"python", "py", "bash", "sh", "shell", "yaml", "yml", "toml", "ruby", "r", "sql"}
+
+ALLOWED_SYMBOLS = set(
+    "\u2190\u2191\u2192\u2193\u2194\u2195\u21b5\u21d2\u21d0\u2264\u2265\u2260\u00d7\u00f7\u00b1"
+    "\u2212\u221e\u221a\u2211\u222b\u2202\u2261\u2248\u00b0\u2032\u2033\u2026\u00ab\u00bb"
+    "\u2013\u2014\u2018\u2019\u201c\u201d\u276f\u2713\u2717\u2022\u00b7\u2500\u2502\u250c\u2510"
+    "\u2514\u2518\u251c\u2524\u252c\u2534\u253c\u25b2\u25b6\u25bc\u25c0\u25a0\u25a1\u25cf"
+    "\u03a3\u03b1\u03b2\u03b3\u03b4\u03b8\u03bb\u03bc\u03c0\u03c3\u03c6\u03c9\u03a9\u0394"
+    "\u222a\u2229\u2208\u2209\u2282\u2286\u2205\u00ac\u2227\u2228\u2192\u2080\u2081\u2082"
+    "\u2083\u2099\u207f\u00b2\u00b3\u2074\u2075\u00bd\u00bc"
+    "\u211d\u220e\u2218\u25b3\u21c4\u2572\u2571\u2573"
+)
+EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+FENCE = re.compile(r"^```(\S*)")
+
+problems = []
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, format, *args):
+        return
+
+
+class ThreadingHTTPServer(http.server.ThreadingHTTPServer):
+    daemon_threads = True
+
+
+class BaseHandler(QuietHandler):
+    def translate_path(self, path):
+        plain = unquote(path.split("?", 1)[0].split("#", 1)[0])
+        if plain == BASE:
+            plain = "/"
+        elif plain.startswith(BASE + "/"):
+            plain = plain[len(BASE):]
+        return super().translate_path(plain)
+
+
+def fail(check, message):
+    problems.append((check, message))
+
+
+def lesson_files():
+    for path in sorted(LESSONS.rglob("*.md")):
+        if path.name == "_index.md":
+            continue
+        yield path
+
+
+def python_blocks(text):
+    blocks = []
+    lines = text.splitlines()
+    inside = False
+    lang = ""
+    start = 0
+    body = []
+    for index, line in enumerate(lines):
+        match = FENCE.match(line.strip())
+        if match and not inside:
+            inside = True
+            lang = match.group(1).strip().lower()
+            start = index + 1
+            body = []
+            continue
+        if line.strip().startswith("```") and inside:
+            if lang in PY_LANGS and body:
+                blocks.append((start, "\n".join(body)))
+            inside = False
+            lang = ""
+            continue
+        if inside:
+            body.append(line)
+    return blocks
+
+
+def check_further_reading_and_solutions():
+    for path in lesson_files():
+        text = path.read_text(encoding="utf-8")
+        if "## للاستزادة" not in text:
+            fail("further-reading", f"{path.relative_to(ROOT).as_posix()}: no للاستزادة section")
+        if "## تمارين" in text and "{{< solution >}}" not in text:
+            fail("solution", f"{path.relative_to(ROOT).as_posix()}: exercises without a solution block")
+
+
+def load_exceptions():
+    if not EXCEPTIONS.exists():
+        return {}
+    data = json.loads(EXCEPTIONS.read_text(encoding="utf-8"))
+    return {item["key"]: item for item in data.get("exceptions", [])}
+
+
+def block_key(relative, code):
+    digest = hashlib.sha1(code.strip().encode("utf-8")).hexdigest()[:8]
+    first = next((line.strip() for line in code.splitlines() if line.strip()), "")
+    return f"{relative}::{first}::{digest}"
+
+
+def check_python_blocks():
+    exceptions = load_exceptions()
+    used = set()
+    for path in lesson_files():
+        relative = path.relative_to(ROOT).as_posix()
+        blocks = python_blocks(path.read_text(encoding="utf-8"))
+        if not blocks:
+            continue
+        workdir = Path(tempfile.mkdtemp(prefix="audit-"))
+        accumulated = []
+        for line, code in blocks:
+            key = block_key(relative, code)
+            entry = exceptions.get(key)
+            if entry and entry.get("skip"):
+                used.add(key)
+                accumulated = []
+                continue
+            if "input(" in code:
+                continue
+            accumulated.append(code)
+            script = workdir / "snippet.py"
+            script.write_text("\n".join(accumulated) + "\n", encoding="utf-8", newline="\n")
+            try:
+                run = subprocess.run(
+                    [sys.executable, "-X", "utf8", str(script)],
+                    capture_output=True, text=True, encoding="utf-8", errors="replace",
+                    timeout=BLOCK_TIMEOUT, cwd=str(workdir),
+                )
+                ok = run.returncode == 0
+                detail = ""
+                if not ok:
+                    lines = (run.stderr or "").strip().splitlines()
+                    detail = lines[-1] if lines else f"exited with code {run.returncode}"
+            except subprocess.TimeoutExpired:
+                ok = False
+                detail = f"timeout after {BLOCK_TIMEOUT}s"
+            if ok:
+                continue
+            if entry:
+                used.add(key)
+                accumulated = []
+                continue
+            fail("python", f"{relative}:{line}: {detail}")
+            accumulated = []
+    for key in exceptions:
+        if key not in used:
+            fail("python-exception", f"stale exception, block no longer fails, moved or now passes: {key}")
+
+
+def check_comments_and_symbols():
+    for path in ROOT.rglob("*"):
+        if not path.is_file() or path.suffix.lower() not in TEXT_EXT:
+            continue
+        if any(part in SKIP_DIRS for part in path.parts):
+            continue
+        if path.name in {"audit_exceptions.json"}:
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        relative = path.relative_to(ROOT).as_posix()
+        for index, line in enumerate(text.splitlines(), 1):
+            for char in line:
+                if char in ALLOWED_SYMBOLS:
+                    continue
+                if EMOJI.match(char) or "\U0001F000" <= char <= "\U0001FAFF":
+                    fail("emoji", f"{relative}:{index}: {char!r}")
+        if path.suffix.lower() != ".md" or not relative.startswith("content/"):
+            continue
+        inside = False
+        lang = ""
+        for index, line in enumerate(text.splitlines(), 1):
+            stripped = line.strip()
+            match = FENCE.match(stripped)
+            if match and not inside:
+                inside = True
+                lang = match.group(1).strip().lower()
+                continue
+            if stripped.startswith("```") and inside:
+                inside = False
+                lang = ""
+                continue
+            if not inside or not lang or not stripped:
+                continue
+            if lang in C_LIKE and (stripped.startswith("//") or stripped.startswith("/*")):
+                fail("comment", f"{relative}:{index}: {stripped[:70]}")
+            elif lang in HASH_LIKE and stripped.startswith("#") and not stripped.startswith("#!") and not stripped.startswith("#include"):
+                fail("comment", f"{relative}:{index}: {stripped[:70]}")
+            elif lang == "html" and stripped.startswith("<!--"):
+                fail("comment", f"{relative}:{index}: {stripped[:70]}")
+            elif lang in ("text", "plain") and re.search(r"\s{2,}#\s", stripped):
+                fail("comment", f"{relative}:{index}: {stripped[:70]}")
+
+
+def git_dates():
+    try:
+        run = subprocess.run(
+            ["git", "log", "--format=%ad", "--date=short"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(ROOT),
+        )
+    except OSError:
+        return None, None
+    if run.returncode != 0:
+        return None, None
+    dates = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+    if not dates:
+        return None, None
+    return min(dates), max(dates)
+
+
+def check_dates():
+    first, _ = git_dates()
+    if not first:
+        fail("dates", "could not read git history for the first commit date")
+        return
+    first_date = date.fromisoformat(first)
+    today = date.today()
+    for path in lesson_files():
+        text = path.read_text(encoding="utf-8")
+        match = re.search(r"^date:\s*(\S+)", text, re.M)
+        if not match:
+            fail("dates", f"{path.relative_to(ROOT).as_posix()}: no date field")
+            continue
+        try:
+            value = date.fromisoformat(match.group(1))
+        except ValueError:
+            fail("dates", f"{path.relative_to(ROOT).as_posix()}: unreadable date {match.group(1)}")
+            continue
+        if value > today:
+            fail("dates", f"{path.relative_to(ROOT).as_posix()}: {value} is in the future")
+        if value < first_date:
+            fail("dates", f"{path.relative_to(ROOT).as_posix()}: {value} is before the first commit {first_date}")
+
+
+def check_sources():
+    if not SOURCES.exists():
+        fail("sources", "sources.md is missing")
+        return
+    text = SOURCES.read_text(encoding="utf-8")
+    for phrase in ("تاريخ الفتح", "الجزء المقروء"):
+        if phrase in text:
+            fail("sources", f"sources.md still contains {phrase}")
+
+
+def check_links():
+    if not PUBLIC.exists():
+        fail("links", "public/ is missing, run hugo --minify first")
+        return
+    targets = set()
+    for path in PUBLIC.rglob("*"):
+        if path.is_file():
+            targets.add("/" + path.relative_to(PUBLIC).as_posix())
+            if path.name == "index.html":
+                targets.add("/" + path.parent.relative_to(PUBLIC).as_posix() + "/")
+    href = re.compile(r'(?:href|src)="([^"]+)"')
+    broken = 0
+    for page in PUBLIC.rglob("*.html"):
+        html = page.read_text(encoding="utf-8", errors="replace")
+        for raw in href.findall(html):
+            if raw.startswith(("http://", "https://", "//", "mailto:", "data:", "javascript:", "#")):
+                continue
+            clean = unquote(raw.split("#")[0].split("?")[0])
+            if not clean or "livereload.js" in clean:
+                continue
+            if clean.startswith("/"):
+                if BASE and not clean.startswith(BASE + "/") and clean != BASE:
+                    fail("links", f"{page.relative_to(PUBLIC).as_posix()}: missing base path {clean}")
+                    broken += 1
+                    continue
+                clean = clean[len(BASE):] or "/"
+                target = (PUBLIC / clean.lstrip("/")).resolve()
+            else:
+                target = (page.parent / clean).resolve()
+            if clean.endswith("/"):
+                if not (target / "index.html").exists():
+                    fail("links", f"{page.relative_to(PUBLIC).as_posix()}: broken {raw}")
+                    broken += 1
+            elif not target.exists():
+                fail("links", f"{page.relative_to(PUBLIC).as_posix()}: broken {raw}")
+                broken += 1
+        if broken > 40:
+            return
+
+
+def check_rendered():
+    if not PUBLIC.exists():
+        fail("rendered", "public/ is missing, run hugo --minify first")
+        return
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        fail("rendered", "playwright is not installed: python -m pip install playwright && python -m playwright install chromium")
+        return
+
+    handler = functools.partial(BaseHandler, directory=str(PUBLIC))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    pages = []
+    for file in sorted(PUBLIC.rglob("*.html")):
+        head = file.read_text(encoding="utf-8", errors="replace")[:600]
+        if "http-equiv=refresh" in head or 'http-equiv="refresh"' in head:
+            continue
+        pages.append(file)
+    try:
+        with sync_playwright() as driver:
+            browser = driver.chromium.launch()
+            context = browser.new_context(viewport={"width": 360, "height": 800})
+            page = context.new_page()
+            for file in pages:
+                relative = file.relative_to(PUBLIC).as_posix()
+                if relative.endswith("index.html"):
+                    url = f"http://127.0.0.1:{port}{BASE}/{relative[: -len('index.html')]}"
+                else:
+                    url = f"http://127.0.0.1:{port}{BASE}/{relative}"
+                try:
+                    page.goto(url, wait_until="load")
+                    headings = page.eval_on_selector_all("h1", "nodes => nodes.length")
+                except Exception as error:
+                    fail("h1", f"{relative}: could not evaluate ({type(error).__name__})")
+                    continue
+                if headings != 1:
+                    fail("h1", f"{relative}: {headings} h1 elements")
+                overflow = page.evaluate(
+                    "() => { const w = document.documentElement.clientWidth;"
+                    " const bad = []; document.querySelectorAll('body *').forEach(el => {"
+                    " const r = el.getBoundingClientRect();"
+                    " if (r.width <= 0 || (r.right <= w + 1 && r.left >= -1)) return;"
+                    " let node = el.parentElement, scrollable = false;"
+                    " while (node) { const ox = getComputedStyle(node).overflowX;"
+                    " if (ox === 'auto' || ox === 'scroll' || ox === 'hidden') { scrollable = true; break; }"
+                    " node = node.parentElement; }"
+                    " if (scrollable) return;"
+                    " bad.push(el.tagName.toLowerCase() + '.' + (el.getAttribute('class') || '').slice(0, 40)); });"
+                    " return { width: w, bad: bad.slice(0, 3), scroll: document.documentElement.scrollWidth }; }"
+                )
+                if overflow["scroll"] > overflow["width"] + 1:
+                    fail("overflow", f"{relative}: scrollWidth {overflow['scroll']} > {overflow['width']} {overflow['bad']}")
+                nameless = page.evaluate(
+                    "() => Array.from(document.querySelectorAll('a, button')).filter(el => {"
+                    " const text = (el.textContent || '').trim();"
+                    " const aria = (el.getAttribute('aria-label') || '').trim();"
+                    " const title = (el.getAttribute('title') || '').trim();"
+                    " const img = el.querySelector('img[alt]');"
+                    " return !text && !aria && !title && !(img && img.alt.trim());"
+                    "}).map(el => el.tagName.toLowerCase() + ':' + (el.className || '').toString().slice(0, 30));"
+                )
+                if nameless:
+                    fail("button-name", f"{relative}: {nameless[:3]}")
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def main():
+    stage = "all"
+    args = sys.argv[1:]
+    if "--stage" in args:
+        stage = args[args.index("--stage") + 1]
+
+    if stage in ("all", "static"):
+        check_further_reading_and_solutions()
+        check_python_blocks()
+        check_comments_and_symbols()
+        check_dates()
+        check_sources()
+    if stage in ("all", "built"):
+        check_links()
+        check_rendered()
+
+    grouped = {}
+    for check, message in problems:
+        grouped.setdefault(check, []).append(message)
+    for check in sorted(grouped):
+        print(f"[{check}] {len(grouped[check])} problem(s)")
+        for message in grouped[check][:40]:
+            print("   ", message)
+        if len(grouped[check]) > 40:
+            print(f"    ... and {len(grouped[check]) - 40} more")
+    print(f"total problems: {len(problems)}")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

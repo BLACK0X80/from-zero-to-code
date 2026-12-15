@@ -30,16 +30,23 @@ jobs:
         with:
           hugo-version: "0.171.2"
           extended: true
+      - name: Install audit tools
+        run: |
+          python3 -m pip install -r tools/requirements.txt
+          python3 -m playwright install --with-deps chromium
       - name: Check lessons
         run: |
           python3 tools/check_lessons.py
           python3 tools/check_manifest.py
           python3 tools/check_code_comments.py
           python3 tools/check_chars.py
+          python3 tools/audit.py --stage static
       - name: Build
         run: hugo --minify --gc
       - name: Check links
         run: python3 tools/check_links.py
+      - name: Audit rendered pages
+        run: python3 tools/audit.py --stage built
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./public
