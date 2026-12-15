@@ -197,6 +197,14 @@
         shell.setAttribute("data-original", codeArea.value);
       }
 
+      if (inputArea && codeArea.value.indexOf("input(") !== -1 && inputArea.value.trim() === "") {
+        var panel = inputArea.closest("details");
+        if (panel) panel.open = true;
+        setStatus(shell, text.needInput || "");
+        inputArea.focus();
+        return;
+      }
+
       if (!window.SifrPython) {
         setStatus(shell, text.failed || "");
         return;
@@ -321,11 +329,13 @@
       var questions = Array.prototype.slice.call(form.querySelectorAll("[data-question]"));
       var answered = 0;
       var correct = 0;
-      var highest = 0;
+      var byLevel = {};
       questions.forEach(function (item) {
         var picked = item.querySelector("input:checked");
         var answer = item.getAttribute("data-answer");
         var level = parseInt(item.getAttribute("data-level") || "0", 10);
+        if (!byLevel[level]) byLevel[level] = { asked: 0, right: 0 };
+        byLevel[level].asked += 1;
         item.querySelectorAll(".quiz__option").forEach(function (opt) {
           opt.classList.remove("is-correct", "is-wrong");
         });
@@ -335,7 +345,7 @@
         answered += 1;
         if (picked.value === answer) {
           correct += 1;
-          if (level > highest) highest = level;
+          byLevel[level].right += 1;
         } else {
           var wrongOpt = picked.closest(".quiz__option");
           if (wrongOpt) wrongOpt.classList.add("is-wrong");
@@ -344,17 +354,28 @@
 
       var box = form.querySelector("[data-level-test-result]");
       if (!box) return;
+      if (answered < questions.length) {
+        box.hidden = false;
+        var incompleteTitle = box.querySelector("[data-level-test-title]");
+        var incompleteText = box.querySelector("[data-level-test-text]");
+        var incompleteLink = box.querySelector("[data-level-test-link]");
+        if (incompleteTitle) incompleteTitle.textContent = "";
+        if (incompleteText) incompleteText.textContent = form.getAttribute("data-empty-text");
+        if (incompleteLink) incompleteLink.parentElement.hidden = true;
+        return;
+      }
       box.hidden = false;
       var title = box.querySelector("[data-level-test-title]");
       var text = box.querySelector("[data-level-test-text]");
       var link = box.querySelector("[data-level-test-link]");
       var target = "L0";
-      if (answered === 0) {
-        if (title) title.textContent = form.getAttribute("data-result-template");
-        if (text) text.textContent = form.getAttribute("data-empty-text");
-        if (link) link.parentElement.hidden = true;
-        return;
-      }
+      var highest = 0;
+      Object.keys(byLevel).forEach(function (key) {
+        var item = byLevel[key];
+        if (item.right !== item.asked) return;
+        var level = parseInt(key, 10);
+        if (level > highest) highest = level;
+      });
       if (highest >= 5) target = "L5";
       else if (highest >= 4) target = "L4";
       else if (highest >= 3) target = "L3";

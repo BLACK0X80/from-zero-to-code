@@ -1,0 +1,34 @@
+{{ define "main" }}
+  <header class="section-head">
+    <div>
+      <h1>{{ .Title }}</h1>
+      {{ with .Description }}<p class="section-head__more">{{ . }}</p>{{ end }}
+    </div>
+  </header>
+
+  <div class="search" data-search>
+    <label class="search__label" for="search-input">{{ i18n "searchPlaceholder" }}</label>
+    <input
+      class="search__input"
+      id="search-input"
+      type="search"
+      placeholder="{{ i18n "searchPlaceholder" }}"
+      autocomplete="off"
+    >
+    <p class="search__hint" data-search-hint role="status" aria-live="polite" aria-atomic="true"></p>
+    <ul class="search__results" data-search-results></ul>
+  </div>
+
+  {{- $js := resources.Get "js/search.js" | js.Build (dict "minify" true) | fingerprint -}}
+  <script>
+    window.__SEARCH_INDEX__ = {{ "index.json" | relLangURL | jsonify | safeJS }};
+    window.__SEARCH_I18N__ = {
+      empty: {{ i18n "searchEmpty" | jsonify | safeJS }},
+      results: {{ i18n "searchResults" | jsonify | safeJS }},
+      sections: {
+        lessons: {{ i18n "typePost" | jsonify | safeJS }}
+      }
+    };
+  </script>
+  <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+{{ end }}

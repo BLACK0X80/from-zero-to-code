@@ -14,6 +14,13 @@
     </div>
     <p class="footer-note">{{ i18n "footerDisclaimer" }}</p>
     <p class="footer-note footer-note--muted">{{ i18n "footerProgress" }}: <a href="{{ "dashboard/" | relLangURL }}">{{ i18n "dashboardTitle" }}</a></p>
+    <p class="footer-note footer-note--muted">
+      <a href="{{ "games/" | relLangURL }}">{{ i18n "footerGames" }}</a>
+      <span aria-hidden="true"> · </span>
+      <a href="{{ "level-test/" | relLangURL }}">{{ i18n "footerLevelTest" }}</a>
+      <span aria-hidden="true"> · </span>
+      <a href="{{ "search/" | relLangURL }}">{{ i18n "search" }}</a>
+    </p>
     {{ with site.Params.institute }}<p class="footer-note footer-note--muted">{{ i18n "footerInstitute" }}: {{ . }}</p>{{ end }}
   </div>
 </footer>

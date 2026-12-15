@@ -1,18 +1,73 @@
 {{ define "main" }}
   {{- $levels := hugo.Data.levels -}}
   {{- $all := where site.RegularPages "Section" "lessons" -}}
+  {{- $hours := 0 -}}
+  {{- range $levels -}}{{- $hours = add $hours .hours -}}{{- end -}}
+  {{- $blockGap := 30 -}}
+  {{- $blockBase := 34 -}}
+  {{- $rowHeight := 22 -}}
+  {{- $coreCount := 3 -}}
+  {{- $top := 16 -}}
+  {{- $graphHeight := $top -}}
+  {{- range $levels -}}
+    {{- $graphHeight = add $graphHeight (add $blockBase (add (mul $coreCount $rowHeight) $blockGap)) -}}
+  {{- end -}}
+
   <header class="section-head">
     <div>
       <h1>{{ i18n "levelMap" }}</h1>
       <p class="section-head__more">{{ i18n "levelMapIntro" }}</p>
+      <p class="section-head__stats">
+        <span>{{ printf (i18n "lessonCount") (len $all) }}</span>
+        <span>{{ $hours }} {{ i18n "hours" }}</span>
+        <a href="{{ "search/" | relLangURL }}">{{ i18n "mapSearchLink" }}</a>
+      </p>
     </div>
   </header>
 
   {{ with .Content }}<div class="post-content">{{ . }}</div>{{ end }}
 
+  <section class="map-graph" aria-labelledby="map-graph-title">
+    <h2 id="map-graph-title" class="map-graph__title">{{ i18n "mapGraphTitle" }}</h2>
+    <p class="map-graph__note">{{ i18n "mapGraphNote" }}</p>
+
+    <svg class="map-svg" viewBox="0 0 344 {{ $graphHeight }}" role="group" aria-labelledby="map-svg-title map-svg-desc" preserveAspectRatio="xMidYMin meet">
+      <title id="map-svg-title">{{ i18n "mapGraphTitle" }}</title>
+      <desc id="map-svg-desc">{{ printf (i18n "mapGraphDesc") (len $all) $hours }}</desc>
+
+      {{- $y := $top -}}
+      {{- range $i, $level := (collections.Reverse $levels) -}}
+        {{- $lessons := first $coreCount $level.lessons -}}
+        {{- $blockHeight := add $blockBase (mul (len $lessons) $rowHeight) -}}
+
+        {{- if gt $i 0 -}}
+          {{- $edgeTop := sub $y $blockGap -}}
+          <line class="map-edge" x1="60" y1="{{ sub $edgeTop 2 }}" x2="60" y2="{{ sub $y 4 }}"></line>
+          <path class="map-arrow" d="M56 {{ sub $y 10 }} L60 {{ sub $y 4 }} L64 {{ sub $y 10 }}"></path>
+        {{- end -}}
+
+        <a class="map-node map-node--level" href="{{ printf "lessons/%s/" (lower $level.id) | relLangURL }}" aria-label="{{ printf "%s: %s، %s" $level.id $level.name (printf (i18n "lessonCount") (len $level.lessons)) }}">
+          <rect x="4" y="{{ $y }}" width="336" height="30" rx="0"></rect>
+          <text class="map-text map-text--level map-text--rtl" x="330" y="{{ add $y 14 }}">{{ $level.id }} · {{ $level.name }}</text>
+          <text class="map-text map-text--small map-text--rtl" x="330" y="{{ add $y 26 }}">{{ printf (i18n "lessonCount") (len $level.lessons) }} · {{ $level.hours }} {{ i18n "hours" }}</text>
+        </a>
+
+        {{- range $j, $lesson := $lessons -}}
+          {{- $ly := add $y (add 36 (mul $j $rowHeight)) -}}
+          <line class="map-edge" x1="70" y1="{{ add $ly 8 }}" x2="86" y2="{{ add $ly 8 }}"></line>
+          <a class="map-node map-node--lesson" href="{{ printf "lessons/%s/%s/" (lower $level.id) $lesson.slug | relLangURL }}" aria-label="{{ $lesson.title }}">
+            <rect x="90" y="{{ $ly }}" width="250" height="17" rx="0"></rect>
+            <text class="map-text map-text--rtl" x="332" y="{{ add $ly 12 }}">{{ $lesson.title | truncate 34 "" }}</text>
+          </a>
+        {{- end -}}
+
+        {{- $y = add $y (add $blockHeight $blockGap) -}}
+      {{- end -}}
+    </svg>
+  </section>
+
   <ol class="level-map">
     {{ range $levels }}
-      {{- $pages := where $all "Params.level" .id -}}
       <li>
         <div class="level-card">
           <span class="level-card__badge">
@@ -32,11 +87,20 @@
               <span><b>{{ i18n "bossFight" }}:</b> {{ .boss.title }}</span>
             </span>
             <span class="btn-row" style="margin-top:12px">
-              <a class="btn btn--small" href="{{ printf "lessons/%s/" (lower .id) | relLangURL }}">{{ i18n "startHere" }}</a>
+              <a class="btn btn--small" href="{{ printf "lessons/%s/" (lower .id) | relLangURL }}" aria-label="{{ printf "%s — %s" (i18n "startHere") .name }}">{{ i18n "startHere" }}</a>
             </span>
           </span>
         </div>
       </li>
     {{ end }}
   </ol>
+
+  {{- $final := site.GetPage "/lessons/l6/boss-level-6" -}}
+  {{ with $final }}
+  <section class="map-final">
+    <h2 class="map-final__title">{{ i18n "mapFinalTitle" }}</h2>
+    <p>{{ i18n "mapFinalText" }}</p>
+    <p class="btn-row"><a class="btn" href="{{ .RelPermalink }}">{{ i18n "mapFinalLink" }}</a></p>
+  </section>
+  {{ end }}
 {{ end }}

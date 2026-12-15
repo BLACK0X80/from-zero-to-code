@@ -447,6 +447,120 @@ html.theme-dark ::selection {
   transform: rotate(-45deg);
 }
 
+.section-head__stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--fg-muted);
+}
+
+.section-head__stats a {
+  text-decoration: underline;
+}
+
+.map-graph {
+  margin: var(--space-4) 0;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--shadow-color);
+}
+
+.map-graph__title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.map-graph__note {
+  margin: 4px 0 var(--space-2);
+  color: var(--fg-muted);
+  font-size: 0.88rem;
+}
+
+.map-svg {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.map-node rect {
+  fill: var(--bg-soft);
+  stroke: var(--border);
+  stroke-width: 2;
+}
+
+.map-node--level rect {
+  fill: var(--accent);
+}
+
+.map-node:hover rect,
+.map-node:focus-visible rect {
+  fill: var(--selection);
+}
+
+.map-node {
+  cursor: pointer;
+}
+
+.map-text {
+  fill: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.map-text--rtl {
+  direction: rtl;
+  text-anchor: start;
+}
+
+.map-text--level {
+  font-family: var(--font-pixel);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.map-text--small {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  fill: var(--fg-muted);
+}
+
+.map-node--level .map-text--small {
+  fill: var(--accent-fg);
+}
+
+.map-edge {
+  stroke: var(--border-soft);
+  stroke-width: 2;
+}
+
+.map-arrow {
+  fill: none;
+  stroke: var(--border-soft);
+  stroke-width: 2;
+}
+
+.map-final {
+  margin-top: var(--space-5);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--red-500);
+  background: var(--danger-bg);
+}
+
+.map-final__title {
+  margin: 0 0 var(--space-1);
+  font-size: 1.2rem;
+  color: var(--danger);
+}
+
 .level-map {
   display: grid;
   gap: var(--space-3);
@@ -660,11 +774,17 @@ html.theme-dark ::selection {
 }
 
 .post-content pre {
+  max-width: 100%;
+  overflow-x: auto;
   border: var(--border-width) solid var(--border);
   box-shadow: 5px 5px 0 var(--shadow-color);
   direction: ltr;
   text-align: left;
   border-radius: 0;
+}
+
+.post-content li {
+  overflow-wrap: anywhere;
 }
 
 .post-content pre code {

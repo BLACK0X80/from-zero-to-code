@@ -361,7 +361,7 @@
 - id: levelTestResultTitle
   translation: "نتيجتك"
 - id: levelTestEmpty
-  translation: "جاوب كل الأسئلة الأول، وبعدين اضغط صحّح."
+  translation: "لسه فيه أسئلة فاضية. جاوبها كلها الأول عشان نعرف نرشّح لك مستوى، وبعدين اضغط صحّح."
 - id: levelTestGo
   translation: "روح للمستوى"
 - id: score
@@ -517,5 +517,25 @@
   translation: "للاستزادة"
 - id: furtherReadingNote
   translation: "روابط عامة للتوسع، مش مصادر نقل منها الدرس."
-
-
+- id: mapSearchLink
+  translation: "دوّر على درس بكلمة"
+- id: mapGraphTitle
+  translation: "خريطة الاعتماد"
+- id: mapGraphNote
+  translation: "كل مستوى فوق محتاج اللي تحته. اضغط على أي عقدة تروح للدرس."
+- id: mapGraphDesc
+  translation: "خريطة الاعتماد: %d درس على %d ساعة، سبع مستويات من L0 لـ L6، وكل مستوى بيبني على اللي قبله."
+- id: mapFinalTitle
+  translation: "التحدي النهائي الشامل"
+- id: mapFinalText
+  translation: "ده آخر امتحان في السلسلة: مقابلة تجريبية كاملة بخمس جولات، كل جولة بتقيس مهارة مختلفة. اتعملت عشان تتجرب مرة واحدة بعد L6، مش درس تذاكره."
+- id: mapFinalLink
+  translation: "افتح التحدي النهائي"
+- id: playgroundNote
+  translation: "الكود اللي في المحرر بيتنفذ فعلاً: CPython 3.12.7 شغال جوه الصفحة عن طريق Pyodide، والملفات مستضافة محلياً مش من CDN. أول تشغيل بيحمّل حوالي 13.8 ميجابايت، وبعدها بيبقى محفوظ."
+- id: footerGames
+  translation: "الألعاب"
+- id: footerLevelTest
+  translation: "حدد مستواك"
+- id: playgroundNeedInput
+  translation: "الكود ده بياخد مدخلات. افتح خانة «لو الكود بياخد مدخلات» واكتب الإجابات، سطر لكل input()."

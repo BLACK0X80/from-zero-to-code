@@ -56,6 +56,14 @@ ignoreFiles = ["content/posts/.*", "content/archives\\.md"]
     name = "طريق ECPC"
     url = "/ecpc/"
     icon = "trophy"
+  [[params.nav]]
+    name = "الألعاب"
+    url = "/games/"
+    icon = "game"
+  [[params.nav]]
+    name = "حدد مستواك"
+    url = "/level-test/"
+    icon = "target"
 
 [taxonomies]
   tag = "tags"
