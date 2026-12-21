@@ -21,7 +21,7 @@
 الموقع اتبنى بـ `hugo --minify`، وبعدها اتعمل سيرفر محلي بيخدم مجلد `public` تحت نفس المسار اللي الموقع شغال عليه (`/from-zero-to-code/`)، عشان الروابط تبقى زي الإنتاج:
 
 ```powershell
-python -X utf8 tools\_perf_serve.py
+python -X utf8 tools\serve_public.py
 ```
 
 بعدها، لكل صفحة:
