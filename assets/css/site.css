@@ -1564,6 +1564,35 @@ a.featured__item:hover .featured__arrow {
   display: none;
 }
 
+.hint {
+  margin: var(--space-2) 0;
+  border: var(--border-width) solid var(--border);
+  background: var(--bg-soft);
+  box-shadow: 4px 4px 0 var(--shadow-color);
+}
+
+.hint__summary {
+  cursor: pointer;
+  padding: 8px 12px;
+  font-family: var(--font-pixel);
+  font-size: 0.92rem;
+  color: var(--text-strong);
+}
+
+.hint__summary:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+.hint__body {
+  padding: 0 12px 10px;
+  border-top: var(--border-hair) dashed var(--border-soft);
+}
+
+.hint__body > :first-child {
+  margin-top: var(--space-2);
+}
+
 .solution-switch {
   margin-top: var(--space-4);
 }

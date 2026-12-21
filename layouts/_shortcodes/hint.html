@@ -1,0 +1,8 @@
+{{- $level := .Get "level" | default "1" -}}
+{{- $title := .Get "title" | default (printf "%s %s" (i18n "hintLevel") $level) -}}
+<details class="hint">
+  <summary class="hint__summary">{{ $title }}</summary>
+  <div class="hint__body">
+    {{ .Inner | markdownify }}
+  </div>
+</details>

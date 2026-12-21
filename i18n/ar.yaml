@@ -539,3 +539,5 @@
   translation: "حدد مستواك"
 - id: playgroundNeedInput
   translation: "الكود ده بياخد مدخلات. افتح خانة «لو الكود بياخد مدخلات» واكتب الإجابات، سطر لكل input()."
+- id: hintLevel
+  translation: "تلميح"

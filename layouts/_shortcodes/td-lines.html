@@ -1,0 +1,6 @@
+{{- $data := hugo.Data.terry_davis -}}
+{{- if eq (.Get "field") "exact" -}}
+{{- $data.lines.exact -}}
+{{- else -}}
+{{- $data.lines.display -}}
+{{- end -}}

@@ -1,0 +1,24 @@
+name: "Terry A. Davis"
+lines:
+  exact: 121176
+  display: "حوالي 121 ألف سطر"
+  checked: "2026-12-21"
+  sources:
+    - title: "God's Lonely Programmer — VICE"
+      url: "https://www.vice.com/en/article/gods-lonely-programmer/"
+      says: "121,176 سطر في 2014"
+    - title: "Terry A. Davis — Wikipedia"
+      url: "https://en.wikipedia.org/wiki/Terry_A._Davis"
+      says: "أكتر من 120 ألف سطر"
+    - title: "TempleOS — Wikipedia"
+      url: "https://en.wikipedia.org/wiki/TempleOS"
+      says: "أكتر من 100 ألف سطر"
+facts:
+  illness: "الفصام (Schizophrenia)"
+  diagnosis:
+    - "اتشخص الأول باضطراب ثنائي القطب (Bipolar Disorder)، وبعدين اتأكد إنه فصام"
+  technical:
+    - "نظام تشغيل كامل لـ x86-64"
+    - "لغة HolyC ومترجم JIT"
+    - "نظام ملفات RedSea"
+    - "محرر ومترجم وألعاب جوه النظام"

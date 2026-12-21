@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from datetime import date
 from pathlib import Path
 from urllib.parse import unquote
@@ -23,8 +24,11 @@ SOURCES = ROOT / "sources.md"
 EXCEPTIONS = ROOT / "tools" / "audit_exceptions.json"
 
 BASE = "/from-zero-to-code"
-BLOCK_TIMEOUT = 60
-SKIP_DIRS = {".git", "public", "resources", "themes", "node_modules", "static", "__pycache__"}
+BLOCK_TIMEOUT = 20
+TIMINGS = []
+FAST = False
+FULL = False
+SKIP_DIRS = {".git", ".lighthouse", "public", "resources", "themes", "node_modules", "static", "__pycache__"}
 TEXT_EXT = {".md", ".html", ".yaml", ".yml", ".toml", ".js", ".css", ".json"}
 PY_LANGS = {"python", "py"}
 C_LIKE = {"c", "cpp", "c++", "java", "js", "javascript", "ts", "typescript", "cs", "csharp", "go", "rust", "php", "swift", "kotlin"}
@@ -67,6 +71,19 @@ class BaseHandler(QuietHandler):
 
 def fail(check, message):
     problems.append((check, message))
+
+
+class Stage:
+    def __init__(self, name):
+        self.name = name
+
+    def __enter__(self):
+        self.start = time.perf_counter()
+        return self
+
+    def __exit__(self, *exc):
+        TIMINGS.append((self.name, time.perf_counter() - self.start))
+        return False
 
 
 def lesson_files():
@@ -118,6 +135,25 @@ def load_exceptions():
     return {item["key"]: item for item in data.get("exceptions", [])}
 
 
+def check_exception_reasons():
+    data = json.loads(EXCEPTIONS.read_text(encoding="utf-8")) if EXCEPTIONS.exists() else {}
+    items = data.get("exceptions", [])
+    missing = [
+        item.get("key", "(no key)")
+        for item in items
+        if not isinstance(item.get("reason"), str) or len(item["reason"].strip()) < 15
+    ]
+    print(f"exceptions: {len(items)} total, {len(missing)} without a written reason")
+    for key in missing:
+        print(f"   no reason: {key}")
+    if "auto" in data.get("note", "").lower():
+        fail("exceptions", "audit_exceptions.json note still mentions automatic classification")
+    for item in items:
+        reason = item.get("reason", "")
+        if "auto" in reason.lower() or "تلقائي" in reason:
+            fail("exceptions", f"exception uses automatic classification wording: {item.get('key', '?')}")
+
+
 def block_key(relative, code):
     digest = hashlib.sha1(code.strip().encode("utf-8")).hexdigest()[:8]
     first = next((line.strip() for line in code.splitlines() if line.strip()), "")
@@ -127,6 +163,8 @@ def block_key(relative, code):
 def check_python_blocks():
     exceptions = load_exceptions()
     matched = set()
+    skipped = 0
+    long_skipped = 0
     for path in lesson_files():
         relative = path.relative_to(ROOT).as_posix()
         blocks = python_blocks(path.read_text(encoding="utf-8"))
@@ -141,17 +179,28 @@ def check_python_blocks():
                 matched.add(key)
             if entry and entry.get("skip"):
                 accumulated = []
+                skipped += 1
                 continue
             if "input(" in code:
+                continue
+            if FAST:
+                continue
+            if entry and isinstance(entry.get("timeout"), int) and not FULL:
+                accumulated = []
+                long_skipped += 1
                 continue
             accumulated.append(code)
             script = workdir / "snippet.py"
             script.write_text("\n".join(accumulated) + "\n", encoding="utf-8", newline="\n")
+            timeout = BLOCK_TIMEOUT
+            if entry and isinstance(entry.get("timeout"), int):
+                timeout = entry["timeout"]
+            started = time.perf_counter()
             try:
                 run = subprocess.run(
                     [sys.executable, "-X", "utf8", str(script)],
                     capture_output=True, text=True, encoding="utf-8", errors="replace",
-                    timeout=BLOCK_TIMEOUT, cwd=str(workdir),
+                    timeout=timeout, cwd=str(workdir),
                 )
                 ok = run.returncode == 0
                 detail = ""
@@ -160,7 +209,10 @@ def check_python_blocks():
                     detail = lines[-1] if lines else f"exited with code {run.returncode}"
             except subprocess.TimeoutExpired:
                 ok = False
-                detail = f"timeout after {BLOCK_TIMEOUT}s"
+                detail = f"timeout after {timeout}s"
+            elapsed = time.perf_counter() - started
+            if elapsed > 3:
+                print(f"slow block {elapsed:.1f}s: {relative}:{line}")
             if ok:
                 continue
             if entry:
@@ -168,6 +220,8 @@ def check_python_blocks():
                 continue
             fail("python", f"{relative}:{line}: {detail}")
             accumulated = []
+    if not FAST:
+        print(f"python blocks run, {skipped} skipped by exception, {long_skipped} slow benchmarks left for --full")
     for key in exceptions:
         if key not in matched:
             fail("python-exception", f"exception no longer matches any block, update or delete it: {key}")
@@ -380,20 +434,45 @@ def check_rendered():
 
 
 def main():
+    global FAST, FULL
     stage = "all"
     args = sys.argv[1:]
     if "--stage" in args:
         stage = args[args.index("--stage") + 1]
+    FAST = "--fast" in args
+    FULL = "--full" in args
+    if FAST and FULL:
+        print("choose one of --fast or --full")
+        return 2
+    if FAST:
+        stage = "static"
+    if FULL:
+        stage = "all"
 
     if stage in ("all", "static"):
-        check_further_reading_and_solutions()
-        check_python_blocks()
-        check_comments_and_symbols()
-        check_dates()
-        check_sources()
+        with Stage("readability"):
+            check_further_reading_and_solutions()
+        with Stage("exceptions"):
+            check_exception_reasons()
+        with Stage("python"):
+            if FAST:
+                print("fast mode: python blocks are not executed")
+            else:
+                check_python_blocks()
+        with Stage("comments"):
+            check_comments_and_symbols()
+        with Stage("dates"):
+            check_dates()
+        with Stage("sources"):
+            check_sources()
     if stage in ("all", "built"):
-        check_links()
-        check_rendered()
+        with Stage("links"):
+            check_links()
+        with Stage("rendered"):
+            if FAST:
+                print("fast mode: rendered pages are not opened")
+            else:
+                check_rendered()
 
     grouped = {}
     for check, message in problems:
@@ -405,6 +484,9 @@ def main():
         if len(grouped[check]) > 40:
             print(f"    ... and {len(grouped[check]) - 40} more")
     print(f"total problems: {len(problems)}")
+    for name, elapsed in TIMINGS:
+        print(f"  stage {name}: {elapsed:.1f}s")
+    print(f"total time: {sum(elapsed for _, elapsed in TIMINGS):.1f}s")
     return 1 if problems else 0
 
 

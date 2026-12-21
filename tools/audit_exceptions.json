@@ -1,5 +1,5 @@
 {
-  "note": "Blocks listed here are allowed to fail, pass, or be skipped. Key is file::first line::sha1 of the block body. The audit fails only when a key stops matching a real block, so the list cannot rot as lessons change. Outcome is never asserted, because the same block can pass on one OS and fail on another.",
+  "note": "Blocks listed here are allowed to fail, pass, or be skipped. Key is file::first line::sha1 of the block body. The audit fails only when a key stops matching a real block, so the list cannot rot as lessons change. Outcome is never asserted, because the same block can pass on one OS and fail on another. Optional timeout (seconds) raises the per block limit for slow benchmarks. Optional skip means the block is never executed.",
   "exceptions": [
     {
       "key": "content/lessons/l0/files-and-project-structure.md::with open(\"data/input.txt\", \"r\", encoding=\"utf-8\") as f:::50e26437",
@@ -79,18 +79,6 @@
     },
     {
       "key": "content/lessons/l2/sets.md::subsets += [subset + [item] for subset in subsets]::9bed94b5",
-      "reason": "excerpt that depends on names defined earlier in the prose"
-    },
-    {
-      "key": "content/lessons/l3/boss-level-3.md::orders = {}::a695dbd2",
-      "reason": "excerpt that depends on names defined earlier in the prose"
-    },
-    {
-      "key": "content/lessons/l3/boss-level-3.md::by_customer = defaultdict(list)::7e731dbf",
-      "reason": "excerpt that depends on names defined earlier in the prose"
-    },
-    {
-      "key": "content/lessons/l3/boss-level-3.md::by_city = defaultdict(list)::f8c095b6",
       "reason": "excerpt that depends on names defined earlier in the prose"
     },
     {
@@ -209,6 +197,21 @@
     {
       "key": "content/lessons/l2/proofs.md::from hypothesis import given, strategies as st::83b1ea58",
       "reason": "needs hypothesis, which is not part of the standard library",
+      "skip": true
+    },
+    {
+      "key": "content/lessons/l5/computer-architecture.md::import random::99853657",
+      "reason": "benchmarks one million numbers with four counting methods and prints the timings the lesson quotes, so it needs more than the default block timeout",
+      "timeout": 120
+    },
+    {
+      "key": "content/lessons/l5/computer-architecture.md::import random::1e4dff3e",
+      "reason": "benchmarks a loop over two million numbers three times to compare branch prediction, so it needs more than the default block timeout",
+      "timeout": 90
+    },
+    {
+      "key": "content/lessons/l6/capstone-project.md::import urllib.request::4d4a3ec8",
+      "reason": "makes a real HTTP request to a deployment URL the reader has to create, so it is never run by the audit",
       "skip": true
     }
   ]
