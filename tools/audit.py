@@ -1,4 +1,5 @@
 import functools
+import gzip
 import hashlib
 import http.server
 import json
@@ -25,6 +26,10 @@ EXCEPTIONS = ROOT / "tools" / "audit_exceptions.json"
 
 BASE = "/from-zero-to-code"
 BLOCK_TIMEOUT = 20
+BUDGET_CSS = 20
+BUDGET_JS_PAGE = 12
+BUDGET_JS_INTERACTIVE = 25
+BUDGET_HTML = 25
 TIMINGS = []
 FAST = False
 FULL = False
@@ -433,6 +438,54 @@ def check_rendered():
         server.server_close()
 
 
+def check_asset_budget():
+    if not PUBLIC.exists():
+        fail("budget", "public/ is missing, run hugo --minify first")
+        return
+    ref = re.compile(r'(?:href|src)=(?:"([^"]+)"|([^\s>]+))')
+    cache = {}
+
+    def gzip_kb(path):
+        if path not in cache:
+            cache[path] = len(gzip.compress(path.read_bytes(), 9)) / 1024
+        return cache[path]
+
+    def local(url):
+        if not url.startswith(BASE + "/"):
+            return None
+        clean = url[len(BASE) + 1:].split("?")[0].split("#")[0]
+        target = PUBLIC / clean
+        return target if target.is_file() else None
+
+    pages = 0
+    for page in sorted(PUBLIC.rglob("index.html")):
+        html = page.read_text(encoding="utf-8", errors="replace")
+        css = set()
+        js = set()
+        for quoted, bare in ref.findall(html):
+            target = local(quoted or bare)
+            if not target:
+                continue
+            if target.suffix == ".css":
+                css.add(target)
+            elif target.suffix == ".js":
+                js.add(target)
+        relative = page.relative_to(PUBLIC).as_posix()
+        heavy = 'data-game=' in html or "data-python-engine" in html
+        js_limit = BUDGET_JS_INTERACTIVE if heavy else BUDGET_JS_PAGE
+        js_size = sum(gzip_kb(path) for path in js)
+        css_size = sum(gzip_kb(path) for path in css)
+        html_size = gzip_kb(page)
+        pages += 1
+        if js_size > js_limit:
+            fail("budget", f"{relative}: js {js_size:.1f} KB gzip over {js_limit} KB in {len(js)} files")
+        if css_size > BUDGET_CSS:
+            fail("budget", f"{relative}: css {css_size:.1f} KB gzip over {BUDGET_CSS} KB")
+        if html_size > BUDGET_HTML:
+            fail("budget", f"{relative}: html {html_size:.1f} KB gzip over {BUDGET_HTML} KB")
+    print(f"asset budget checked on {pages} pages, limits: css {BUDGET_CSS} KB, js {BUDGET_JS_PAGE}/{BUDGET_JS_INTERACTIVE} KB, html {BUDGET_HTML} KB")
+
+
 def main():
     global FAST, FULL
     stage = "all"
@@ -466,6 +519,8 @@ def main():
         with Stage("sources"):
             check_sources()
     if stage in ("all", "built"):
+        with Stage("budget"):
+            check_asset_budget()
         with Stage("links"):
             check_links()
         with Stage("rendered"):

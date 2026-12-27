@@ -1,10 +1,18 @@
 {{- $kit := resources.Get "js/game-kit.js" | js.Build (dict "minify" true) | fingerprint -}}
+{{- $gamesList := eq .Section "games" -}}
+{{- $content := .Content | default "" -}}
+{{- $needsGames := or $gamesList (in $content "data-game") -}}
+{{- if $needsGames -}}
 <script src="{{ $kit.RelPermalink }}" integrity="{{ $kit.Data.Integrity }}" defer></script>
 {{- $games := resources.Get "js/games.js" | js.Build (dict "minify" true) | fingerprint -}}
 <script src="{{ $games.RelPermalink }}" integrity="{{ $games.Data.Integrity }}" defer></script>
 {{- range resources.Match "js/games/*.js" -}}
-  {{- $game := . | js.Build (dict "minify" true) | fingerprint -}}
+  {{- $name := path.BaseName .Name -}}
+  {{- if or $gamesList (in $content (printf "data-game=\"%s\"" $name)) -}}
+    {{- $game := . | js.Build (dict "minify" true) | fingerprint -}}
 <script src="{{ $game.RelPermalink }}" integrity="{{ $game.Data.Integrity }}" defer></script>
+  {{- end -}}
+{{- end -}}
 {{- end -}}
 {{- if and .Content (in .Content "data-python-engine") -}}
   {{- $py := resources.Get "js/py-runner.js" | js.Build (dict "minify" true) | fingerprint -}}

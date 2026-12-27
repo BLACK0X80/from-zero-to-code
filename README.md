@@ -71,7 +71,8 @@ layouts/
   lessons/             صفحات الدروس
 assets/
   css/site.css         نظام التصميم الكامل
-  js/site.js           سكربتات الواجهة
+  js/main.js           ثيم الصفحة والمنيو وأزرار النسخ والرجوع لفوق
+  js/site.js           سكربتات الواجهة (كويز، تمارين، playground، إلخ)
   js/progress.js       تقدم الطالب (localStorage)
   js/games.js          سجل الألعاب
   js/game-kit.js       أدوات مشتركة للألعاب
@@ -81,15 +82,27 @@ static/
   fonts/               5 خطوط woff2 + رخص OFL
   favicon.svg
 i18n/ar.yaml           ~330 مفتاح واجهة
+docs/
+  perf.md              كل قياسات الأداء بالأمر والجهاز والتاريخ
+  progress.md          جدول تقدم التنفيذ وتقارير الميزات
+  decisions.md         قرارات التنفيذ وأسبابها
+  review-needed.md     قايمة المراجعة البشرية
 tools/
   check_lessons.py        تحقق من بنية الدروس
   check_manifest.py       تطابق levels.yaml مع ملفات المحتوى
   check_code_comments.py  منع أي تعليق جوه بلوكات الكود التعليمي
   check_chars.py          منع الإيموجي والحروف الفارسية
   check_links.py          كشف أي رابط داخلي مكسور بعد البناء
+  audit.py                الفحص الشامل (نصي + مبني + ميزانية الأداء)
+  audit_exceptions.json   استثناءات الفحص بسبب مكتوب
+  serve_public.py         سيرفر محلي لـ public/ تحت /from-zero-to-code/
+  measure_assets.py       قياس gzip لكل صفحة مقابل ميزانية الأداء
+  loaf_probe.py           قياس long-animation-frame في Chromium
   make_og_image.py        توليد صورة المشاركة 1200x630
   fetch_font_licenses.py  تنزيل رخص الخطوط
 ```
+
+ملفات `layouts/_partials/` المحلية بتغلب نسختها في `themes/pixel-blog-hugo/`، فالتعديل بيحصل في `layouts/` و`assets/` من غير لمس `themes/`. مثلًا `layouts/_partials/scripts.html` و`assets/js/main.js` بيحلوا محل سكربت القالب.
 
 ## إضافة درس جديد
 
@@ -315,6 +328,9 @@ python -X utf8 tools/audit.py --full
 | `overflow` | صفر عنصر بيخرج عن الشاشة على 360px |
 | `h1` | صفحة واحدة بس `h1` في كل صفحة |
 | `button-name` | كل زرار/رابط عنده اسم مقروء |
+| `budget` | ميزانية الأداء: CSS ≤ 20KB، JS ≤ 12KB للصفحة العادية و25KB لصفحة لعبة/playground، HTML ≤ 25KB (gzip) |
+
+فحص الميزانية بيشتغل في `--stage built` مع فحص الروابط والصفحات المبنية. الحدود والأرقام المقاسة قبل/بعد موجودة في `docs/perf.md`، والأدوات اللي بتعيد القياس `tools/measure_assets.py` و`tools/loaf_probe.py`. أي تغيير في السكربتات لازم يتقاس ويحدث `docs/perf.md` لو اتغير رقم.
 
 الفحوصات اللي بتشتغل على `public/` (الروابط والزحف) بتشتغل على سيرفر
 محلي بيقدّم الموقع تحت `/from-zero-to-code/`، مش على `file://`. ده مهم

@@ -6,13 +6,15 @@ lines:
   sources:
     - title: "God's Lonely Programmer — VICE"
       url: "https://www.vice.com/en/article/gods-lonely-programmer/"
-      says: "121,176 سطر في 2014"
+      says: "today, TempleOS is 121,176 lines of code"
+      says_more: "once diagnosed as bipolar, he's since been declared schizophrenic"
     - title: "Terry A. Davis — Wikipedia"
       url: "https://en.wikipedia.org/wiki/Terry_A._Davis"
-      says: "أكتر من 120 ألف سطر"
+      says: "it ultimately had over 120,000 lines of code"
+      says_more: "Davis was initially diagnosed with bipolar disorder and later declared to have schizophrenia"
     - title: "TempleOS — Wikipedia"
       url: "https://en.wikipedia.org/wiki/TempleOS"
-      says: "أكتر من 100 ألف سطر"
+      says: "Davis ultimately wrote over 100,000 lines of code for the OS"
 facts:
   illness: "الفصام (Schizophrenia)"
   diagnosis:
