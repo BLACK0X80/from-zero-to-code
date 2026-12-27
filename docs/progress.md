@@ -12,7 +12,7 @@
 | المرحلة 0: 0.2 مصادر Terry | خلص | commit المرحلة 0 | `data/terry_davis.yaml`، الفتح 2026-12-21 |
 | المرحلة 0: 0.3 قياس حي + معالجة + ميزانية | خلص | `dbbd760` | القياس الحي بعد النشر اتسجل في `docs/perf.md` |
 | المرحلة 0: 0.4 فحوصات ومراجعة | خلص | `dbbd760` | `--fast` و`--stage built` عدّوا؛ `docs/review-needed.md` اتحدث |
-| الميزة 1: شاشة تنفيذ الكود (trace) | خلص | commit الميزة 1 | `tools/trace.py` + shortcode + 13 مثال |
+| الميزة 1: شاشة تنفيذ الكود (trace) | خلص | `6355384` | `tools/trace.py` + shortcode + 13 مثال؛ CI نجح |
 | الميزة 3: Parsons problems | لسه | — | 30 تمرين على L1 وL4 |
 | الميزة 6: المراجعة المتباعدة | لسه | — | `/review/` + Leitner 5 صناديق |
 | الميزة 10: مترجم رسائل الخطأ | لسه | — | `/errors/` + 30 خطأ + بحث Traceback |
@@ -91,5 +91,5 @@
   - `python -X utf8 tools\check_lessons.py` / `check_manifest.py` / `check_code_comments.py` / `check_chars.py`: كلهم exit 0 (99 lessons clean، total yaml 99، 0 findings، 0 hits).
   - Playwright ad-hoc على 360 و1280: خطوة/رجوع/من الأول/تشغيل تلقائي/اتوقع الأول بالكيبورد، صفر console errors، صفر overflow، والـ fallback ظاهر بدون JS — `problems: 0`.
 - **نتيجة audit:** 0 مشاكل في `--fast` و`--stage built`. صفحات الـ trace مش محتاجة تصنيف interactive: أكبر صفحة trace من غير لعبة/playground فيها 9.9 كيلوبايت JS gzip (تحت حد الـ 12KB)؛ `trace.js` نفسه 4.66 كيلوبايت gzip. الـ HTML لأكبر درس (elementary-sorts) 18.5 كيلوبايت gzip (تحت الـ 25KB).
-- **الـ commit والـ CI:** commit الميزة 1 (بعد الدفع بيتسجل الرقم ونتيجة الـ CI هنا في أول تحديث docs بعده).
-- **اللي ماتجربش:** قارئ شاشة حقيقي (NVDA/JAWS — الـ aria بنيت ومتجربة كبنية بس)، متصفحات غير Chromium، موبايل حقيقي على شبكة بطيئة (زمن fetch الـ JSON محلي بس)، جودة المشتتات في «اتوقع الأول» متولدة تلقائي لكل خطوة ومش مراجعة يدويًا واحدة واحدة، وإعادة التوليد على إصدار بايثون غير 3.14.7 لسه محتاجة CI (python3 ubuntu) يشغلها.
+- **الـ commit والـ CI:** `6355384` (49 ملف، 2976 سطر). الـ CI run `52093820997` خلص بنجاح: مرحلة static على ubuntu أعدت توليد الـ 13 تتبع على Python 3.14.4 وكلهم «same content» (اتسجلوا على 3.14.7)، ومرحلة built فيها `trace pages checked: 11 pages, 13 traces` و`total problems: 0`. الموقع الحي بعد النشر اتفتح واتأكد منه: درس linked-list فيه الشاشة كاملة بجدول الـ 38 خطوة والأزرار ووضع «اتوقع الأول».
+- **اللي ماتجربش:** قارئ شاشة حقيقي (NVDA/JAWS — الـ aria بنيت ومتجربة كبنية بس)، متصفحات غير Chromium، موبايل حقيقي على شبكة بطيئة (زمن fetch الـ JSON محلي بس)، جودة المشتتات في «اتوقع الأول» متولدة تلقائي لكل خطوة ومش مراجعة يدويًا واحدة واحدة.
