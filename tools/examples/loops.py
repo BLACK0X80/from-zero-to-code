@@ -1,0 +1,5 @@
+total = 0
+for number in range(1, 4):
+    total = total + number
+    print("sum:", total)
+print("done:", total)

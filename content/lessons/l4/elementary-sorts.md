@@ -2,7 +2,7 @@
 title: "Bubble وSelection وInsertion"
 level: "L4"
 weight: 4
-date: 2026-12-11
+date: 2026-12-27
 tags: ["algorithms", "sorting"]
 description: "ثلاث خوارزميات ترتيب بسيطة، كلها O(n²)، لكن كل واحدة بتعلّمك فكرة مختلفة. وInsertion بتغلب الكبار على البيانات الصغيرة."
 reviewed: false
@@ -170,6 +170,8 @@ print(insertion_sort(sample))
 ```
 
 `insertion_sort` بتحرك العناصر بدل ما تبدّلها، وده بيخليها أسرع. `data[j + 1] = data[j]` بتزحزح، وفي الآخر بتحط `key` في المكان الصح.
+
+{{< trace name="bubble-sort" />}}
 
 ## التعقيد
 

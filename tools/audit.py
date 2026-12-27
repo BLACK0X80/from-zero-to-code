@@ -2,6 +2,7 @@ import functools
 import gzip
 import hashlib
 import http.server
+import importlib.util
 import json
 import os
 import re
@@ -325,6 +326,18 @@ def check_sources():
             fail("sources", f"sources.md still contains {phrase}")
 
 
+def check_traces():
+    path = ROOT / "tools" / "trace.py"
+    if not path.exists():
+        fail("traces", "tools/trace.py is missing")
+        return
+    spec = importlib.util.spec_from_file_location("trace_tools", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    for error in module.check_all():
+        fail("traces", error)
+
+
 def check_links():
     if not PUBLIC.exists():
         fail("links", "public/ is missing, run hugo --minify first")
@@ -438,6 +451,148 @@ def check_rendered():
         server.server_close()
 
 
+TRACE_SHELL_JS = (
+    "async (shell) => {"
+    " const out = [];"
+    " const q = (s) => shell.querySelector(s);"
+    " const app = q('[data-trace-app]');"
+    " const fallback = q('[data-trace-fallback]');"
+    " if (!app) return ['app missing'];"
+    " if (!fallback) return ['fallback missing'];"
+    " if (app.hidden) out.push('app hidden after load');"
+    " if (!fallback.hidden) out.push('fallback visible after load');"
+    " if (!q('svg')) out.push('svg missing');"
+    " const counter = q('[data-trace-counter]');"
+    " const note = q('[data-trace-note]');"
+    " if (!counter || !counter.textContent.trim()) return out.concat(['counter empty']);"
+    " const first = counter.textContent;"
+    " if (!note || !note.textContent.trim()) out.push('note empty at first step');"
+    " const nextBtn = q('[data-trace-next]');"
+    " const prevBtn = q('[data-trace-prev]');"
+    " const resetBtn = q('[data-trace-reset]');"
+    " const playBtn = q('[data-trace-play]');"
+    " const predictBtn = q('[data-trace-predict-toggle]');"
+    " if (!nextBtn || !prevBtn || !resetBtn || !playBtn || !predictBtn) return out.concat(['controls missing']);"
+    " if (!prevBtn.disabled || !resetBtn.disabled) out.push('prev or reset enabled at first step');"
+    " nextBtn.click();"
+    " if (counter.textContent === first) out.push('step did not advance');"
+    " if (prevBtn.disabled) out.push('prev disabled after a step');"
+    " prevBtn.click();"
+    " if (counter.textContent !== first) out.push('prev did not go back');"
+    " nextBtn.click();"
+    " resetBtn.click();"
+    " if (counter.textContent !== first) out.push('reset did not restore the first step');"
+    " const beforePlay = counter.textContent;"
+    " playBtn.click();"
+    " await new Promise((resolve) => setTimeout(resolve, 1300));"
+    " playBtn.click();"
+    " if (counter.textContent === beforePlay) out.push('autoplay did not advance');"
+    " if (playBtn.getAttribute('aria-pressed') !== 'false') out.push('autoplay not paused');"
+    " predictBtn.click();"
+    " const src = shell.getAttribute('data-trace-src');"
+    " const steps = (await (await fetch(src)).json()).steps;"
+    " if (!steps.some((s) => s.out)) { out.push('no print step for predict'); return out; }"
+    " const box = q('[data-trace-predict]');"
+    " let guard = 0;"
+    " while (box.hidden && guard < steps.length + 4) { nextBtn.click(); guard += 1; }"
+    " if (box.hidden) { out.push('predict never opened'); predictBtn.click(); return out; }"
+    " const radios = shell.querySelectorAll('[data-trace-choices] input');"
+    " if (radios.length < 2) out.push('predict options fewer than 2: ' + radios.length);"
+    " radios[0].click();"
+    " q('[data-trace-predict-check]').click();"
+    " const feedback = q('[data-trace-predict-feedback]');"
+    " if (!feedback || !feedback.textContent.trim()) out.push('predict feedback empty');"
+    " q('[data-trace-predict-check]').click();"
+    " if (!box.hidden) out.push('predict did not close after continue');"
+    " predictBtn.click();"
+    " return out; }"
+)
+
+
+def check_trace_pages():
+    if not PUBLIC.exists():
+        fail("traces-ui", "public/ is missing, run hugo --minify first")
+        return
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        fail("traces-ui", "playwright is not installed: python -m pip install playwright && python -m playwright install chromium")
+        return
+    pages = []
+    for file in sorted(PUBLIC.rglob("*.html")):
+        if b"data-trace-src=" in file.read_bytes():
+            pages.append(file)
+    if not pages:
+        fail("traces-ui", "no rendered page contains a trace")
+        return
+    handler = functools.partial(BaseHandler, directory=str(PUBLIC))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    def page_url(file):
+        relative = file.relative_to(PUBLIC).as_posix()
+        if relative.endswith("index.html"):
+            relative = relative[: -len("index.html")]
+        return f"http://127.0.0.1:{port}{BASE}/{relative}"
+
+    shells_checked = 0
+    try:
+        with sync_playwright() as driver:
+            browser = driver.chromium.launch()
+            context = browser.new_context(viewport={"width": 360, "height": 800})
+            page = context.new_page()
+            errors = []
+            page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            for file in pages:
+                relative = file.relative_to(PUBLIC).as_posix()
+                try:
+                    page.goto(page_url(file), wait_until="load")
+                    page.wait_for_selector("[data-trace-app]:not([hidden])", timeout=8000)
+                except Exception as error:
+                    fail("traces-ui", f"{relative}: trace app never appeared ({type(error).__name__})")
+                    continue
+                for shell in page.query_selector_all("[data-trace]"):
+                    title = shell.eval_on_selector(".trace__title", "node => node.textContent.trim()")
+                    for problem in shell.evaluate(TRACE_SHELL_JS):
+                        fail("traces-ui", f"{relative} [{title}]: {problem}")
+                    shells_checked += 1
+                overflow = page.evaluate(
+                    "() => ({ width: document.documentElement.clientWidth,"
+                    " scroll: document.documentElement.scrollWidth });"
+                )
+                if overflow["scroll"] > overflow["width"] + 1:
+                    fail("traces-ui", f"{relative}: scrollWidth {overflow['scroll']} > {overflow['width']}")
+                if errors:
+                    fail("traces-ui", f"{relative}: console errors: {'; '.join(errors[:3])}")
+                    errors.clear()
+            context.close()
+            plain = browser.new_context(viewport={"width": 360, "height": 800}, java_script_enabled=False)
+            page = plain.new_page()
+            for file in pages:
+                relative = file.relative_to(PUBLIC).as_posix()
+                page.goto(page_url(file), wait_until="load")
+                shells = page.query_selector_all("[data-trace]")
+                if not shells:
+                    fail("traces-ui", f"{relative}: no trace shell without javascript")
+                    continue
+                for shell in shells:
+                    title = shell.eval_on_selector(".trace__title", "node => node.textContent.trim()")
+                    if not shell.query_selector("[data-trace-fallback]").is_visible():
+                        fail("traces-ui", f"{relative} [{title}]: fallback hidden without javascript")
+                    rows = shell.query_selector_all(".trace__table tbody tr")
+                    if not rows:
+                        fail("traces-ui", f"{relative} [{title}]: no fallback table rows without javascript")
+            plain.close()
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+    print(f"trace pages checked: {len(pages)} pages, {shells_checked} traces, keyboard at 360px, fallback without javascript")
+
+
 def check_asset_budget():
     if not PUBLIC.exists():
         fail("budget", "public/ is missing, run hugo --minify first")
@@ -518,6 +673,8 @@ def main():
             check_dates()
         with Stage("sources"):
             check_sources()
+        with Stage("traces"):
+            check_traces()
     if stage in ("all", "built"):
         with Stage("budget"):
             check_asset_budget()
@@ -528,6 +685,8 @@ def main():
                 print("fast mode: rendered pages are not opened")
             else:
                 check_rendered()
+        with Stage("traces-ui"):
+            check_trace_pages()
 
     grouped = {}
     for check, message in problems:

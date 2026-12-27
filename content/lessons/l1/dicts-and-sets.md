@@ -2,7 +2,7 @@
 title: "القواميس والمجموعات"
 level: "L1"
 weight: 8
-date: 2026-12-11
+date: 2026-12-27
 tags: ["python"]
 description: "القاموس بيجاوب على سؤال بمفتاح، والمجموعة بتمنع التكرار. الاتنين سرعتهم في الحالة المتوسطة أسرع من القائمة بكتير."
 reviewed: false
@@ -162,6 +162,8 @@ print(grades.get("خالد", 0))
 for name, score in grades.items():
     print(name, score)
 {{< /playground >}}
+
+{{< trace name="dictionary" />}}
 
 ## التعقيد
 

@@ -2,7 +2,7 @@
 title: "القوائم والنصوص"
 level: "L1"
 weight: 7
-date: 2026-12-11
+date: 2026-12-27
 tags: ["python"]
 description: "أكتر حاجتين هتستخدمهم في حياتك: قائمة بتمسك حاجات كتير، ونص بتمسك حروف. الاتنين بيتقروا بنفس الطريقة تقريباً."
 reviewed: false
@@ -167,6 +167,8 @@ print(sorted(items))
 print(items[0], items[-1])
 print(len(items))
 {{< /playground >}}
+
+{{< trace name="lists" />}}
 
 ## التعقيد
 

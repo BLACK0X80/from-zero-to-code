@@ -2,7 +2,7 @@
 title: "البحث الخطي والثنائي"
 level: "L4"
 weight: 2
-date: 2026-12-11
+date: 2026-12-27
 tags: ["algorithms", "search"]
 description: "البحث الخطي بيلف على كل حاجة. البحث الثنائي بيقصّ النص كل مرة، بس بشرط واحد: البيانات لازم تكون مرتبة."
 reviewed: false
@@ -202,6 +202,8 @@ print(binary_search(data, 4))
 ```
 
 `binary_search_first` و`binary_search_last` مهمين لما فيه تكرار. البحث العادي بيرجع أي واحدة، ومش مضمون أي واحدة.
+
+{{< trace name="binary-search" />}}
 
 ## التعقيد
 

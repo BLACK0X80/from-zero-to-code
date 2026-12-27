@@ -2,7 +2,7 @@
 title: "Stack"
 level: "L3"
 weight: 3
-date: 2026-12-11
+date: 2026-12-27
 tags: ["data-structures"]
 description: "Stack هو آخر واحد يدخل أول واحد يخرج. أبسط هيكل، وأكتر هيكل بتستخدمه وإنت مش واخد بالك."
 reviewed: false
@@ -184,6 +184,8 @@ print(evaluate_rpn(["3", "4", "2", "*", "+"]))
 ```
 
 `evaluate_rpn` بتقيّم تعبير RPN (Reverse Polish Notation)، وده اللي الآلات الحاسبة القديمة كانت بتستخدمه. لاحظ الترتيب: `b` بيتشال الأول لأنه اللي فوق، وبعدها `a`.
+
+{{< trace name="stack" />}}
 
 ## التعقيد
 

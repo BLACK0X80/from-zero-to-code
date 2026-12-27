@@ -2,7 +2,7 @@
 title: "اللفّات: كرّر من غير زهق"
 level: "L1"
 weight: 4
-date: 2026-12-11
+date: 2026-12-27
 tags: ["python"]
 description: "اللفة هي اللي بتحوّل برنامج بيعمل حاجة واحدة لبرنامج بيعملها ألف مرة. وهنا بتتعلم تختار اللفة الصح."
 reviewed: false
@@ -150,6 +150,8 @@ else:
 for number in range(1, 6):
     print(number, number * number)
 {{< /playground >}}
+
+{{< trace name="loops" />}}
 
 ## التعقيد
 

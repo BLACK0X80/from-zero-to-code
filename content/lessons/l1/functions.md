@@ -2,7 +2,7 @@
 title: "الدوال: لمّ الكود في حتة"
 level: "L1"
 weight: 5
-date: 2026-12-11
+date: 2026-12-27
 tags: ["python"]
 description: "الدالة مش رفاهية، هي اللي بتخلي البرنامج بيتقرا. وهنا بتتعلم تكتبها صح وتختار اسمائها."
 reviewed: false
@@ -162,6 +162,8 @@ def area(width, height):
 print(area(3, 4))
 print(area(5, 2))
 {{< /playground >}}
+
+{{< trace name="functions" />}}
 
 ## التعقيد
 

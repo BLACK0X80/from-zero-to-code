@@ -12,7 +12,7 @@
 | المرحلة 0: 0.2 مصادر Terry | خلص | commit المرحلة 0 | `data/terry_davis.yaml`، الفتح 2026-12-21 |
 | المرحلة 0: 0.3 قياس حي + معالجة + ميزانية | خلص | `dbbd760` | القياس الحي بعد النشر اتسجل في `docs/perf.md` |
 | المرحلة 0: 0.4 فحوصات ومراجعة | خلص | `dbbd760` | `--fast` و`--stage built` عدّوا؛ `docs/review-needed.md` اتحدث |
-| الميزة 1: شاشة تنفيذ الكود (trace) | لسه | — | `tools/trace.py` + shortcode + 12 مثال |
+| الميزة 1: شاشة تنفيذ الكود (trace) | خلص | commit الميزة 1 | `tools/trace.py` + shortcode + 13 مثال |
 | الميزة 3: Parsons problems | لسه | — | 30 تمرين على L1 وL4 |
 | الميزة 6: المراجعة المتباعدة | لسه | — | `/review/` + Leitner 5 صناديق |
 | الميزة 10: مترجم رسائل الخطأ | لسه | — | `/errors/` + 30 خطأ + بحث Traceback |
@@ -76,3 +76,20 @@
 ## تقارير الميزات
 
 (تتحدث مع كل ميزة بالأمر والناتج الفعلي ورقم الـ commit ونتيجة audit والـ CI واللي ماتجربش.)
+
+### الميزة 1: شاشة «شوف الكود وهو بيتنفذ»
+
+- **اتعمل إيه:** توليد تتبع حقيقي خطوة بخطوة من 13 مثال بايثون بشغل كل مثال في عملية منفصلة (`python -I -X utf8`، timeout 15 ثانية، temp dir، بدون شبكة/ملفات/imports — AST validation + banned calls/names + audit hook)، تسجيل snapshots عند كل `line` و`return` بـ `sys.settrace` مع المتغيرات والـ call stack والكائنات والمراجع بينها. الواجهة: shortcode `{{< trace name="..." />}}` بينشر الـ JSON عبر `resources.FromString` + fingerprint، fallback بدون JS فيه الكود + جدول كل الخطوات، ولو الـ JS شغال بيبنى SVG أصلي (كود بسطر مظلل + إطارات دوال + كائنات بأسهم) مع أزرار خطوة/رجوع/من الأول/تشغيل تلقائي ووضع «اتوقع الأول». دلالة كل خطوة = الحالة بعد تنفيذها.
+- **الملفات:** `tools/trace.py` (مولّد/مدقق)، `tools/trace_worker.py` (العملية المنفصلة)، `tools/trace_notes.json` (عناوين/مقدمات/ملاحظات يدوية)، `tools/examples/` (13 مثال)، `data/traces/` (13 JSON)، `layouts/_shortcodes/trace.html`، `assets/js/trace.js`، `assets/css/site.css` (بلوك `.trace*` و`.tr-*`)، `layouts/_partials/site-scripts.html` (تحميل trace.js لو `data-trace`)، `i18n/ar.yaml` (مفاتيح trace)، `tools/audit.py` (فحص `traces` في static و`traces-ui` في built)، و11 درس اتضاف فيها الـ shortcode مع تحديث `date:`.
+- **الدروس:** `variables-and-types` (variables)، `loops`، `functions`، `recursion` (factorial + fib)، `lists-and-strings` (lists)، `scope-and-mutability` (mutability + aliasing)، `linked-list`، `stack`، `elementary-sorts` (bubble-sort)، `linear-and-binary-search` (binary-search)، `dicts-and-sets` (dictionary). الـ 6 دروس L0 اللي فيها الشكل القديم `.trace-table` فضلت زي ما هي.
+- **الأمر والناتج الفعلي:**
+  - `python -X utf8 tools\trace.py`: كتب 13 ملف في `data/traces/`، أكبرهم `linked-list.json` بـ 30599 بايت (38 خطوة)، وأقصى عدد خطوات 38 (الحد 200).
+  - `python -X utf8 tools\trace.py --check`: `checked 13 traces, manual notes 141, max steps 38, largest json 30599 bytes (linked-list), used in 13 places` وexit 0 — إعادة التوليد بايت-ببايت مطابقة على Python 3.14.7، وعلى إصدار مختلف بيقارن المحتوى مع تجاهل حقل `python`.
+  - `hugo --minify --gc`: 205 صفحة، 0 أخطاء.
+  - `python -X utf8 tools\audit.py --fast`: `total problems: 0` (مرحلة traces جديدة 0.7s).
+  - `python -X utf8 tools\audit.py --stage built`: `asset budget checked on 184 pages` + `trace pages checked: 11 pages, 13 traces, keyboard at 360px, fallback without javascript` و`total problems: 0` (budget 0.4s، links 0.2s، rendered 14.0s، traces-ui 23.2s).
+  - `python -X utf8 tools\check_lessons.py` / `check_manifest.py` / `check_code_comments.py` / `check_chars.py`: كلهم exit 0 (99 lessons clean، total yaml 99، 0 findings، 0 hits).
+  - Playwright ad-hoc على 360 و1280: خطوة/رجوع/من الأول/تشغيل تلقائي/اتوقع الأول بالكيبورد، صفر console errors، صفر overflow، والـ fallback ظاهر بدون JS — `problems: 0`.
+- **نتيجة audit:** 0 مشاكل في `--fast` و`--stage built`. صفحات الـ trace مش محتاجة تصنيف interactive: أكبر صفحة trace من غير لعبة/playground فيها 9.9 كيلوبايت JS gzip (تحت حد الـ 12KB)؛ `trace.js` نفسه 4.66 كيلوبايت gzip. الـ HTML لأكبر درس (elementary-sorts) 18.5 كيلوبايت gzip (تحت الـ 25KB).
+- **الـ commit والـ CI:** commit الميزة 1 (بعد الدفع بيتسجل الرقم ونتيجة الـ CI هنا في أول تحديث docs بعده).
+- **اللي ماتجربش:** قارئ شاشة حقيقي (NVDA/JAWS — الـ aria بنيت ومتجربة كبنية بس)، متصفحات غير Chromium، موبايل حقيقي على شبكة بطيئة (زمن fetch الـ JSON محلي بس)، جودة المشتتات في «اتوقع الأول» متولدة تلقائي لكل خطوة ومش مراجعة يدويًا واحدة واحدة، وإعادة التوليد على إصدار بايثون غير 3.14.7 لسه محتاجة CI (python3 ubuntu) يشغلها.

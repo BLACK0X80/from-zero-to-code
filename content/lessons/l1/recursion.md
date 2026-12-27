@@ -2,7 +2,7 @@
 title: "الاستدعاء الذاتي: دالة بتنادي نفسها"
 level: "L1"
 weight: 11
-date: 2026-12-11
+date: 2026-12-27
 tags: ["python"]
 description: "الـ Recursion مش سحر، هي دالة بتنادي نفسها على مشكلة أصغر. وهنا بتتعلم تكتبها وتوقفها صح."
 reviewed: false
@@ -153,6 +153,10 @@ print(fib(30))
 ```
 
 `fib` العادي بيكلف **O(2ⁿ)** لأن كل نداء بيعيد حساب نفس القيم. مع `memo` (تخزين النتائج) بقى **O(n)**. ده أول لقاء مع **Memoization**، وهنشرحه بالتفصيل في DP.
+
+{{< trace name="recursion-factorial" />}}
+
+{{< trace name="recursion-fib" />}}
 
 ## التعقيد
 

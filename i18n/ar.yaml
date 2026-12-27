@@ -541,3 +541,75 @@
   translation: "الكود ده بياخد مدخلات. افتح خانة «لو الكود بياخد مدخلات» واكتب الإجابات، سطر لكل input()."
 - id: hintLevel
   translation: "تلميح"
+- id: traceFallbackNote
+  translation: "الجدول ده بديل كامل لو JavaScript مقفول: كل خطوة بسطرها وشرحها وحالة الإطارات والكائنات."
+- id: traceFallbackSummary
+  translation: "الخطوات بالتفصيل (من غير JavaScript)"
+- id: traceColStep
+  translation: "الخطوة"
+- id: traceColCode
+  translation: "السطر"
+- id: traceColNote
+  translation: "الشرح"
+- id: traceColState
+  translation: "الإطارات والكائنات"
+- id: traceOutput
+  translation: "الطباعة"
+- id: traceControlsLabel
+  translation: "أزرار التنفيذ خطوة بخطوة"
+- id: traceReset
+  translation: "من الأول"
+- id: tracePrev
+  translation: "رجوع"
+- id: traceNext
+  translation: "خطوة"
+- id: tracePlay
+  translation: "تشغيل تلقائي"
+- id: tracePause
+  translation: "وقّف التشغيل"
+- id: tracePredictToggle
+  translation: "اتوقع الأول"
+- id: tracePredictLegend
+  translation: "ناتج السطر الجاي إيه؟"
+- id: tracePredictPrompt
+  translation: "قبل ما تشوف الخطوة %d، توقع إيه اللي هيتطبع:"
+- id: tracePredictCheck
+  translation: "اتأكد"
+- id: tracePredictContinue
+  translation: "كمّل"
+- id: tracePredictCancel
+  translation: "إلغاء"
+- id: tracePredictPick
+  translation: "اختار إجابة الأول."
+- id: tracePredictRight
+  translation: "صح! الناتج فعلًا: %s"
+- id: tracePredictWrong
+  translation: "مش صح. الناتج الصح: %s"
+- id: tracePredictOn
+  translation: "وضع اتوقع الأول شغال: هنقف قبل كل خطوة فيها طباعة ونسألك."
+- id: tracePredictOff
+  translation: "وضع اتوقع الأول اتقفل."
+- id: traceStepStatus
+  translation: "خطوة %d من %d"
+- id: tracePlayEnd
+  translation: "وصلنا لآخر خطوة."
+- id: traceLoadFailed
+  translation: "تعذر تحميل بيانات التتبع، فالجدول النصي اللي تحت شغال بديل."
+- id: traceCanvasLabel
+  translation: "رسم تنفيذ الكود: الكود والإطارات والكائنات"
+- id: traceCodeTitle
+  translation: "الكود"
+- id: traceFramesTitle
+  translation: "الإطارات"
+- id: traceHeapTitle
+  translation: "الكائنات"
+- id: traceEmptyFrames
+  translation: "مفيش إطارات"
+- id: traceEmptyHeap
+  translation: "مفيش كائنات"
+- id: traceAriaPrefix
+  translation: "شرح الخطوة"
+- id: traceAriaFrames
+  translation: "الإطارات"
+- id: traceAriaObjects
+  translation: "الكائنات"

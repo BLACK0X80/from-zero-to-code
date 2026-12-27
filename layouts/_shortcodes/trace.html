@@ -1,5 +1,118 @@
+{{- $name := .Get "name" -}}
+{{- if $name -}}
+{{- $path := printf "data/traces/%s.json" $name -}}
+{{- $raw := os.ReadFile $path -}}
+{{- if not $raw -}}{{ errorf "trace shortcode: missing %s" $path }}{{ end -}}
+{{- $data := $raw | transform.Unmarshal -}}
+{{- $steps := index $data "steps" -}}
+{{- $code := index $data "code" -}}
+{{- $res := resources.FromString (printf "traces/%s.json" $name) $raw | fingerprint -}}
+{{- $labels := dict
+  "code" (i18n "traceCodeTitle")
+  "frames" (i18n "traceFramesTitle")
+  "heap" (i18n "traceHeapTitle")
+  "emptyFrames" (i18n "traceEmptyFrames")
+  "emptyHeap" (i18n "traceEmptyHeap")
+  "stepStatus" (i18n "traceStepStatus")
+  "output" (i18n "traceOutput")
+  "play" (i18n "tracePlay")
+  "pause" (i18n "tracePause")
+  "predictPrompt" (i18n "tracePredictPrompt")
+  "predictCheck" (i18n "tracePredictCheck")
+  "predictContinue" (i18n "tracePredictContinue")
+  "predictPick" (i18n "tracePredictPick")
+  "predictRight" (i18n "tracePredictRight")
+  "predictWrong" (i18n "tracePredictWrong")
+  "predictOn" (i18n "tracePredictOn")
+  "predictOff" (i18n "tracePredictOff")
+  "playEnd" (i18n "tracePlayEnd")
+  "loadFailed" (i18n "traceLoadFailed")
+  "ariaPrefix" (i18n "traceAriaPrefix")
+  "ariaFrames" (i18n "traceAriaFrames")
+  "ariaObjects" (i18n "traceAriaObjects")
+-}}
+<div class="trace" data-trace data-trace-src="{{ $res.RelPermalink }}" data-labels="{{ $labels | jsonify }}">
+  <div class="trace__head">
+    <p class="trace__title">{{ index $data "title" }}</p>
+    <span class="trace__meta" dir="ltr">Python {{ index $data "python" }}</span>
+  </div>
+  <p class="trace__intro">{{ index $data "intro" }}</p>
+  <div class="trace__fallback" data-trace-fallback>
+    <p class="trace__load-error" data-trace-load-error role="status" hidden></p>
+    <p class="trace__fallback-note">{{ i18n "traceFallbackNote" }}</p>
+    <details open>
+      <summary>{{ i18n "traceFallbackSummary" }}</summary>
+      <pre class="trace__code"><code dir="ltr">{{ delimit $code "\n" }}</code></pre>
+      <div class="table-scroll">
+        <table class="trace__table">
+          <thead>
+            <tr>
+              <th>{{ i18n "traceColStep" }}</th>
+              <th>{{ i18n "traceColCode" }}</th>
+              <th>{{ i18n "traceColNote" }}</th>
+              <th>{{ i18n "traceColState" }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{- range $index, $step := $steps }}
+            <tr>
+              <td>{{ add $index 1 }}</td>
+              <td>
+                <span class="trace__line-no" dir="ltr">{{ $step.line }}</span>
+                <code dir="ltr">{{ index $code (sub (int $step.line) 1) }}</code>
+              </td>
+              <td>
+                {{ $step.note }}
+                {{- with $step.out }}
+                <span class="trace__table-out" dir="ltr">{{ . }}</span>
+                {{- end }}
+              </td>
+              <td>
+                {{- with $step.stack }}<span class="trace__table-state" dir="ltr">{{ delimit . " → " }}</span>{{- end }}
+                {{- with $step.objects }}<span class="trace__table-state" dir="ltr">{{ delimit . "; " }}</span>{{- end }}
+              </td>
+            </tr>
+            {{- end }}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+  <div class="trace__app" data-trace-app hidden>
+    <div class="trace__canvas" data-trace-canvas tabindex="0" role="group" aria-label="{{ i18n "traceCanvasLabel" }}"></div>
+    <div class="trace__controls" role="group" aria-label="{{ i18n "traceControlsLabel" }}">
+      <button type="button" class="btn btn--small btn--ghost" data-trace-reset disabled>{{ i18n "traceReset" }}</button>
+      <button type="button" class="btn btn--small btn--ghost" data-trace-prev disabled>{{ i18n "tracePrev" }}</button>
+      <button type="button" class="btn btn--small" data-trace-next>{{ i18n "traceNext" }}</button>
+      <button type="button" class="btn btn--small btn--ghost" data-trace-play aria-pressed="false">{{ i18n "tracePlay" }}</button>
+      <button type="button" class="btn btn--small btn--ghost" data-trace-predict-toggle aria-pressed="false">{{ i18n "tracePredictToggle" }}</button>
+    </div>
+    <p class="trace__counter" data-trace-counter></p>
+    <p class="trace__note" data-trace-note></p>
+    <p class="sr-only" data-trace-status role="status" aria-live="polite"></p>
+    <div class="trace__output" data-trace-output hidden>
+      <span class="trace__output-label">{{ i18n "traceOutput" }}</span>
+      <pre class="trace__out" data-trace-out tabindex="0"></pre>
+    </div>
+    <div class="trace__predict" data-trace-predict hidden>
+      <p class="trace__predict-title" data-trace-predict-title></p>
+      <pre class="trace__predict-code"><code data-trace-predict-code dir="ltr"></code></pre>
+      <fieldset class="trace__choices">
+        <legend>{{ i18n "tracePredictLegend" }}</legend>
+        <div class="trace__choices-list" data-trace-choices></div>
+      </fieldset>
+      <div class="trace__predict-actions">
+        <button type="button" class="btn btn--small" data-trace-predict-check>{{ i18n "tracePredictCheck" }}</button>
+        <button type="button" class="btn btn--small btn--ghost" data-trace-predict-cancel>{{ i18n "tracePredictCancel" }}</button>
+      </div>
+      <p class="trace__predict-feedback" data-trace-predict-feedback role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</div>
+{{- else -}}
 {{- $caption := .Get "caption" | default (i18n "trace") -}}
 <div class="trace-table">
   {{ with $caption }}<span class="trace-table__caption">{{ . }}</span>{{ end }}
   {{ .Inner | markdownify }}
 </div>
+{{- end -}}
