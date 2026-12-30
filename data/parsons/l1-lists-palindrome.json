@@ -1,0 +1,26 @@
+{
+  "id": "l1-lists-palindrome",
+  "level": "L1",
+  "lesson": "lists-and-strings",
+  "title": "كلمة بالمقلوب",
+  "prompt": "اكتب برنامج يتحقق إن الكلمة «level» تتقرا من الاتنين زي بعضها، ويطبع True أو False.",
+  "solution": [
+    "word = \"level\"",
+    "reversed_word = word[::-1]",
+    "is_palindrome = word == reversed_word",
+    "print(is_palindrome)"
+  ],
+  "distractors": [],
+  "hints": [
+    "اعكس الكلمة الأول.",
+    "الـ slicing بـ [::-1] بيرجع الكلمة بالمقلوب.",
+    "قارن الكلمة بالمعكوسة واطبع الناتج."
+  ],
+  "expect": "True\n",
+  "scramble": [
+    1,
+    0,
+    3,
+    2
+  ]
+}

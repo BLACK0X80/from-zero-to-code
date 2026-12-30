@@ -2,7 +2,7 @@
 title: "Sliding Window"
 level: "L4"
 weight: 7
-date: 2026-12-09
+date: 2026-12-30
 tags: ["algorithms"]
 description: "لما بتسأل عن «أفضل جزء متصل» في البيانات، النافذة المنزلقة بتحوّل O(n²) لـ O(n) بحركة واحدة لكل عنصر."
 reviewed: false
@@ -211,6 +211,8 @@ print(count_at_most([1, 2, 1], 3))
 | نافذة بعدّ | O(n) | O(1) |
 
 بس `left` بيتحرك n مرة بالكتير في كل المسألة، مش في كل خطوة. عشان كده المجموع O(n)، مش O(n²).
+
+{{< parsons name="l4-sliding-window-max-sum" />}}
 
 ## تمارين
 

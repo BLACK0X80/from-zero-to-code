@@ -1,0 +1,70 @@
+{
+  "id": "l4-topological-kahn",
+  "level": "L4",
+  "lesson": "topological-sort",
+  "title": "ترتيب طوبولوجي بـ Kahn",
+  "prompt": "اكتب دالة topo_order(graph) ترجع ترتيب طوبولوجي للعقد في DAG باستخدام Kahn's algorithm. graph dict من عقدة لقايمة اللي بعدها.",
+  "solution": [
+    "def topo_order(graph):",
+    "    indegree = {node: 0 for node in graph}",
+    "    for edges in graph.values():",
+    "        for nxt in edges:",
+    "            indegree[nxt] += 1",
+    "    queue = [node for node in graph if indegree[node] == 0]",
+    "    order = []",
+    "    while queue:",
+    "        node = queue.pop(0)",
+    "        order.append(node)",
+    "        for nxt in graph[node]:",
+    "            indegree[nxt] -= 1",
+    "            if indegree[nxt] == 0:",
+    "                queue.append(nxt)",
+    "    return order",
+    "print(topo_order({\"a\": [\"b\"], \"b\": [\"c\"], \"c\": []}))"
+  ],
+  "distractors": [
+    {
+      "code": "queue = [node for node in graph if indegree[node] == 1]",
+      "for": "    queue = [node for node in graph if indegree[node] == 0]",
+      "why": "العقد اللي مفيش حد قبلها هي اللي indegree بتاعها 0 مش 1."
+    },
+    {
+      "code": "if indegree[nxt] == 1:",
+      "for": "            if indegree[nxt] == 0:",
+      "why": "العقدة تبقى جاهزة لما indegree توصل صفر، مش واحد."
+    },
+    {
+      "code": "order.append(nxt)",
+      "for": "        order.append(node)",
+      "why": "بنسجل العقدة اللي طلعناها من الطابور، مش الجار بتاعها."
+    }
+  ],
+  "hints": [
+    "احسب indegree لكل عقدة = عدد الأسهم الداخلة ليها.",
+    "ابدأ بالعقد اللي indegree بتاعها 0.",
+    "لما تشيل عقدة، قلل indegree من جيرانها، وأي جار يوصل 0 ضيفه للطابور."
+  ],
+  "expect": "['a', 'b', 'c']\n",
+  "tests": "assert topo_order({\"x\": []}) == [\"x\"]\nassert topo_order({\"b\": [\"c\"], \"a\": [\"c\"], \"c\": []}) in ([\"a\", \"b\", \"c\"], [\"b\", \"a\", \"c\"])",
+  "scramble": [
+    9,
+    10,
+    0,
+    7,
+    1,
+    6,
+    16,
+    8,
+    2,
+    12,
+    5,
+    4,
+    13,
+    14,
+    11,
+    17,
+    18,
+    15,
+    3
+  ]
+}

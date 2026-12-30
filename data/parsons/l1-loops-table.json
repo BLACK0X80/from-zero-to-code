@@ -1,0 +1,37 @@
+{
+  "id": "l1-loops-table",
+  "level": "L1",
+  "lesson": "loops",
+  "title": "جدول ضرب 3",
+  "prompt": "اطبع جدول ضرب 3 من 1 لـ 5، كل ناتج في سطر لوحده.",
+  "solution": [
+    "for i in range(1, 6):",
+    "    result = 3 * i",
+    "    print(result)"
+  ],
+  "distractors": [
+    {
+      "code": "for i in range(1, 5):",
+      "for": "for i in range(1, 6):",
+      "why": "range(1, 6) بتدي 1 لـ 5؛ range(1, 5) بتوقف عند 4."
+    },
+    {
+      "code": "result = 3 + i",
+      "for": "    result = 3 * i",
+      "why": "الجمع بيطلع 3 زيادة على i، مش ضرب."
+    }
+  ],
+  "hints": [
+    "اللفة محتاجة تعدي على 1، 2، 3، 4، 5.",
+    "ناتج الجدول هو 3 مضروبة في i.",
+    "اطبع الناتج جوه اللفة عشان يظهر سطر لكل رقم."
+  ],
+  "expect": "3\n6\n9\n12\n15\n",
+  "scramble": [
+    1,
+    3,
+    0,
+    2,
+    4
+  ]
+}

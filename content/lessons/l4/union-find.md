@@ -2,7 +2,7 @@
 title: "Union Find"
 level: "L4"
 weight: 19
-date: 2026-12-09
+date: 2026-12-30
 tags: ["algorithms"]
 description: "Union-Find بيعرفك بسرعة: العنصرين دول في نفس المجموعة ولا لأ؟ ومع Path Compression بيبقى أسرع من أي هيكل تاني."
 reviewed: false
@@ -286,6 +286,8 @@ print(count_islands(islands))
 | المساحة | O(n) |
 
 `α` هي الـ Inverse Ackermann، وبتبقى أصغر من 5 دائماً عملياً.
+
+{{< parsons name="l4-union-find-components" />}}
 
 ## تمارين
 

@@ -1,0 +1,40 @@
+{
+  "id": "l1-functions-area",
+  "level": "L1",
+  "lesson": "functions",
+  "title": "دالة مساحة المستطيل",
+  "prompt": "عرّف دالة area(length, width) بترجع مساحة المستطيل، واستدعيها على الطول 5 والعرض 3 واطبع الناتج.",
+  "solution": [
+    "def area(length, width):",
+    "    return length * width",
+    "result = area(5, 3)",
+    "print(result)"
+  ],
+  "distractors": [
+    {
+      "code": "print(length * width)",
+      "for": "    return length * width",
+      "why": "print بتطبع بس وترجع None، فـ result مش هيبقى فيه قيمة نستخدمها."
+    },
+    {
+      "code": "result = area(5 + 3)",
+      "for": "result = area(5, 3)",
+      "why": "الدالة بتاخد معاملين منفصلين مش مجموعهم."
+    }
+  ],
+  "hints": [
+    "الدالة لازم تستقبل الطول والعرض.",
+    "المساحة = الطول × العرض، والنتيجة ترجع مش تتطبع جوه الدالة.",
+    "بعد تعريف الدالة استدعيها واطبع الناتج."
+  ],
+  "expect": "15\n",
+  "tests": "assert area(2, 4) == 8\nassert area(1, 1) == 1",
+  "scramble": [
+    3,
+    0,
+    1,
+    4,
+    5,
+    2
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "l4-backtracking-subsets",
+  "level": "L4",
+  "lesson": "backtracking",
+  "title": "كل المجموعات الجزئية",
+  "prompt": "اكتب دالة subsets(numbers) ترجع كل المجموعات الجزئية الممكنة باستخدام backtracking.",
+  "solution": [
+    "def subsets(numbers):",
+    "    result = []",
+    "    current = []",
+    "    def explore(index):",
+    "        result.append(current[:])",
+    "        for i in range(index, len(numbers)):",
+    "            current.append(numbers[i])",
+    "            explore(i + 1)",
+    "            current.pop()",
+    "    explore(0)",
+    "    return result",
+    "print(subsets([1, 2]))"
+  ],
+  "distractors": [
+    {
+      "code": "result.append(current)",
+      "for": "        result.append(current[:])",
+      "why": "من غير النسخ [:]، كل العناصر في result بتشاور على نفس القائمة اللي بتتغير، فآخرها كلها هتبان فاضية."
+    },
+    {
+      "code": "explore(i)",
+      "for": "            explore(i + 1)",
+      "why": "لازم نبدأ من العنصر اللي بعد i عشان مانختاروش مرتين؛ explore(i) هتلف على نفسها."
+    },
+    {
+      "code": "for i in range(index, len(numbers) - 1):",
+      "for": "        for i in range(index, len(numbers)):",
+      "why": "طرح 1 بيخلي آخر عنصر مش بيتجرب لوحده، فهتضيع مجموعات."
+    }
+  ],
+  "hints": [
+    "كل استدعاء لازم يضيف نسخة من current للنتيجة.",
+    "بعد ما تختار عنصر وتضيفه، كمّل على العنصر اللي بعده.",
+    "بعد الرجوع من الاستدعاء لازم تشيل العنصر بـ pop."
+  ],
+  "expect": "[[], [1], [1, 2], [2]]\n",
+  "tests": "assert len(subsets([1, 2, 3])) == 8\nassert [] in subsets([5])",
+  "scramble": [
+    10,
+    3,
+    5,
+    6,
+    8,
+    0,
+    4,
+    11,
+    7,
+    13,
+    12,
+    2,
+    1,
+    14,
+    9
+  ]
+}

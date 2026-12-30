@@ -1,0 +1,54 @@
+{
+  "id": "l1-oop-counter",
+  "level": "L1",
+  "lesson": "oop",
+  "title": "Class Counter",
+  "prompt": "عرّف class اسمه Counter فيه __init__ يبدأ count من صفر، ودالة increment تزيده واحد. اعمل كائن، زوّده مرة، واطبع count.",
+  "solution": [
+    "class Counter:",
+    "    def __init__(self):",
+    "        self.count = 0",
+    "    def increment(self):",
+    "        self.count = self.count + 1",
+    "c = Counter()",
+    "c.increment()",
+    "print(c.count)"
+  ],
+  "distractors": [
+    {
+      "code": "self.count = self.count + 2",
+      "for": "        self.count = self.count + 1",
+      "why": "الزيادة بـ 2 مش 1، فالناتج هيكون 2."
+    },
+    {
+      "code": "c = increment()",
+      "for": "c = Counter()",
+      "why": "increment دالة جوه class ومحتاجة كائن شغال؛ إنشاء الكائن بيكون باسم الـ class."
+    },
+    {
+      "code": "count = 0",
+      "for": "        self.count = 0",
+      "why": "من غير self المتغير بيتخزن محلي في __init__ ومش جزء من الكائن."
+    }
+  ],
+  "hints": [
+    "__init__ بتبدأ القيمة الافتراضية للكائن.",
+    "استخدم self.count عشان تخلي العداد ملك الكائن.",
+    "بعد إنشاء Counter() استدعي increment واطبع c.count."
+  ],
+  "expect": "1\n",
+  "tests": "extra = Counter()\nassert extra.count == 0\nextra.increment()\nextra.increment()\nassert extra.count == 2",
+  "scramble": [
+    1,
+    2,
+    0,
+    3,
+    9,
+    5,
+    8,
+    10,
+    4,
+    6,
+    7
+  ]
+}

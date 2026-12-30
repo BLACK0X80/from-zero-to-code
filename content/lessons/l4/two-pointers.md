@@ -2,7 +2,7 @@
 title: "Two Pointers"
 level: "L4"
 weight: 6
-date: 2026-12-11
+date: 2026-12-30
 tags: ["algorithms"]
 description: "مؤشرين بيمشوا على البيانات بدل حلقة متداخلة. الفكرة بسيطة، لكنها بتحوّل O(n²) لـ O(n) في مسائل كتير."
 reviewed: false
@@ -231,6 +231,8 @@ else:
 | حذف التكرار | O(n) | O(1) |
 | Palindrome | O(n) | O(1) |
 | دمج مصفوفتين | O(n+m) | O(n+m) |
+
+{{< parsons name="l4-two-pointers-palindrome" />}}
 
 ## تمارين
 

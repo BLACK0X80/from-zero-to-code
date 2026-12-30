@@ -2,7 +2,7 @@
 title: "Bubble وSelection وInsertion"
 level: "L4"
 weight: 4
-date: 2026-12-27
+date: 2026-12-30
 tags: ["algorithms", "sorting"]
 description: "ثلاث خوارزميات ترتيب بسيطة، كلها O(n²)، لكن كل واحدة بتعلّمك فكرة مختلفة. وInsertion بتغلب الكبار على البيانات الصغيرة."
 reviewed: false
@@ -182,6 +182,8 @@ print(insertion_sort(sample))
 | Insertion | n(n-1)/2 | n(n-1)/2 (تحريك) |
 
 كلهم O(n²) في أسوأ حالة، وO(1) ذاكرة. لكن الثوابت مختلفة، وده اللي بيفرّق عملياً.
+
+{{< parsons name="l4-bubble-sort" />}}
 
 ## تمارين
 

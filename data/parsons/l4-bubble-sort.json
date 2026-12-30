@@ -1,0 +1,54 @@
+{
+  "id": "l4-bubble-sort",
+  "level": "L4",
+  "lesson": "elementary-sorts",
+  "title": "Bubble Sort",
+  "prompt": "دالة bubble_sort(numbers) بترتب القائمة تصاعدي في مكانها وترجعها.",
+  "solution": [
+    "def bubble_sort(numbers):",
+    "    n = len(numbers)",
+    "    for i in range(n):",
+    "        for j in range(n - 1 - i):",
+    "            if numbers[j] > numbers[j + 1]:",
+    "                numbers[j], numbers[j + 1] = numbers[j + 1], numbers[j]",
+    "    return numbers",
+    "print(bubble_sort([5, 3, 8, 1]))"
+  ],
+  "distractors": [
+    {
+      "code": "for j in range(n - 1):",
+      "for": "        for j in range(n - 1 - i):",
+      "why": "ده بيلف على كل العناصر كل مرة حتى اللي خلصوا في الآخر؛ n - 1 - i بيوفر لفّات."
+    },
+    {
+      "code": "if numbers[j] < numbers[j + 1]:",
+      "for": "            if numbers[j] > numbers[j + 1]:",
+      "why": "الشرط ده بيرتب تنازلي مش تصاعدي."
+    },
+    {
+      "code": "numbers[j] = numbers[j + 1]",
+      "for": "                numbers[j], numbers[j + 1] = numbers[j + 1], numbers[j]",
+      "why": "لو نسخت قيمة فوق التانية من غير tuple swap هتخسر قيمة وهتكررها."
+    }
+  ],
+  "hints": [
+    "قارن كل عنصر باللي جنبه وبدّلهم لو الترتيب غلط.",
+    "بعد كل لفة كبيرة، أكبر عنصر يوصل الآخر فمش محتاج تقارنه تاني.",
+    "التبديل في بايثون بيتكتب بـ numbers[j], numbers[j + 1] = numbers[j + 1], numbers[j]."
+  ],
+  "expect": "[1, 3, 5, 8]\n",
+  "tests": "assert bubble_sort([3, 1, 2]) == [1, 2, 3]\nassert bubble_sort([]) == []\nassert bubble_sort([2, 2, 1]) == [1, 2, 2]",
+  "scramble": [
+    0,
+    5,
+    10,
+    7,
+    1,
+    3,
+    4,
+    2,
+    9,
+    6,
+    8
+  ]
+}

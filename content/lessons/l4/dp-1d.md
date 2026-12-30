@@ -2,7 +2,7 @@
 title: "Dynamic Programming: بعد واحد"
 level: "L4"
 weight: 12
-date: 2026-12-11
+date: 2026-12-30
 tags: ["algorithms", "dp"]
 description: "DP بتحفظ نتايج المسائل الفرعية عشان ما تحسبهاش مرتين. الفكرة مش صعبة، الصعبة إنك تلاقي «المسألة الفرعية» الصح."
 reviewed: false
@@ -291,6 +291,8 @@ print(max_subarray_dp([-2, 1, -3, 4, -1, 2, 1, -5, 4]))
 | LIS (محسّن) | - | O(n log n) | O(n) |
 | House Robber | 1D | O(n) | O(1) |
 | Kadane | 1D | O(n) | O(1) |
+
+{{< parsons name="l4-dp-stairs" />}}
 
 ## تمارين
 

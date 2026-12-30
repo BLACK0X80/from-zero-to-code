@@ -1,0 +1,50 @@
+{
+  "id": "l1-conditions-max3",
+  "level": "L1",
+  "lesson": "conditions",
+  "title": "أكبر رقم من تلاتة",
+  "prompt": "عندك تلات أرقام: 12 و7 و20. اطبع أكبر واحد فيهم باستخدام المقارنات.",
+  "solution": [
+    "a = 12",
+    "b = 7",
+    "c = 20",
+    "biggest = a",
+    "if b > biggest:",
+    "    biggest = b",
+    "if c > biggest:",
+    "    biggest = c",
+    "print(biggest)"
+  ],
+  "distractors": [
+    {
+      "code": "if b < biggest:",
+      "for": "if b > biggest:",
+      "why": "المقارنة بالعكس: لو b أصغر مش هيتغير biggest، فالنتيجة مش هتبقى أكبر رقم."
+    },
+    {
+      "code": "print(a)",
+      "for": "print(biggest)",
+      "why": "ده بيطبع أول رقم بس، مش أكبر رقم بعد المقارنات."
+    }
+  ],
+  "hints": [
+    "ابدأ بافتراض إن أول رقم هو الأكبر.",
+    "قارن كل رقم باللي معاك وغيّره لو لقيته أكبر.",
+    "استخدم if لوحدها مش if/else عشان تقارن مع الاتنين."
+  ],
+  "expect": "20\n",
+  "tests": "assert a == 12\nassert biggest == 20",
+  "scramble": [
+    10,
+    7,
+    0,
+    8,
+    9,
+    3,
+    2,
+    6,
+    4,
+    5,
+    1
+  ]
+}

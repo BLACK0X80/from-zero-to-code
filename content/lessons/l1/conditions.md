@@ -2,7 +2,7 @@
 title: "الشروط: خلي البرنامج يقرر"
 level: "L1"
 weight: 3
-date: 2026-12-11
+date: 2026-12-30
 tags: ["python"]
 description: "البرنامج من غير شروط بيبقى خط واحد. الشروط هي اللي بتخليه يفتكر ويتصرف."
 reviewed: false
@@ -168,6 +168,10 @@ actions.get(op, unknown)()
 ```
 
 ده **O(1)** في المتوسط.
+
+{{< parsons name="l1-conditions-grade" />}}
+
+{{< parsons name="l1-conditions-max3" />}}
 
 ## تمارين
 

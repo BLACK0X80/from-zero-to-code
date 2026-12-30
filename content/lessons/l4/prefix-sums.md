@@ -2,7 +2,7 @@
 title: "Prefix Sums"
 level: "L4"
 weight: 8
-date: 2026-12-09
+date: 2026-12-30
 tags: ["algorithms"]
 description: "لو هتسأل عن مجموع جزء متصل كذا مرة، بجمع واحد مقدم تقدر تجاوب على أي جزء في O(1)."
 reviewed: false
@@ -213,6 +213,8 @@ print(restore(diff))
 | استعلام 2D | O(1) | - |
 | تعديل نطاق (Difference) | O(1) | O(n) |
 | استخراج النتيجة | O(n) | O(n) |
+
+{{< parsons name="l4-prefix-sums-range" />}}
 
 ## تمارين
 

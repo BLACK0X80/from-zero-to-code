@@ -1,0 +1,56 @@
+{
+  "id": "l4-sliding-window-max-sum",
+  "level": "L4",
+  "lesson": "sliding-window",
+  "title": "أكبر مجموع لـ k متجاورين",
+  "prompt": "دالة max_window_sum(numbers, k) بترجع أكبر مجموع لـ k عناصر متجاورين باستخدام sliding window.",
+  "solution": [
+    "def max_window_sum(numbers, k):",
+    "    best = sum(numbers[:k])",
+    "    window = best",
+    "    for i in range(k, len(numbers)):",
+    "        window = window - numbers[i - k] + numbers[i]",
+    "        if window > best:",
+    "            best = window",
+    "    return best",
+    "print(max_window_sum([2, 1, 5, 1, 3], 3))"
+  ],
+  "distractors": [
+    {
+      "code": "best = sum(numbers[:k - 1])",
+      "for": "    best = sum(numbers[:k])",
+      "why": "[:k] بياخد أول k عناصر؛ k - 1 ناقص عنصر."
+    },
+    {
+      "code": "window = window + numbers[i]",
+      "for": "        window = window - numbers[i - k] + numbers[i]",
+      "why": "من غير ما تشيل العنصر القديم الشباك هيكبر بدل ما يفضل بحجم k."
+    },
+    {
+      "code": "for i in range(k, len(numbers) - 1):",
+      "for": "    for i in range(k, len(numbers)):",
+      "why": "وقف قبل آخر عنصر هيفوّت آخر شباك ممكن يكون هو الأكبر."
+    }
+  ],
+  "hints": [
+    "احسب مجموع أول k عناصر الأول.",
+    "وانت بتتحرك، اشيل العنصر اللي خرج من الشباك وضيف الجديد.",
+    "قارن مجموع الشباك الحالي بأفضل مجموع شفته."
+  ],
+  "expect": "9\n",
+  "tests": "assert max_window_sum([1, 4, 2, 10, 2, 3, 1, 0, 20], 4) == 24\nassert max_window_sum([5], 1) == 5",
+  "scramble": [
+    5,
+    3,
+    10,
+    6,
+    2,
+    8,
+    1,
+    9,
+    0,
+    4,
+    7,
+    11
+  ]
+}

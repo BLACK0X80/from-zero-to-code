@@ -613,3 +613,71 @@
   translation: "الإطارات"
 - id: traceAriaObjects
   translation: "الكائنات"
+- id: parsonsPoolTitle
+  translation: "القطع"
+- id: parsonsAnswerTitle
+  translation: "الحل بتاعك"
+- id: parsonsFallbackNote
+  translation: "من غير جافاسكربت هتقدر تقرا ترتيب القطع المبعثر والتلميحات بس. التحقق وسحب السطور محتاجين جافاسكربت."
+- id: parsonsHintsTitle
+  translation: "التلميحات"
+- id: parsonsEmptyAnswer
+  translation: "لسه فاضي. انقل السطور من القطع."
+- id: parsonsCheck
+  translation: "تحقق"
+- id: parsonsHint
+  translation: "تلميح"
+- id: parsonsHintsDone
+  translation: "مفيش تلميحات تانية"
+- id: parsonsReset
+  translation: "من الأول"
+- id: parsonsSolvedBefore
+  translation: "إنت حلّيت التمرين ده قبل كده."
+- id: parsonsHelp
+  translation: "بالكيبورد: تاب على أي سطر، ومسافة بتنقله بين القطع والحل. في الحل، لفوق وتحت للترتيب، ويمين وشمال للمسافات البادئة. بالماوس: اسحب السطر أو اضغط عليه."
+- id: parsonsPoolEmpty
+  translation: "مفيش قطع فاضلة."
+- id: parsonsOrderNone
+  translation: "الحل لسه فاضي."
+- id: parsonsOrderPrefix
+  translation: "ترتيب الحل الحالي: %s"
+- id: parsonsOrderItem
+  translation: "%d) %s (مسافات بادئة: %d)"
+- id: parsonsBlockPool
+  translation: "من القطع: %s. اضغط مسافة أو انتر عشان تنقله للحل."
+- id: parsonsBlockAnswer
+  translation: "سطر %d في الحل: %s. مسافات بادئة: %d. اضغط مسافة عشان ترجعه للقطع."
+- id: parsonsMovedAnswer
+  translation: "اتنقل للحل: %s"
+- id: parsonsMovedPool
+  translation: "رجع للقطع: %s"
+- id: parsonsReordered
+  translation: "بقى في مكان %d: %s"
+- id: parsonsIndentChanged
+  translation: "مسافات %s بقت %d"
+- id: parsonsCheckEmpty
+  translation: "انقل سطور للحل الأول."
+- id: parsonsCheckMissing
+  translation: "لسه ناقص %d سطر في الحل."
+- id: parsonsCheckPos
+  translation: "سطر %d: مكانه غلط."
+- id: parsonsCheckIndent
+  translation: "سطر %d: المسافات البادئة غلط."
+- id: parsonsCheckDistractor
+  translation: "سطر %d: السطر ده مش من الحل. %s"
+- id: parsonsCheckWrongSummary
+  translation: "لسه فيه %d حاجة محتاجة تعديل."
+- id: parsonsCheckSuccess
+  translation: "تمام! الحل مظبوط."
+- id: parsonsCheckOutput
+  translation: "الناتج المتوقع: %s"
+- id: parsonsResetDone
+  translation: "رجعنا من الأول."
+- id: parsonsHintPrefix
+  translation: "تلميح %d من %d"
+- id: parsonsMarkPos
+  translation: "مكانه غلط"
+- id: parsonsMarkIndent
+  translation: "المسافات غلط"
+- id: parsonsMarkDistractor
+  translation: "مش من الحل"

@@ -2,7 +2,7 @@
 title: "Backtracking"
 level: "L4"
 weight: 11
-date: 2026-12-09
+date: 2026-12-30
 tags: ["algorithms"]
 description: "Backtracking بتبني الحل خطوة خطوة، ولو الطريق وصل لسد، بترجع خطوة وتجرب غيرها. قوة البحث مع شوية ذكاء."
 reviewed: false
@@ -260,6 +260,8 @@ print(combination_sum([2, 3, 6, 7], 7))
 | Permutations | n! | O(n · n!) |
 | N-Queens | n! | O(n!) مع تقليم، عملياً أقل |
 | Combination Sum | متغير | أسّي |
+
+{{< parsons name="l4-backtracking-subsets" />}}
 
 ## تمارين
 

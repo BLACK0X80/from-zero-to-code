@@ -1,0 +1,46 @@
+{
+  "id": "l4-big-o-max",
+  "level": "L4",
+  "lesson": "big-o",
+  "title": "أكبر رقم في مرور واحد",
+  "prompt": "دالة find_max(numbers) بتمشي على القائمة مرة واحدة وترجع أكبر رقم. رتّب السطور.",
+  "solution": [
+    "def find_max(numbers):",
+    "    best = numbers[0]",
+    "    for value in numbers:",
+    "        if value > best:",
+    "            best = value",
+    "    return best",
+    "print(find_max([4, 9, 2, 7]))"
+  ],
+  "distractors": [
+    {
+      "code": "if value < best:",
+      "for": "        if value > best:",
+      "why": "المقارنة بالعكس هتخلي best يفضل أصغر قيمة بدل الأكبر."
+    },
+    {
+      "code": "return numbers[0]",
+      "for": "    return best",
+      "why": "ده بيرجع أول عنصر دايمًا، مش أكبر عنصر بعد اللفة."
+    }
+  ],
+  "hints": [
+    "افترض إن أول عنصر هو الأكبر مؤقتًا.",
+    "قارن كل عنصر بالـ best وحدّثه لو لقيت أكبر.",
+    "بعد اللفة رجّع best مش أول عنصر."
+  ],
+  "expect": "9\n",
+  "tests": "assert find_max([-5, -2, -9]) == -2\nassert find_max([1]) == 1",
+  "scramble": [
+    5,
+    4,
+    1,
+    8,
+    2,
+    3,
+    6,
+    7,
+    0
+  ]
+}

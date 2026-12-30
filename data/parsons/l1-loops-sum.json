@@ -1,0 +1,39 @@
+{
+  "id": "l1-loops-sum",
+  "level": "L1",
+  "lesson": "loops",
+  "title": "اجمع من 1 لـ 10",
+  "prompt": "احسب مجموع الأرقام من 1 لـ 10 باستخدام for، وبعدين اطبع المجموع.",
+  "solution": [
+    "total = 0",
+    "for i in range(1, 11):",
+    "    total = total + i",
+    "print(total)"
+  ],
+  "distractors": [
+    {
+      "code": "for i in range(1, 10):",
+      "for": "for i in range(1, 11):",
+      "why": "range مبتشمل الرقم الأخير، فـ 1 لـ 10 لازم تكون 11."
+    },
+    {
+      "code": "total = i",
+      "for": "    total = total + i",
+      "why": "كده total هيبقى آخر رقم بس بدل ما يتجمع عليه."
+    }
+  ],
+  "hints": [
+    "ابدأ total من صفر.",
+    "range(1, 11) بتلف على الأرقام من 1 لـ 10.",
+    "كل لفة ضيف i على total، وبعد اللفة اطبع total."
+  ],
+  "expect": "55\n",
+  "scramble": [
+    3,
+    0,
+    5,
+    1,
+    2,
+    4
+  ]
+}

@@ -2,7 +2,7 @@
 title: "Merge Sort وQuick Sort"
 level: "L4"
 weight: 5
-date: 2026-12-09
+date: 2026-12-30
 tags: ["algorithms", "sorting"]
 description: "الاتنين O(n log n)، لكن كل واحد بيشتغل بطريقة مختلفة. Merge مضمون، Quick أسرع عملياً وأخطر في أسوأ حالة."
 reviewed: false
@@ -205,6 +205,8 @@ print(quick_sort(sample))
 | ذاكرة | O(n) | O(log n) |
 | مستقر | نعم | لا |
 | عملي | أبطأ | أسرع |
+
+{{< parsons name="l4-merge-sorted" />}}
 
 ## تمارين
 

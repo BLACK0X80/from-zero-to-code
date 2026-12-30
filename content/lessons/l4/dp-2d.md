@@ -2,7 +2,7 @@
 title: "Dynamic Programming: بعدين"
 level: "L4"
 weight: 13
-date: 2026-12-09
+date: 2026-12-30
 tags: ["algorithms", "dp"]
 description: "لما المسألة تبقى على نصين أو جدول، الـ state بيبقى بعدين. Edit Distance وLCS وKnapsack كلهم نفس الشكل."
 reviewed: false
@@ -240,6 +240,8 @@ print(grid_paths(3, 3))
 | LCS | O(n × m) | O(n × m) | O(m) |
 | 0/1 Knapsack | O(n × capacity) | O(n × capacity) | O(capacity) |
 | Grid Paths | O(rows × cols) | O(rows × cols) | O(cols) |
+
+{{< parsons name="l4-dp-grid" />}}
 
 ## تمارين
 

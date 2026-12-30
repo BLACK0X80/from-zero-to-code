@@ -1,0 +1,41 @@
+{
+  "id": "l4-dp-stairs",
+  "level": "L4",
+  "lesson": "dp-1d",
+  "title": "درجات السلم",
+  "prompt": "عندك سلم بـ n درجة، تقدر تطلع درجة أو درجتين كل مرة. اكتب دالة ways(n) ترجع عدد طرق الوصول لقمة السلم بـ DP من أسفل لفوق.",
+  "solution": [
+    "def ways(n):",
+    "    if n <= 1:",
+    "        return 1",
+    "    prev2 = 1",
+    "    prev1 = 1",
+    "    for i in range(2, n + 1):",
+    "        current = prev1 + prev2",
+    "        prev2 = prev1",
+    "        prev1 = current",
+    "    return prev1",
+    "print(ways(5))"
+  ],
+  "distractors": [],
+  "hints": [
+    "الدرجة 0 والدرجة 1 فيهم طريقة واحدة.",
+    "عدد طرق الدرجة i = مجموع طرق الدرجتين اللي قبلها.",
+    "خزّن آخر قيمتين بس وحدّثهم كل لفة."
+  ],
+  "expect": "8\n",
+  "tests": "assert ways(0) == 1\nassert ways(1) == 1\nassert ways(6) == 13",
+  "scramble": [
+    1,
+    2,
+    5,
+    0,
+    8,
+    3,
+    4,
+    10,
+    9,
+    7,
+    6
+  ]
+}

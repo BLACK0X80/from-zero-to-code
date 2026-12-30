@@ -1,0 +1,48 @@
+{
+  "id": "l1-dicts-count",
+  "level": "L1",
+  "lesson": "dicts-and-sets",
+  "title": "عدّ الكلمات",
+  "prompt": "عندك قائمة كلمات [\"apple\", \"banana\", \"apple\"]. عدّ كل كلمة ظهرت كام مرة في قاموس، واطبع عدد مرات apple.",
+  "solution": [
+    "words = [\"apple\", \"banana\", \"apple\"]",
+    "counts = {}",
+    "for word in words:",
+    "    counts[word] = counts.get(word, 0) + 1",
+    "print(counts[\"apple\"])"
+  ],
+  "distractors": [
+    {
+      "code": "counts[word] = counts[word] + 1",
+      "for": "    counts[word] = counts.get(word, 0) + 1",
+      "why": "أول مرة الكلمة تظهر، counts[word] مش موجودة، فالـ KeyError هيوقف البرنامج."
+    },
+    {
+      "code": "counts[word] = 1",
+      "for": "    counts[word] = counts.get(word, 0) + 1",
+      "why": "كده العداد بيرجع 1 مع كل ظهور بدل ما يزيد."
+    },
+    {
+      "code": "counts = []",
+      "for": "counts = {}",
+      "why": "الليست مفيهاش مفاتيح؛ عايزين قاموس عشان نربط كل كلمة بعددها."
+    }
+  ],
+  "hints": [
+    "القاموس المناسب هنا {} مش [].",
+    "ابدأ بعداد صفر لأي كلمة جديدة باستخدام get.",
+    "لو الكلمة ظهرت تاني لازم العداد يزيد واحد."
+  ],
+  "expect": "2\n",
+  "tests": "assert counts[\"banana\"] == 1\nassert counts[\"apple\"] == 2",
+  "scramble": [
+    0,
+    6,
+    1,
+    5,
+    3,
+    4,
+    2,
+    7
+  ]
+}

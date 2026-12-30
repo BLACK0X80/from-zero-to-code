@@ -1,0 +1,112 @@
+{{- $name := .Get "name" -}}
+{{- if $name -}}
+{{- $path := printf "data/parsons/%s.json" $name -}}
+{{- $raw := os.ReadFile $path -}}
+{{- if not $raw -}}{{ errorf "parsons shortcode: missing %s" $path }}{{ end -}}
+{{- $data := $raw | transform.Unmarshal -}}
+{{- $solution := index $data "solution" -}}
+{{- $distractors := index $data "distractors" -}}
+{{- $scramble := index $data "scramble" -}}
+{{- $hints := index $data "hints" -}}
+{{- $blocks := slice -}}
+{{- range $line := $solution -}}
+  {{- $trimmed := strings.TrimLeft " " $line -}}
+  {{- $blocks = $blocks | append (dict "code" $trimmed "indent" (sub (len $line) (len $trimmed))) -}}
+{{- end -}}
+{{- range $item := $distractors -}}
+  {{- $blocks = $blocks | append (dict "code" (index $item "code") "indent" 0) -}}
+{{- end -}}
+{{- $ordered := slice -}}
+{{- range $index := $scramble -}}
+  {{- $ordered = $ordered | append (index $blocks (int $index)) -}}
+{{- end -}}
+{{- $labels := dict
+  "poolTitle" (i18n "parsonsPoolTitle")
+  "answerTitle" (i18n "parsonsAnswerTitle")
+  "poolEmpty" (i18n "parsonsPoolEmpty")
+  "emptyAnswer" (i18n "parsonsEmptyAnswer")
+  "check" (i18n "parsonsCheck")
+  "hint" (i18n "parsonsHint")
+  "hintsDone" (i18n "parsonsHintsDone")
+  "reset" (i18n "parsonsReset")
+  "orderNone" (i18n "parsonsOrderNone")
+  "orderPrefix" (i18n "parsonsOrderPrefix")
+  "orderItem" (i18n "parsonsOrderItem")
+  "blockPool" (i18n "parsonsBlockPool")
+  "blockAnswer" (i18n "parsonsBlockAnswer")
+  "movedAnswer" (i18n "parsonsMovedAnswer")
+  "movedPool" (i18n "parsonsMovedPool")
+  "reordered" (i18n "parsonsReordered")
+  "indentChanged" (i18n "parsonsIndentChanged")
+  "checkEmpty" (i18n "parsonsCheckEmpty")
+  "checkMissing" (i18n "parsonsCheckMissing")
+  "checkPos" (i18n "parsonsCheckPos")
+  "checkIndent" (i18n "parsonsCheckIndent")
+  "checkDistractor" (i18n "parsonsCheckDistractor")
+  "checkWrongSummary" (i18n "parsonsCheckWrongSummary")
+  "checkSuccess" (i18n "parsonsCheckSuccess")
+  "checkOutput" (i18n "parsonsCheckOutput")
+  "resetDone" (i18n "parsonsResetDone")
+  "markPos" (i18n "parsonsMarkPos")
+  "markIndent" (i18n "parsonsMarkIndent")
+  "markDistractor" (i18n "parsonsMarkDistractor")
+  "hintPrefix" (i18n "parsonsHintPrefix")
+-}}
+<div class="parsons"
+  data-parsons
+  data-parsons-id="{{ $name }}"
+  data-puzzle="{{ $raw }}"
+  data-labels="{{ $labels | jsonify }}">
+  <div class="parsons__head">
+    <p class="parsons__title">{{ index $data "title" }}</p>
+    <span class="parsons__meta" dir="ltr">{{ index $data "level" }}</span>
+  </div>
+  <p class="parsons__prompt">{{ index $data "prompt" }}</p>
+  <div class="parsons__fallback" data-parsons-fallback>
+    <p class="parsons__fallback-note">{{ i18n "parsonsFallbackNote" }}</p>
+    <p class="parsons__section-title">{{ i18n "parsonsPoolTitle" }}</p>
+    <ol class="parsons__fallback-list">
+      {{- range $block := $ordered }}
+      <li><code dir="ltr">{{ index $block "code" }}</code></li>
+      {{- end }}
+    </ol>
+    <details class="parsons__fallback-hints">
+      <summary>{{ i18n "parsonsHintsTitle" }}</summary>
+      <ol>
+        {{- range $hint := $hints }}
+        <li>{{ $hint }}</li>
+        {{- end }}
+      </ol>
+    </details>
+  </div>
+  <div class="parsons__app" data-parsons-app hidden>
+    <span class="parsons__badge" data-parsons-solved hidden>{{ i18n "parsonsSolvedBefore" }}</span>
+    <p class="parsons__help" id="parsons-help-{{ .Ordinal }}">{{ i18n "parsonsHelp" }}</p>
+    <div class="parsons__cols">
+      <section class="parsons__panel" aria-label="{{ i18n "parsonsPoolTitle" }}">
+        <p class="parsons__section-title">{{ i18n "parsonsPoolTitle" }} <span class="parsons__count" data-parsons-pool-count></span></p>
+        <ul class="parsons__list" data-parsons-pool aria-describedby="parsons-help-{{ .Ordinal }}"></ul>
+        <p class="parsons__empty" data-parsons-pool-empty hidden>{{ i18n "parsonsPoolEmpty" }}</p>
+      </section>
+      <section class="parsons__panel" aria-label="{{ i18n "parsonsAnswerTitle" }}">
+        <p class="parsons__section-title">{{ i18n "parsonsAnswerTitle" }} <span class="parsons__count" data-parsons-answer-count></span></p>
+        <ol class="parsons__list parsons__list--answer" data-parsons-answer aria-describedby="parsons-help-{{ .Ordinal }}"></ol>
+        <p class="parsons__empty" data-parsons-empty>{{ i18n "parsonsEmptyAnswer" }}</p>
+      </section>
+    </div>
+    <div class="parsons__controls">
+      <button type="button" class="btn btn--small" data-parsons-check>{{ i18n "parsonsCheck" }}</button>
+      <button type="button" class="btn btn--small btn--ghost" data-parsons-hint>{{ i18n "parsonsHint" }}</button>
+      <button type="button" class="btn btn--small btn--ghost" data-parsons-reset>{{ i18n "parsonsReset" }}</button>
+    </div>
+    <div class="parsons__hints" data-parsons-hints hidden>
+      <ol class="parsons__hint-list" data-parsons-hint-list aria-live="polite"></ol>
+    </div>
+    <p class="parsons__feedback" data-parsons-feedback role="status" aria-live="polite"></p>
+    <p class="sr-only" data-parsons-order role="status" aria-live="polite" aria-atomic="true"></p>
+  </div>
+  {{- with .Inner -}}{{ . | markdownify }}{{- end -}}
+</div>
+{{- else -}}
+{{- errorf "parsons shortcode needs a name" -}}
+{{- end -}}

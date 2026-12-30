@@ -1,6 +1,6 @@
 # تقدم التنفيذ
 
-آخر تحديث: 2026-12-27. المرجع الحاكم: `C:\Users\hacke\Downloads\master-execution-prompt.md` (مش في الريبو).
+آخر تحديث: 2026-12-31. المرجع الحاكم: `C:\Users\hacke\Downloads\master-execution-prompt.md` (مش في الريبو).
 
 أول حاجة في أي جلسة: اقرا الملف ده و`git log`، وكمّل من آخر صف مش «خلص».
 
@@ -13,7 +13,7 @@
 | المرحلة 0: 0.3 قياس حي + معالجة + ميزانية | خلص | `dbbd760` | القياس الحي بعد النشر اتسجل في `docs/perf.md` |
 | المرحلة 0: 0.4 فحوصات ومراجعة | خلص | `dbbd760` | `--fast` و`--stage built` عدّوا؛ `docs/review-needed.md` اتحدث |
 | الميزة 1: شاشة تنفيذ الكود (trace) | خلص | `6355384` | `tools/trace.py` + shortcode + 13 مثال؛ CI نجح |
-| الميزة 3: Parsons problems | لسه | — | 30 تمرين على L1 وL4 |
+| الميزة 3: Parsons problems | خلص | commit الميزة 3 | 30 تمرين (15 L1 + 15 L4) في 24 درس؛ 0 مشاكل |
 | الميزة 6: المراجعة المتباعدة | لسه | — | `/review/` + Leitner 5 صناديق |
 | الميزة 10: مترجم رسائل الخطأ | لسه | — | `/errors/` + 30 خطأ + بحث Traceback |
 | الميزة 7: مثال محلول ثم ناقص ثم فاضي | لسه | — | shortcode `fade` + 10 دروس |
@@ -93,3 +93,21 @@
 - **نتيجة audit:** 0 مشاكل في `--fast` و`--stage built`. صفحات الـ trace مش محتاجة تصنيف interactive: أكبر صفحة trace من غير لعبة/playground فيها 9.9 كيلوبايت JS gzip (تحت حد الـ 12KB)؛ `trace.js` نفسه 4.66 كيلوبايت gzip. الـ HTML لأكبر درس (elementary-sorts) 18.5 كيلوبايت gzip (تحت الـ 25KB).
 - **الـ commit والـ CI:** `6355384` (49 ملف، 2976 سطر). الـ CI run `52093820997` خلص بنجاح: مرحلة static على ubuntu أعدت توليد الـ 13 تتبع على Python 3.14.4 وكلهم «same content» (اتسجلوا على 3.14.7)، ومرحلة built فيها `trace pages checked: 11 pages, 13 traces` و`total problems: 0`. الموقع الحي بعد النشر اتفتح واتأكد منه: درس linked-list فيه الشاشة كاملة بجدول الـ 38 خطوة والأزرار ووضع «اتوقع الأول».
 - **اللي ماتجربش:** قارئ شاشة حقيقي (NVDA/JAWS — الـ aria بنيت ومتجربة كبنية بس)، متصفحات غير Chromium، موبايل حقيقي على شبكة بطيئة (زمن fetch الـ JSON محلي بس)، جودة المشتتات في «اتوقع الأول» متولدة تلقائي لكل خطوة ومش مراجعة يدويًا واحدة واحدة.
+
+### الميزة 3: تمارين ترتيب الكود (Parsons)
+
+- **اتعمل إيه:** 30 تمرين Parsons (15 L1 + 15 L4) في 24 درس عن طريق shortcode `{{< parsons name="..." />}}` self-closing. كل تمرين JSON في `data/parsons/` فيه الحل + المشتتات الاختيارية (`code` و`for` و`why`) + التلميحات + `scramble` + `expect`/`tests`. الواجهة: سحب بالماوس drag/drop مع مؤشر إدراج، وكيبورد (Space/Enter بينقل القطعة بين القطع والحل، فوق/تحت بيرتب، يمين/شمال بيزود/ينقص المسافات البادئة 4 مسافات لكل خطوة)؛ زرار تحقق بيعلّم السطر الغلط بس (مكانه غلط / مسافاته غلط / مش من الحل مع سبب `why`) من غير كشف الحل؛ تلميحات متدرجة بتظهر واحدة واحدة؛ النتيجة `{solved, attempts}` في `localStorage` تحت `sifr.v1.parsons`؛ منطقة `aria-live` بتقرا الترتيب الحالي كامل مع المسافات البادئة؛ وبديل بدون JS فيه القطع بترتيب البعثرة والتلميحات في `<details>` بدون الحل.
+- **الملفات:** `tools/parsons.py` (فحص التمارين + تشغيل الحل والاختبارات في subprocess مؤقت `python -I -X utf8` بـ timeout 10 ثواني وaudit hook + `--scramble`)، `data/parsons/*.json` (30)، `layouts/_shortcodes/parsons.html`، `assets/js/parsons.js`، `assets/css/site.css` (بلوك `.parsons*` + keyframes `parsons-pop` + responsive 720px + قاعدة هيدر بدون JS لـ 360px)، `layouts/_partials/site-scripts.html` (تحميل `parsons.js` لو `data-parsons`)، `i18n/ar.yaml` (مفاتيح parsons)، `tools/audit.py` (فحص `parsons` في static و`parsons-ui` في built + تصنيف `data-parsons` interactive في الميزانية)، `tools/audit_exceptions.json` (استثناءين timeout 90 ثانية لبلوكات القياس في `big-o` و`memory`)، و24 درس في `content/lessons/l1` و`l4` اتضاف فيهم الـ shortcode قبل `## تمارين` مع تحديث `date:`.
+- **التوزيع:** L1 (9 دروس، 15 تمرين): `operators-and-input` (2)، `conditions` (2)، `loops` (2)، `functions` (2)، `lists-and-strings` (3)، `dicts-and-sets`، `recursion`، `errors-and-exceptions`، `oop`. L4 (15 درس، 15 تمرين): `big-o`، `two-pointers`، `sliding-window`، `prefix-sums`، `linear-and-binary-search`، `elementary-sorts`، `merge-and-quick-sort`، `divide-and-conquer`، `greedy`، `backtracking`، `dp-1d`، `dp-2d`، `bfs-and-dfs`، `union-find`، `topological-sort`. 26 تمرين فيهم مشتتات (67 مشتت)، و23 فيهم `tests` والباقي `expect`.
+- **الأمر والناتج الفعلي:**
+  - `python -X utf8 tools\parsons.py`: `checked 30 parsons exercises (L1 15, L4 15), solutions ran 30, with tests 23, with distractors 26 (67 distractors), hints 90, used in 24 lessons` و`parsons problems: 0` (الحلول اشتغلت على Python 3.14.7).
+  - `python -X utf8 tools\parsons.py --scramble`: `scrambles updated: 0` (الترتيب الحتمي مطابق).
+  - `hugo --minify --gc`: 205 صفحة، 31 alias، 0 أخطاء.
+  - `python -X utf8 tools\audit.py --fast`: `total problems: 0` (مرحلة `parsons` 2.8s).
+  - `python -X utf8 tools\audit.py --stage built`: `asset budget checked on 184 pages`، `parsons pages checked: 24 pages, 30 exercises, keyboard at 360px and 1280px, localStorage result, fallback without javascript`، `total problems: 0` (budget 1.0s، links 0.4s، rendered 36.5s، traces-ui 24.6s، parsons-ui 68.2s، الإجمالي 130.8s).
+  - `python -X utf8 tools\audit.py --full`: `total problems: 0` (56 استثناء كلهم بسبب مكتوب؛ python stage 315.0s وtotal 424.1s).
+  - `python -X utf8 tools\check_lessons.py`: `OK: 99 lessons clean`؛ `check_manifest.py`: `total yaml 99`؛ `check_code_comments.py`: `comment findings: 0`؛ `check_chars.py`: `unexpected symbol hits: 0` و`persian hits: 0`.
+  - Playwright ad-hoc: تحقق فاضي بيقول انقل سطور للحل؛ drag على الحل بينقل قطعة؛ الضغط على قطعة في الحل بيرجعها؛ الحل بالكيبورد مع مسافة بادئة نجح وظهرت رسالة `تمام! الحل مظبوط.` والناتج المتوقع؛ تلميحين ظهروا في القايمة؛ `localStorage` بقى `{"l1-loops-sum":{"solved":true,"attempts":1}}`؛ بعد reload شارة الحل ظهرت؛ `data-parsons-order` فيه الترتيب الحالي؛ reset رجّع القطع وخبّى التلميحات؛ بدون JS الـ fallback ظهر والـ app اتخبى؛ 360px و1280px من غير overflow ولا console errors.
+- **نتيجة audit:** 0 مشاكل في `--fast` (4.2s) و`--stage built` و`--full`. الميزانية: `parsons.js` 3023 بايت gzip (حوالي 3.0 كيلوبايت)؛ أكبر صفحة Parsons فيها JS 14.83 كيلوبايت gzip (`elementary-sorts`، فيها game + trace + parsons) تحت حد الـ 25KB للـ interactive؛ أكبر HTML 20.08 كيلوبايت gzip تحت الـ 25KB؛ الـ 24 صفحة اتصنفوا interactive عشان `data-parsons`. الـ CSS الكلي والـ JS على الـ 184 صفحة كلهم تحت الحدود. إصلاح إضافي: بلوكات القياس/الـ solution في `content/lessons/l4/big-o.md` (328 و363) و`content/lessons/l4/backtracking.md` (322 و416) و`content/lessons/l5/memory.md:290` كانت بتقرب أو تعدي timeout الـ 20 ثانية الافتراضي في `--full`، فاتضافلهم `timeout: 90` في `tools/audit_exceptions.json` بسبب مكتوب (وبيتخطوا في الفحص العادي وبيتشغلوا في `--full`).
+- **الـ commit والـ CI:** commit الميزة 3 (بعد الدفع بيتسجل الرقم ونتيجة الـ CI هنا في أول تحديث docs بعده).
+- **اللي ماتجربش:** قارئ شاشة حقيقي (NVDA/JAWS) — الـ aria-live والترتيب متجربين كنص وبنية بس؛ متصفحات غير Chromium (Firefox/Safari، منهم دعم `scripting: none` في قاعدة الهيدر بدون JS)؛ موبايل حقيقي أو drag باللمس (drag/drop بالماوس في Chromium بس)؛ مراجعة بشرية لجودة 30 تمرين وتلميحاتهم ومشتتاتهم.

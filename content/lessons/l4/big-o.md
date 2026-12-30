@@ -2,7 +2,7 @@
 title: "Big O: لغة التكلفة"
 level: "L4"
 weight: 1
-date: 2026-12-11
+date: 2026-12-30
 tags: ["algorithms", "complexity"]
 description: "Big O مش رياضيات للتعقيد. هي طريقة تتكلم بيها عن التكلفة بشكل مايتغيرش مع الجهاز، عشان تقدر تقارن حلين قبل ما تكتبهم."
 reviewed: false
@@ -225,6 +225,8 @@ n    linear: t/n   quadratic: t/n^2
 | حلقتين متداخلتين | O(n²) |
 | حلقة بتقسم على 2 | O(log n) |
 | حلقة + تقسيم | O(n log n) |
+
+{{< parsons name="l4-big-o-max" />}}
 
 ## تمارين
 

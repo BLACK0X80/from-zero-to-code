@@ -210,6 +210,31 @@
       "timeout": 90
     },
     {
+      "key": "content/lessons/l4/big-o.md::random.seed(0)::7eafa36f",
+      "reason": "benchmarks the quadratic zero-sum solution against the two-pointer one on 20000 numbers, which together with the earlier blocks in the lesson runs close to the default 20 second timeout",
+      "timeout": 90
+    },
+    {
+      "key": "content/lessons/l5/memory.md::import time::202f9ffc",
+      "reason": "benchmarks cache-friendly and cache-hostile traversals of a 5000 by 5000 matrix, which together with the earlier blocks in the lesson runs close to the default 20 second timeout",
+      "timeout": 90
+    },
+    {
+      "key": "content/lessons/l4/big-o.md::def zero_sum_set(numbers):::0fd8718b",
+      "reason": "runs after the earlier benchmark blocks in the lesson, so the accumulated program needs more than the default 20 second timeout",
+      "timeout": 90
+    },
+    {
+      "key": "content/lessons/l4/backtracking.md::import time::abb94ed7",
+      "reason": "benchmarks the pruned and unpruned subset solvers and prints the timings the lesson quotes, so it needs more than the default block timeout",
+      "timeout": 90
+    },
+    {
+      "key": "content/lessons/l4/backtracking.md::def is_valid(board, row, column, value):::c7811936",
+      "reason": "solves the hard Sudoku puzzle after the earlier benchmark blocks in the lesson, so the accumulated program needs more than the default 20 second timeout",
+      "timeout": 90
+    },
+    {
       "key": "content/lessons/l6/capstone-project.md::import urllib.request::4d4a3ec8",
       "reason": "makes a real HTTP request to a deployment URL the reader has to create, so it is never run by the audit",
       "skip": true

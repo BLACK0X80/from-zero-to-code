@@ -1,0 +1,64 @@
+{
+  "id": "l4-bfs-distances",
+  "level": "L4",
+  "lesson": "bfs-and-dfs",
+  "title": "مسافات BFS",
+  "prompt": "عندك graph بقايمة جيران. اكتب دالة distances(graph, start) ترجع dict فيه أقل عدد خطوات من start لكل عقدة توصلها باستخدام BFS.",
+  "solution": [
+    "def distances(graph, start):",
+    "    dist = {start: 0}",
+    "    queue = [start]",
+    "    head = 0",
+    "    while head < len(queue):",
+    "        node = queue[head]",
+    "        head += 1",
+    "        for neighbor in graph[node]:",
+    "            if neighbor not in dist:",
+    "                dist[neighbor] = dist[node] + 1",
+    "                queue.append(neighbor)",
+    "    return dist",
+    "print(distances({0: [1, 2], 1: [2], 2: []}, 0))"
+  ],
+  "distractors": [
+    {
+      "code": "dist[neighbor] = dist[node]",
+      "for": "                dist[neighbor] = dist[node] + 1",
+      "why": "كل خطوة في BFS بتزود المسافة واحد، مش بتنسخ مسافة العقدة الحالية."
+    },
+    {
+      "code": "queue.append(node)",
+      "for": "                queue.append(neighbor)",
+      "why": "لازم ندخل الجار الجديد مش العقدة الحالية تاني، وإلا هتلف على نفسها."
+    },
+    {
+      "code": "if neighbor in dist:",
+      "for": "            if neighbor not in dist:",
+      "why": "لو الجار متسجل قبل كده مش هنضيفه تاني؛ الشرط بالعكس هيدخل العقد المزورة ويكرر."
+    }
+  ],
+  "hints": [
+    "ابدأ بـ start ومسافتها 0.",
+    "استخدم queue (قايمة + مؤشر head) عشان تطلع العقد بالترتيب.",
+    "أول مرة تشوف جار، سجّل مسافته = مسافة العقدة الحالية + 1 وضيفه للـ queue."
+  ],
+  "expect": "{0: 0, 1: 1, 2: 1}\n",
+  "tests": "assert distances({0: [1], 1: [2], 2: []}, 0) == {0: 0, 1: 1, 2: 2}\nassert distances({0: [1], 1: [0]}, 0) == {0: 0, 1: 1}\nassert distances({5: []}, 5) == {5: 0}",
+  "scramble": [
+    9,
+    7,
+    3,
+    0,
+    8,
+    14,
+    12,
+    15,
+    2,
+    11,
+    10,
+    6,
+    4,
+    13,
+    1,
+    5
+  ]
+}

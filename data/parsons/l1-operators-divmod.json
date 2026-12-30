@@ -1,0 +1,43 @@
+{
+  "id": "l1-operators-divmod",
+  "level": "L1",
+  "lesson": "operators-and-input",
+  "title": "توزيع التفاح",
+  "prompt": "عندك 17 تفاحة وعايز توزعهم على 5 أطفال بالتساوي. اطبع نصيب كل طفل، وبعده الباقي.",
+  "solution": [
+    "apples = 17",
+    "children = 5",
+    "each = apples // children",
+    "left = apples % children",
+    "print(each)",
+    "print(left)"
+  ],
+  "distractors": [
+    {
+      "code": "each = apples / children",
+      "for": "each = apples // children",
+      "why": "القسمة / بتطلع رقم عشري، وإحنا عايزين عدد تفاحات صحيح."
+    },
+    {
+      "code": "left = apples // children",
+      "for": "left = apples % children",
+      "why": "% هي اللي بتدي الباقي، مش //."
+    }
+  ],
+  "hints": [
+    "فكّر في نصيب كل طفل والباقي كعمليتين منفصلتين.",
+    "// بتدي القسمة الصحيحة، و% بتدي الباقي.",
+    "احسب each الأول وبعدين left، وبعدهم اطبع الاتنين."
+  ],
+  "expect": "3\n2\n",
+  "scramble": [
+    3,
+    6,
+    2,
+    1,
+    5,
+    0,
+    7,
+    4
+  ]
+}

@@ -2,7 +2,7 @@
 title: "القوائم والنصوص"
 level: "L1"
 weight: 7
-date: 2026-12-27
+date: 2026-12-30
 tags: ["python"]
 description: "أكتر حاجتين هتستخدمهم في حياتك: قائمة بتمسك حاجات كتير، ونص بتمسك حروف. الاتنين بيتقروا بنفس الطريقة تقريباً."
 reviewed: false
@@ -182,6 +182,12 @@ print(len(items))
 | نص + نص | O(n+m) |
 
 الفرق بين O(1) وO(n) هو الفرق بين برنامج بيرد في لحظة وبرنامج بيعلّق على 100 ألف عنصر.
+
+{{< parsons name="l1-lists-total" />}}
+
+{{< parsons name="l1-lists-palindrome" />}}
+
+{{< parsons name="l1-lists-double" />}}
 
 ## تمارين
 

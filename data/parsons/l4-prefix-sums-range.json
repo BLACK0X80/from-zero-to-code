@@ -1,0 +1,56 @@
+{
+  "id": "l4-prefix-sums-range",
+  "level": "L4",
+  "lesson": "prefix-sums",
+  "title": "مجموع مدى بـ prefix sums",
+  "prompt": "ابني array من prefix sums، وبعدين استخدمه ترجع مجموع العناصر من index l لـ r (الاتنين داخلين) في O(1).",
+  "solution": [
+    "def build_prefix(numbers):",
+    "    prefix = [0]",
+    "    for value in numbers:",
+    "        prefix.append(prefix[-1] + value)",
+    "    return prefix",
+    "def range_sum(prefix, l, r):",
+    "    return prefix[r + 1] - prefix[l]",
+    "p = build_prefix([1, 2, 3, 4])",
+    "print(range_sum(p, 1, 2))"
+  ],
+  "distractors": [
+    {
+      "code": "return prefix[r] - prefix[l]",
+      "for": "    return prefix[r + 1] - prefix[l]",
+      "why": "prefix[r] فيه مجموع أول r عنصر، فمش داخل العنصر r؛ لازم r + 1."
+    },
+    {
+      "code": "prefix.append(value)",
+      "for": "        prefix.append(prefix[-1] + value)",
+      "why": "كده prefix هيبقى نسخة من الأرقام مش مجموعات متراكمة."
+    },
+    {
+      "code": "prefix = []",
+      "for": "    prefix = [0]",
+      "why": "من غير الصفر في الأول، prefix[-1] هتدّي IndexError في أول لفة ومفيش قيمة أساسية."
+    }
+  ],
+  "hints": [
+    "prefix[0] لازم تكون 0 عشان يسهل الطرح.",
+    "كل خانة جديدة = آخر prefix + العنصر الحالي.",
+    "مجموع l..r = prefix[r + 1] - prefix[l]."
+  ],
+  "expect": "5\n",
+  "tests": "assert range_sum(build_prefix([5, 5, 5]), 0, 2) == 15\nassert range_sum(build_prefix([2, 4]), 0, 0) == 2",
+  "scramble": [
+    1,
+    6,
+    4,
+    9,
+    11,
+    3,
+    8,
+    0,
+    2,
+    7,
+    5,
+    10
+  ]
+}

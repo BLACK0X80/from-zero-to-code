@@ -2,7 +2,7 @@
 title: "الاستدعاء الذاتي: دالة بتنادي نفسها"
 level: "L1"
 weight: 11
-date: 2026-12-27
+date: 2026-12-30
 tags: ["python"]
 description: "الـ Recursion مش سحر، هي دالة بتنادي نفسها على مشكلة أصغر. وهنا بتتعلم تكتبها وتوقفها صح."
 reviewed: false
@@ -166,6 +166,8 @@ print(fib(30))
 | `fib(n)` بدون memo | O(2ⁿ) | O(n) |
 | `fib(n)` مع memo | O(n) | O(n) |
 | مجموع قائمة بـ slicing | O(n²) | O(n²) |
+
+{{< parsons name="l1-recursion-factorial" />}}
 
 ## تمارين
 

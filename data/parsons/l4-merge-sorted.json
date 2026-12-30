@@ -1,0 +1,64 @@
+{
+  "id": "l4-merge-sorted",
+  "level": "L4",
+  "lesson": "merge-and-quick-sort",
+  "title": "دمج قايمتين مرتبتين",
+  "prompt": "اكتب دالة merge(left, right) بتدمج قايمتين مرتبتين وترجع قائمة واحدة مرتبة. ده قلب merge sort.",
+  "solution": [
+    "def merge(left, right):",
+    "    result = []",
+    "    i = 0",
+    "    j = 0",
+    "    while i < len(left) and j < len(right):",
+    "        if left[i] <= right[j]:",
+    "            result.append(left[i])",
+    "            i += 1",
+    "        else:",
+    "            result.append(right[j])",
+    "            j += 1",
+    "    return result + left[i:] + right[j:]",
+    "print(merge([1, 4], [2, 3, 5]))"
+  ],
+  "distractors": [
+    {
+      "code": "if left[i] >= right[j]:",
+      "for": "        if left[i] <= right[j]:",
+      "why": "الشرط ده بياخد من left لما تكون أكبر أو مساوية، فالدمج هيطلع مش مرتب."
+    },
+    {
+      "code": "return result",
+      "for": "    return result + left[i:] + right[j:]",
+      "why": "الباقي اللي فضل في left أو right بعد اللفة مش هيتضاف، فالناتج هيكون ناقص."
+    },
+    {
+      "code": "i += 2",
+      "for": "            i += 1",
+      "why": "القفز اتنين هيخلي عنصر من left يتفوت."
+    }
+  ],
+  "hints": [
+    "قارن أول عنصر في كل قايمة وخذ الأصغر.",
+    "اللي تاخده من قايمة لازم تزحزح مؤشرها.",
+    "بعد ما واحدة تخلص، ضيف باقي التانية في الآخر."
+  ],
+  "expect": "[1, 2, 3, 4, 5]\n",
+  "tests": "assert merge([], [1, 2]) == [1, 2]\nassert merge([1, 2], []) == [1, 2]\nassert merge([1, 1], [1]) == [1, 1, 1]",
+  "scramble": [
+    5,
+    3,
+    8,
+    15,
+    6,
+    14,
+    0,
+    11,
+    1,
+    9,
+    7,
+    4,
+    12,
+    2,
+    13,
+    10
+  ]
+}

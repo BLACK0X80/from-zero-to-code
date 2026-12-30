@@ -1,0 +1,70 @@
+{
+  "id": "l4-union-find-components",
+  "level": "L4",
+  "lesson": "union-find",
+  "title": "عدد المكونات المتصلة",
+  "prompt": "اكتب دالة count_components(n, edges) تعدّ المكوّنات المتصلة في graph فيه n عقد باستخدام parent و find و union.",
+  "solution": [
+    "def count_components(n, edges):",
+    "    parent = list(range(n))",
+    "    def find(x):",
+    "        while parent[x] != x:",
+    "            parent[x] = parent[parent[x]]",
+    "            x = parent[x]",
+    "        return x",
+    "    components = n",
+    "    for a, b in edges:",
+    "        ra = find(a)",
+    "        rb = find(b)",
+    "        if ra != rb:",
+    "            parent[ra] = rb",
+    "            components -= 1",
+    "    return components",
+    "print(count_components(5, [(0, 1), (2, 3)]))"
+  ],
+  "distractors": [
+    {
+      "code": "components += 1",
+      "for": "            components -= 1",
+      "why": "كل ما نوحّد مكونين، عدد المكونات بيقل واحد مش بيزيد."
+    },
+    {
+      "code": "if ra == rb:",
+      "for": "        if ra != rb:",
+      "why": "لو الاتنين في نفس المكوّن مفيش حاجة تتوحد؛ الشرط الغلط هيوحّد عقدة بنفسها ويقلل العدد غلط."
+    },
+    {
+      "code": "parent[a] = b",
+      "for": "            parent[ra] = rb",
+      "why": "لازم نربط جذور المجموعتين ra و rb مش العقد نفسها، وإلا شجرة الـ parent تتكسر."
+    }
+  ],
+  "hints": [
+    "في البداية كل عقدة مكوّن لوحدها، فابدأ components = n.",
+    "find بتمشي على parent لحد ما توصل لجذر المجموعة.",
+    "لو جذرين مختلفين اربطهم وقلل عدد المكونات."
+  ],
+  "expect": "3\n",
+  "tests": "assert count_components(1, []) == 1\nassert count_components(4, [(0, 1), (1, 2), (2, 3)]) == 1\nassert count_components(3, []) == 3",
+  "scramble": [
+    14,
+    10,
+    18,
+    4,
+    3,
+    13,
+    11,
+    15,
+    8,
+    7,
+    2,
+    9,
+    0,
+    16,
+    6,
+    12,
+    1,
+    5,
+    17
+  ]
+}

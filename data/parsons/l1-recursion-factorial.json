@@ -1,0 +1,48 @@
+{
+  "id": "l1-recursion-factorial",
+  "level": "L1",
+  "lesson": "recursion",
+  "title": "Factorial بالـ recursion",
+  "prompt": "اكتب دالة factorial(n) بتحسب مضروب n باستخدام recursion، واطبع factorial(5).",
+  "solution": [
+    "def factorial(n):",
+    "    if n == 1:",
+    "        return 1",
+    "    return n * factorial(n - 1)",
+    "print(factorial(5))"
+  ],
+  "distractors": [
+    {
+      "code": "return 0",
+      "for": "        return 1",
+      "why": "لو رجّعنا 0، أي ضرب بعد كده هيبقى صفر، والناتج هيطلع 0."
+    },
+    {
+      "code": "return n * factorial(n)",
+      "for": "    return n * factorial(n - 1)",
+      "why": "من غير ما ننقص n الدالة هتفضل تستدعي نفسها بنفس الرقم لحد ما الـ recursion يقع."
+    },
+    {
+      "code": "return factorial(n - 1)",
+      "for": "    return n * factorial(n - 1)",
+      "why": "نسينا نضرب في n، فالناتج هيبقى 1 على طول."
+    }
+  ],
+  "hints": [
+    "فكّر في الحالة اللي الدالة تقف عندها.",
+    "factorial(n) = n × factorial(n - 1).",
+    "لازم الشرط يرجع 1، والاستدعاء الجديد ينقص n."
+  ],
+  "expect": "120\n",
+  "tests": "assert factorial(1) == 1\nassert factorial(6) == 720",
+  "scramble": [
+    2,
+    6,
+    7,
+    4,
+    5,
+    0,
+    3,
+    1
+  ]
+}

@@ -2,7 +2,7 @@
 title: "Greedy"
 level: "L4"
 weight: 10
-date: 2026-12-11
+date: 2026-12-30
 tags: ["algorithms"]
 description: "Greedy بتاخد أحسن قرار دلوقتي وبتكمل. سريعة وبسيطة، لكن فيها فخ: القرار المحلي مش دايماً بيوصل للأحسن العام."
 reviewed: false
@@ -228,6 +228,8 @@ print(huffman_codes({"a": 5, "b": 9, "c": 12, "d": 13, "e": 16, "f": 45}))
 | Fractional Knapsack | O(n log n) ترتيب | O(1) |
 | Huffman | O(n log n) Heap | O(n) |
 | Coin Change Greedy | O(n) | O(1) |
+
+{{< parsons name="l4-greedy-activity" />}}
 
 ## تمارين
 

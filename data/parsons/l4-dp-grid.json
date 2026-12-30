@@ -1,0 +1,52 @@
+{
+  "id": "l4-dp-grid",
+  "level": "L4",
+  "lesson": "dp-2d",
+  "title": "مسارات الشبكة",
+  "prompt": "دالة paths(rows, cols) ترجع عدد المسارات من فوق-شمال لتحت-يمين في شبكة، بتحرك يمين أو تحت بس.",
+  "solution": [
+    "def paths(rows, cols):",
+    "    dp = [[1] * cols for _ in range(rows)]",
+    "    for r in range(1, rows):",
+    "        for c in range(1, cols):",
+    "            dp[r][c] = dp[r - 1][c] + dp[r][c - 1]",
+    "    return dp[rows - 1][cols - 1]",
+    "print(paths(3, 4))"
+  ],
+  "distractors": [
+    {
+      "code": "dp[r][c] = dp[r - 1][c] + dp[r][c + 1]",
+      "for": "            dp[r][c] = dp[r - 1][c] + dp[r][c - 1]",
+      "why": "الخانة اللي على الشمال هي c - 1 مش c + 1، وc + 1 ممكن تخرج من الشبكة."
+    },
+    {
+      "code": "return dp[rows][cols]",
+      "for": "    return dp[rows - 1][cols - 1]",
+      "why": "آخر خانة indexها rows - 1 و cols - 1 لأن العدادة بتبدأ من 0."
+    },
+    {
+      "code": "dp = [[0] * cols for _ in range(rows)]",
+      "for": "    dp = [[1] * cols for _ in range(rows)]",
+      "why": "لو بدأنا بأصفار، أول صف وأول عمود هيبقوا صفر ومش هيتحسب فيهم المسار الوحيد."
+    }
+  ],
+  "hints": [
+    "أول صف وأول عمود فيهم مسار واحد بس لكل خانة، فابدأهم بـ 1.",
+    "كل خانة = طرق اللي فوقها + طرق اللي شمالها.",
+    "الإجابة في آخر خانة تحت-يمين dp[rows - 1][cols - 1]."
+  ],
+  "expect": "10\n",
+  "tests": "assert paths(1, 1) == 1\nassert paths(2, 2) == 2\nassert paths(3, 3) == 6",
+  "scramble": [
+    7,
+    6,
+    0,
+    2,
+    9,
+    5,
+    4,
+    3,
+    8,
+    1
+  ]
+}

@@ -338,6 +338,18 @@ def check_traces():
         fail("traces", error)
 
 
+def check_parsons():
+    path = ROOT / "tools" / "parsons.py"
+    if not path.exists():
+        fail("parsons", "tools/parsons.py is missing")
+        return
+    spec = importlib.util.spec_from_file_location("parsons_tools", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    for error in module.check_all():
+        fail("parsons", error)
+
+
 def check_links():
     if not PUBLIC.exists():
         fail("links", "public/ is missing, run hugo --minify first")
@@ -593,6 +605,285 @@ def check_trace_pages():
     print(f"trace pages checked: {len(pages)} pages, {shells_checked} traces, keyboard at 360px, fallback without javascript")
 
 
+def check_parsons_pages():
+    if not PUBLIC.exists():
+        fail("parsons-ui", "public/ is missing, run hugo --minify first")
+        return
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        fail("parsons-ui", "playwright is not installed: python -m pip install playwright && python -m playwright install chromium")
+        return
+    pages = []
+    for file in sorted(PUBLIC.rglob("*.html")):
+        if b"data-parsons-id=" in file.read_bytes():
+            pages.append(file)
+    if not pages:
+        fail("parsons-ui", "no rendered page contains a parsons exercise")
+        return
+    expected = len(list((ROOT / "data" / "parsons").glob("*.json")))
+    handler = functools.partial(BaseHandler, directory=str(PUBLIC))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    def page_url(file):
+        relative = file.relative_to(PUBLIC).as_posix()
+        if relative.endswith("index.html"):
+            relative = relative[: -len("index.html")]
+        return f"http://127.0.0.1:{port}{BASE}/{relative}"
+
+    def overflow_of(page):
+        return page.evaluate(
+            "() => ({ width: document.documentElement.clientWidth,"
+            " scroll: document.documentElement.scrollWidth })"
+        )
+
+    shells_checked = 0
+    try:
+        with sync_playwright() as driver:
+            browser = driver.chromium.launch()
+            context = browser.new_context(viewport={"width": 360, "height": 800})
+            page = context.new_page()
+            errors = []
+            page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            for file in pages:
+                relative = file.relative_to(PUBLIC).as_posix()
+                errors.clear()
+                try:
+                    page.goto(page_url(file), wait_until="load")
+                    page.wait_for_selector("[data-parsons-app]:not([hidden])", timeout=8000)
+                except Exception as error:
+                    fail("parsons-ui", f"{relative}: parsons app never appeared ({type(error).__name__})")
+                    continue
+                for shell in page.query_selector_all("[data-parsons]"):
+                    title = shell.eval_on_selector(".parsons__title", "node => node.textContent.trim()")
+                    labels = json.loads(shell.get_attribute("data-labels") or "{}")
+                    pool = shell.query_selector("[data-parsons-pool]")
+                    answer = shell.query_selector("[data-parsons-answer]")
+                    fallback = shell.query_selector("[data-parsons-fallback]")
+                    if not pool or not answer:
+                        fail("parsons-ui", f"{relative} [{title}]: pool or answer list missing")
+                        continue
+                    if fallback and not fallback.is_hidden():
+                        fail("parsons-ui", f"{relative} [{title}]: fallback visible after load")
+                    initial_pool = len(pool.query_selector_all("[data-block]"))
+                    if initial_pool < 3:
+                        fail("parsons-ui", f"{relative} [{title}]: pool has {initial_pool} blocks")
+                        continue
+                    if answer.query_selector("[data-block]"):
+                        fail("parsons-ui", f"{relative} [{title}]: answer is not empty at start")
+                    first = pool.query_selector("[data-block]")
+                    first.focus()
+                    page.keyboard.press("Space")
+                    page.wait_for_timeout(30)
+                    if len(answer.query_selector_all("[data-block]")) != 1:
+                        fail("parsons-ui", f"{relative} [{title}]: Space did not move a block to the answer")
+                    order_live = shell.query_selector("[data-parsons-order]")
+                    if not order_live or not order_live.text_content().strip():
+                        fail("parsons-ui", f"{relative} [{title}]: order live region is empty after move")
+                    moved = answer.query_selector("[data-block]")
+                    if moved:
+                        moved.focus()
+                        page.keyboard.press("ArrowRight")
+                        page.wait_for_timeout(30)
+                        moved = answer.query_selector("[data-block]")
+                        indent = moved.evaluate("node => node.style.getPropertyValue('--indent')")
+                        if indent != "24px":
+                            fail("parsons-ui", f"{relative} [{title}]: ArrowRight did not indent block ({indent!r})")
+                        page.keyboard.press("ArrowLeft")
+                        page.wait_for_timeout(30)
+                        moved = answer.query_selector("[data-block]")
+                        indent = moved.evaluate("node => node.style.getPropertyValue('--indent')")
+                        if indent != "0px":
+                            fail("parsons-ui", f"{relative} [{title}]: ArrowLeft did not outdent block ({indent!r})")
+                    hint_btn = shell.query_selector("[data-parsons-hint]")
+                    if not hint_btn:
+                        fail("parsons-ui", f"{relative} [{title}]: hint button missing")
+                    else:
+                        hint_btn.click()
+                        page.wait_for_timeout(30)
+                        hint_list = shell.query_selector_all("[data-parsons-hint-list] li")
+                        if len(hint_list) != 1:
+                            fail("parsons-ui", f"{relative} [{title}]: first hint did not show exactly one item")
+                    check_btn = shell.query_selector("[data-parsons-check]")
+                    if not check_btn:
+                        fail("parsons-ui", f"{relative} [{title}]: check button missing")
+                    else:
+                        check_btn.click()
+                        page.wait_for_timeout(30)
+                        feedback = shell.query_selector("[data-parsons-feedback]")
+                        if not feedback or not feedback.text_content().strip():
+                            fail("parsons-ui", f"{relative} [{title}]: check gave no feedback")
+                    reset_btn = shell.query_selector("[data-parsons-reset]")
+                    if not reset_btn:
+                        fail("parsons-ui", f"{relative} [{title}]: reset button missing")
+                    else:
+                        reset_btn.click()
+                        page.wait_for_timeout(30)
+                        if answer.query_selector("[data-block]"):
+                            fail("parsons-ui", f"{relative} [{title}]: reset did not empty the answer")
+                        if len(pool.query_selector_all("[data-block]")) != initial_pool:
+                            fail("parsons-ui", f"{relative} [{title}]: reset did not restore the pool")
+                        if shell.query_selector("[data-parsons-hints]").is_visible():
+                            fail("parsons-ui", f"{relative} [{title}]: reset did not hide hints")
+                    shells_checked += 1
+                info = overflow_of(page)
+                if info["scroll"] > info["width"] + 1:
+                    fail("parsons-ui", f"{relative}: scrollWidth {info['scroll']} > {info['width']} at 360px")
+                if errors:
+                    fail("parsons-ui", f"{relative}: console errors at 360px: {'; '.join(errors[:3])}")
+            if shells_checked != expected:
+                fail("parsons-ui", f"expected {expected} exercise shells, checked {shells_checked}")
+
+            solve_file = PUBLIC / "lessons" / "l1" / "loops" / "index.html"
+            if solve_file not in pages:
+                solve_file = pages[0]
+            errors.clear()
+            page.goto(page_url(solve_file), wait_until="load")
+            page.wait_for_selector("[data-parsons-app]:not([hidden])")
+            page.evaluate("() => localStorage.removeItem('sifr.v1.parsons')")
+            page.reload(wait_until="load")
+            page.wait_for_selector("[data-parsons-app]:not([hidden])")
+            shell_loc = page.locator("[data-parsons]").first
+            puzzle = json.loads(shell_loc.get_attribute("data-puzzle") or "{}")
+            labels = json.loads(shell_loc.get_attribute("data-labels") or "{}")
+            solution = puzzle.get("solution", [])
+            distractors = puzzle.get("distractors", [])
+            shell_loc.locator("[data-parsons-pool] [data-block]").first.drag_to(shell_loc.locator("[data-parsons-answer]"))
+            if shell_loc.locator("[data-parsons-answer] [data-block]").count() != 1:
+                fail("parsons-ui", f"{solve_file.relative_to(PUBLIC).as_posix()}: drag and drop did not move a block")
+            shell_loc.locator("[data-parsons-reset]").click()
+            if distractors:
+                distractor_id = len(solution)
+                btn = shell_loc.locator(f'[data-parsons-pool] [data-block="{distractor_id}"]')
+                btn.focus()
+                page.keyboard.press("Space")
+                shell_loc.locator("[data-parsons-check]").click()
+                feedback = shell_loc.locator("[data-parsons-feedback]").inner_text()
+                why = distractors[0].get("why", "")
+                if why and why not in feedback:
+                    fail("parsons-ui", f"{solve_file.relative_to(PUBLIC).as_posix()}: distractor reason missing from feedback")
+                if shell_loc.locator(".parsons__block.is-wrong").count() != 1:
+                    fail("parsons-ui", f"{solve_file.relative_to(PUBLIC).as_posix()}: distractor was not marked wrong")
+                shell_loc.locator("[data-parsons-reset]").click()
+            for index, line in enumerate(solution):
+                btn = shell_loc.locator(f'[data-parsons-pool] [data-block="{index}"]')
+                btn.focus()
+                page.keyboard.press("Space")
+                indent = len(line) - len(line.lstrip(" "))
+                if indent:
+                    ans_btn = shell_loc.locator(f'[data-parsons-answer] [data-block="{index}"]')
+                    ans_btn.focus()
+                    for _ in range(indent // 4):
+                        page.keyboard.press("ArrowRight")
+            before_order = shell_loc.locator("[data-parsons-answer] [data-block]").evaluate_all(
+                "nodes => nodes.map(node => node.getAttribute('data-block'))"
+            )
+            last_block = shell_loc.locator("[data-parsons-answer] [data-block]").last
+            last_block.focus()
+            page.keyboard.press("ArrowUp")
+            moved_order = shell_loc.locator("[data-parsons-answer] [data-block]").evaluate_all(
+                "nodes => nodes.map(node => node.getAttribute('data-block'))"
+            )
+            if moved_order == before_order:
+                fail("parsons-ui", f"{solve_file.relative_to(PUBLIC).as_posix()}: ArrowUp did not reorder answer blocks")
+            page.keyboard.press("ArrowDown")
+            restored_order = shell_loc.locator("[data-parsons-answer] [data-block]").evaluate_all(
+                "nodes => nodes.map(node => node.getAttribute('data-block'))"
+            )
+            if restored_order != before_order:
+                fail("parsons-ui", f"{solve_file.relative_to(PUBLIC).as_posix()}: ArrowDown did not restore answer order")
+            shell_loc.locator("[data-parsons-check]").click()
+            feedback = shell_loc.locator("[data-parsons-feedback]").inner_text()
+            if not feedback.startswith(labels.get("checkSuccess", "")):
+                fail("parsons-ui", f"{solve_file.relative_to(PUBLIC).as_posix()}: solve feedback mismatch {feedback[:60]!r}")
+            if shell_loc.locator(".parsons__block.is-ok").count() != len(solution):
+                fail("parsons-ui", f"{solve_file.relative_to(PUBLIC).as_posix()}: solved blocks not marked")
+            stored = page.evaluate("() => localStorage.getItem('sifr.v1.parsons')")
+            try:
+                saved = json.loads(stored or "{}")
+            except ValueError:
+                saved = {}
+            entry = saved.get(puzzle.get("id", ""), {})
+            if not entry.get("solved"):
+                fail("parsons-ui", f"{solve_file.relative_to(PUBLIC).as_posix()}: solved result missing from localStorage")
+            page.reload(wait_until="load")
+            page.wait_for_selector("[data-parsons-app]:not([hidden])")
+            if not page.locator("[data-parsons]").first.locator("[data-parsons-solved]").is_visible():
+                fail("parsons-ui", f"{solve_file.relative_to(PUBLIC).as_posix()}: solved badge missing after reload")
+            if errors:
+                fail("parsons-ui", f"{solve_file.relative_to(PUBLIC).as_posix()}: console errors during solve: {'; '.join(errors[:3])}")
+            context.close()
+
+            wide = browser.new_context(viewport={"width": 1280, "height": 900})
+            page = wide.new_page()
+            errors = []
+            page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            for file in pages:
+                relative = file.relative_to(PUBLIC).as_posix()
+                errors.clear()
+                try:
+                    page.goto(page_url(file), wait_until="load")
+                    page.wait_for_selector("[data-parsons-app]:not([hidden])", timeout=8000)
+                except Exception as error:
+                    fail("parsons-ui", f"{relative}: parsons app never appeared at 1280px ({type(error).__name__})")
+                    continue
+                shell = page.query_selector("[data-parsons]")
+                if shell:
+                    answer = shell.query_selector("[data-parsons-answer]")
+                    btn = shell.query_selector("[data-parsons-pool] [data-block]")
+                    if btn and answer:
+                        btn.focus()
+                        page.keyboard.press("Space")
+                        page.wait_for_timeout(30)
+                        if len(answer.query_selector_all("[data-block]")) != 1:
+                            fail("parsons-ui", f"{relative}: Space did not move a block at 1280px")
+                info = overflow_of(page)
+                if info["scroll"] > info["width"] + 1:
+                    fail("parsons-ui", f"{relative}: scrollWidth {info['scroll']} > {info['width']} at 1280px")
+                if errors:
+                    fail("parsons-ui", f"{relative}: console errors at 1280px: {'; '.join(errors[:3])}")
+            wide.close()
+
+            plain = browser.new_context(viewport={"width": 360, "height": 800}, java_script_enabled=False)
+            page = plain.new_page()
+            for file in pages:
+                relative = file.relative_to(PUBLIC).as_posix()
+                page.goto(page_url(file), wait_until="load")
+                shells = page.query_selector_all("[data-parsons]")
+                if not shells:
+                    fail("parsons-ui", f"{relative}: no parsons shell without javascript")
+                    continue
+                for shell in shells:
+                    fallback = shell.query_selector("[data-parsons-fallback]")
+                    app = shell.query_selector("[data-parsons-app]")
+                    if not fallback or not fallback.is_visible():
+                        fail("parsons-ui", f"{relative}: fallback hidden without javascript")
+                    if not app or not app.is_hidden():
+                        fail("parsons-ui", f"{relative}: app visible without javascript")
+                    items = shell.query_selector_all(".parsons__fallback-list li")
+                    if len(items) < 3:
+                        fail("parsons-ui", f"{relative}: fallback has too few blocks without javascript")
+                    if not shell.query_selector(".parsons__fallback-hints"):
+                        fail("parsons-ui", f"{relative}: fallback hints missing without javascript")
+                info = overflow_of(page)
+                if info["scroll"] > info["width"] + 1:
+                    fail("parsons-ui", f"{relative}: scrollWidth {info['scroll']} > {info['width']} without javascript")
+            plain.close()
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+    print(
+        f"parsons pages checked: {len(pages)} pages, {shells_checked} exercises, "
+        "keyboard at 360px and 1280px, localStorage result, fallback without javascript"
+    )
+
+
 def check_asset_budget():
     if not PUBLIC.exists():
         fail("budget", "public/ is missing, run hugo --minify first")
@@ -626,7 +917,7 @@ def check_asset_budget():
             elif target.suffix == ".js":
                 js.add(target)
         relative = page.relative_to(PUBLIC).as_posix()
-        heavy = 'data-game=' in html or "data-python-engine" in html
+        heavy = 'data-game=' in html or "data-python-engine" in html or "data-parsons" in html
         js_limit = BUDGET_JS_INTERACTIVE if heavy else BUDGET_JS_PAGE
         js_size = sum(gzip_kb(path) for path in js)
         css_size = sum(gzip_kb(path) for path in css)
@@ -675,6 +966,8 @@ def main():
             check_sources()
         with Stage("traces"):
             check_traces()
+        with Stage("parsons"):
+            check_parsons()
     if stage in ("all", "built"):
         with Stage("budget"):
             check_asset_budget()
@@ -687,6 +980,8 @@ def main():
                 check_rendered()
         with Stage("traces-ui"):
             check_trace_pages()
+        with Stage("parsons-ui"):
+            check_parsons_pages()
 
     grouped = {}
     for check, message in problems:

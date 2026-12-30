@@ -1,0 +1,39 @@
+{
+  "id": "l4-two-pointers-palindrome",
+  "level": "L4",
+  "lesson": "two-pointers",
+  "title": "Palindrome بمؤشرين",
+  "prompt": "استخدم مؤشرين من الطرفين للتحقق إن الكلمة «madam» palindrome من غير ما تعكسها.",
+  "solution": [
+    "def is_palindrome(text):",
+    "    left = 0",
+    "    right = len(text) - 1",
+    "    while left < right:",
+    "        if text[left] != text[right]:",
+    "            return False",
+    "        left = left + 1",
+    "        right = right - 1",
+    "    return True",
+    "print(is_palindrome(\"madam\"))"
+  ],
+  "distractors": [],
+  "hints": [
+    "ابدأ مؤشر من أول الكلمة والتاني من آخرها.",
+    "طالما المؤشرين لسه ما اتقابلوش، قارن الحروف.",
+    "لو لقيت حرف مختلف ارجع False على طول، وحرّك المؤشرين جوه اللفة."
+  ],
+  "expect": "True\n",
+  "tests": "assert is_palindrome(\"noon\") is True\nassert is_palindrome(\"code\") is False",
+  "scramble": [
+    2,
+    0,
+    7,
+    4,
+    3,
+    6,
+    1,
+    8,
+    9,
+    5
+  ]
+}

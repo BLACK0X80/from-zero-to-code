@@ -1,0 +1,42 @@
+{
+  "id": "l1-lists-total",
+  "level": "L1",
+  "lesson": "lists-and-strings",
+  "title": "مجموع درجات القائمة",
+  "prompt": "عندك قائمة درجات [10, 20, 30]. اجمعهم كلهم واطبع المجموع.",
+  "solution": [
+    "grades = [10, 20, 30]",
+    "total = 0",
+    "for grade in grades:",
+    "    total = total + grade",
+    "print(total)"
+  ],
+  "distractors": [
+    {
+      "code": "total = grade",
+      "for": "    total = total + grade",
+      "why": "ده بيستبدل total بآخر درجة بدل ما يضيف عليها."
+    },
+    {
+      "code": "for grade in range(grades):",
+      "for": "for grade in grades:",
+      "why": "range محتاجة رقم؛ grades قائمة، فإما تلف على عناصرها على طول أو على range(len(grades))."
+    }
+  ],
+  "hints": [
+    "ابدأ total بصفر.",
+    "اللفة لازم تعدي على كل درجة في grades.",
+    "ضيف كل درجة على total وبعد اللفة اطبع total."
+  ],
+  "expect": "60\n",
+  "tests": "assert total == 60",
+  "scramble": [
+    3,
+    6,
+    4,
+    2,
+    5,
+    0,
+    1
+  ]
+}

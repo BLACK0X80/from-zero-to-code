@@ -1,0 +1,44 @@
+{
+  "id": "l1-lists-double",
+  "level": "L1",
+  "lesson": "lists-and-strings",
+  "title": "ضاعف القائمة في مكانها",
+  "prompt": "اكتب دالة double_all(numbers) تضاعف كل رقم في القائمة الأصلية وتعدّلها في مكانها، وبعدين استدعيها على [1, 2, 3] واطبع القائمة.",
+  "solution": [
+    "def double_all(numbers):",
+    "    for i in range(len(numbers)):",
+    "        numbers[i] = numbers[i] * 2",
+    "values = [1, 2, 3]",
+    "double_all(values)",
+    "print(values)"
+  ],
+  "distractors": [
+    {
+      "code": "numbers[i] = numbers[i] + 2",
+      "for": "        numbers[i] = numbers[i] * 2",
+      "why": "الزيادة بـ 2 مش مضاعفة؛ المفروض نضرب في 2."
+    },
+    {
+      "code": "new_list = [x * 2 for x in numbers]",
+      "for": "        numbers[i] = numbers[i] * 2",
+      "why": "ده بيعمل قائمة جديدة ومش بيعدّل numbers الأصلية، فالقائمة برة مش هتتغير."
+    }
+  ],
+  "hints": [
+    "عدّل عناصر numbers نفسها مش قائمة جديدة.",
+    "استخدم range(len(numbers)) عشان توصل للعنصر بـ i وتغيّره.",
+    "غيّر كل عنصر لضعفه جوه اللفة، وبعدين استدعي الدالة على values واطبعها."
+  ],
+  "expect": "[2, 4, 6]\n",
+  "tests": "check = [5, 10]\ndouble_all(check)\nassert check == [10, 20]",
+  "scramble": [
+    7,
+    1,
+    5,
+    2,
+    4,
+    3,
+    6,
+    0
+  ]
+}

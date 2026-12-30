@@ -1,0 +1,54 @@
+{
+  "id": "l4-divide-power",
+  "level": "L4",
+  "lesson": "divide-and-conquer",
+  "title": "أُس سريع بـ divide and conquer",
+  "prompt": "دالة power(base, exp) بتحسب base أس exp بالـ divide and conquer: لو الأس زوجي اقسمه نصين، ولو فردي افصل ضربة base.",
+  "solution": [
+    "def power(base, exp):",
+    "    if exp == 0:",
+    "        return 1",
+    "    half = power(base, exp // 2)",
+    "    if exp % 2 == 0:",
+    "        return half * half",
+    "    return half * half * base",
+    "print(power(2, 10))"
+  ],
+  "distractors": [
+    {
+      "code": "return 0",
+      "for": "        return 1",
+      "why": "أي رقم أس 0 يساوي 1 مش 0، والمضاعفة بعد كده هتبقى صفر."
+    },
+    {
+      "code": "half = power(base, exp - 1)",
+      "for": "    half = power(base, exp // 2)",
+      "why": "طرح 1 من الأس مش بيمثل قسمة المشكلة نصين، والنتيجة نفسها هتبقى غلط."
+    },
+    {
+      "code": "if exp % 2 == 1:",
+      "for": "    if exp % 2 == 0:",
+      "why": "الشرط ده بيتحقق لو الأس فردي، لكن الفرع اللي تحته بيرجع half * half من غير ضرب في base."
+    }
+  ],
+  "hints": [
+    "الحالة الأساسية هي exp = 0 والنتيجة 1.",
+    "احسب base أس نصف exp مرة واحدة وخزّنها في half.",
+    "لو الأس زوجي الناتج half × half، ولو فردي زوّد × base."
+  ],
+  "expect": "1024\n",
+  "tests": "assert power(3, 0) == 1\nassert power(3, 5) == 243",
+  "scramble": [
+    4,
+    1,
+    2,
+    3,
+    5,
+    0,
+    6,
+    10,
+    8,
+    7,
+    9
+  ]
+}

@@ -2,7 +2,7 @@
 title: "Topological Sort"
 level: "L4"
 weight: 18
-date: 2026-12-09
+date: 2026-12-30
 tags: ["algorithms", "graphs"]
 description: "ترتيب المهام اللي بتعتمد على بعض. لو فيه دايرة، مفيش ترتيب ممكن. خوارزميتين: Kahn وDFS."
 reviewed: false
@@ -248,6 +248,8 @@ print(can_finish(2, [(1, 0), (0, 1)]))
 | DFS | O(n + m) | O(n) |
 
 `n` = عدد العقد، `m` = عدد الأضلاع. كل عقدة بتتزار مرة، وكل ضلع مرة.
+
+{{< parsons name="l4-topological-kahn" />}}
 
 ## تمارين
 

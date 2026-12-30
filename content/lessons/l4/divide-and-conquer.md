@@ -2,7 +2,7 @@
 title: "Divide and Conquer"
 level: "L4"
 weight: 9
-date: 2026-12-09
+date: 2026-12-30
 tags: ["algorithms"]
 description: "قسّم المسألة لنصين، حل كل نص، وادمج. الفكرة دي ورا Merge Sort والبحث الثنائي وFast Exponentiation."
 reviewed: false
@@ -249,6 +249,8 @@ print(count_inversions([5, 4, 3, 2, 1]))
 | Max Subarray | 2T(n/2) + O(n) | O(n log n) |
 | Strassen | 7T(n/2) + O(n²) | O(n^2.81) |
 | Karatsuba | 3T(n/2) + O(n) | O(n^1.58) |
+
+{{< parsons name="l4-divide-power" />}}
 
 ## تمارين
 
