@@ -14,7 +14,7 @@
 | المرحلة 0: 0.4 فحوصات ومراجعة | خلص | `dbbd760` | `--fast` و`--stage built` عدّوا؛ `docs/review-needed.md` اتحدث |
 | الميزة 1: شاشة تنفيذ الكود (trace) | خلص | `6355384` | `tools/trace.py` + shortcode + 13 مثال؛ CI نجح |
 | الميزة 3: Parsons problems | خلص | `b36e190` | 30 تمرين (15 L1 + 15 L4) في 24 درس؛ CI نجح |
-| الميزة 6: المراجعة المتباعدة | خلص | commit الميزة 6 | `/review/` + 503 بطاقة + Leitner 5 صناديق؛ CI نجح |
+| الميزة 6: المراجعة المتباعدة | خلص | `879ae9f` | `/review/` + 503 بطاقة + Leitner 5 صناديق؛ CI نجح |
 | الميزة 10: مترجم رسائل الخطأ | لسه | — | `/errors/` + 30 خطأ + بحث Traceback |
 | الميزة 7: مثال محلول ثم ناقص ثم فاضي | لسه | — | shortcode `fade` + 10 دروس |
 | الميزة 8: شرح بالتفاعل | لسه | — | 6 محاكيات JS مستقلة |
@@ -125,5 +125,5 @@
   - `python -X utf8 tools\audit.py --full`: `total problems: 0` (56 استثناء كلهم بسبب مكتوب؛ python stage 350.0s، total 465.6s).
   - `python -X utf8 tools\check_lessons.py`: `OK: 99 lessons clean`؛ `check_manifest.py`: `total yaml 99`؛ `check_code_comments.py`: `comment findings: 0`؛ `check_chars.py`: `unexpected symbol hits: 0` و`persian hits: 0`؛ `check_links.py`: `html pages: 186` و`total unique broken: 0` و`total unique missing base: 0`.
 - **نتيجة audit:** 0 مشاكل في `--fast` و`--stage built` و`--full`. الميزانية: HTML صفحة `/review/` 6.8 كيلوبايت gzip، إجمالي JS الصفحة 8.3 كيلوبايت gzip (main + progress + review + site) تحت حد 25 كيلوبايت للصفحات التفاعلية، CSS كله 14.2 كيلوبايت gzip تحت حد 20، وملف `cards.min.*.json` المنشور 142797 بايت خام / 28061 بايت gzip. الرئيسية فضلت 5.1 كيلوبايت JS gzip و8.0 HTML gzip.
-- **الـ commit والـ CI:** `commit الميزة 6` — الـ CI لسه شغال، والنتيجة هتتسجل في commit التوثيق اللي بعده.
+- **الـ commit والـ CI:** `879ae9f` (14 ملف، 6810 إضافة، 3 حذف). الـ CI run `52871277876` خلص بنجاح (build في 5د 2ث + deploy في 10ث): مراحل `check_lessons` و`check_manifest` و`check_code_comments` و`check_chars` و`audit --stage static` عدّوا، والـ build طلع 207 صفحة، و`audit --stage built` طبع `review page checked: 503 cards, keyboard at 360px and 1280px` و`total problems: 0`. الموقع الحي بعد النشر اتأكد منه: `https://black0x80.github.io/from-zero-to-code/review/` بيرجع 200 وفيه `data-review-app` و`<noscript>` وسكربت `review`، وملف البطاقات المنشور فيه `total 503, glossary 43, quiz 460, lessons 92`.
 - **اللي ماتجربش:** قارئ شاشة حقيقي (NVDA/JAWS) لتجربة المراجعة والـ focus وaria-live؛ متصفحات غير Chromium؛ موبايل حقيقي أو لمس؛ مراجعة بشرية لصياغة الـ 503 بطاقة (نص الإجابات والشرح جاي من المحتوى الموجود) ولجدوى فواصل Leitner `[1,2,4,8,16]`؛ اختبار تغيّر اليوم (منتصف الليل) والصفحة مفتوحة؛ امتلاء حصة `localStorage` (المقفول اتجرب بمحاكاة)؛ مزامنة بين أجهزة/حسابات (مش موجودة بالتصميم).
