@@ -376,6 +376,37 @@ def check_review():
         fail("review", "hugo.toml nav does not link to /review/")
 
 
+def check_fade():
+    path = ROOT / "tools" / "fade.py"
+    if not path.exists():
+        fail("fade", "tools/fade.py is missing")
+        return
+    spec = importlib.util.spec_from_file_location("fade_tools", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    for error in module.check_all():
+        fail("fade", error)
+    shortcode_path = ROOT / "layouts" / "_shortcodes" / "fade.html"
+    if not shortcode_path.exists():
+        fail("fade", "layouts/_shortcodes/fade.html is missing")
+        return
+    shortcode = shortcode_path.read_text(encoding="utf-8")
+    for marker in ("data-fade", "data-fade-stage", "data-fade-reveal", "data-fade-status", "<noscript>"):
+        if marker not in shortcode:
+            fail("fade", f"layouts/_shortcodes/fade.html is missing {marker}")
+    scripts = (ROOT / "layouts" / "_partials" / "site-scripts.html").read_text(encoding="utf-8")
+    if "js/fade.js" not in scripts:
+        fail("fade", "layouts/_partials/site-scripts.html does not load js/fade.js")
+    js_path = ROOT / "assets" / "js" / "fade.js"
+    if not js_path.exists():
+        fail("fade", "assets/js/fade.js is missing")
+    else:
+        js = js_path.read_text(encoding="utf-8")
+        for marker in ("data-fade-reveal", "data-fade-hidden", "hidden = true", "focus()"):
+            if marker not in js:
+                fail("fade", f"assets/js/fade.js is missing {marker}")
+
+
 def check_errors():
     path = ROOT / "tools" / "errors.py"
     if not path.exists():
@@ -943,6 +974,237 @@ def check_parsons_pages():
     print(
         f"parsons pages checked: {len(pages)} pages, {shells_checked} exercises, "
         "keyboard at 360px and 1280px, localStorage result, fallback without javascript"
+    )
+
+
+def check_fade_pages():
+    if not PUBLIC.exists():
+        fail("fade-ui", "public/ is missing, run hugo --minify first")
+        return
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        fail("fade-ui", "playwright is not installed: python -m pip install playwright && python -m playwright install chromium")
+        return
+    pages = []
+    for file in sorted(PUBLIC.rglob("*.html")):
+        if b"data-fade-id=" in file.read_bytes():
+            pages.append(file)
+    if not pages:
+        fail("fade-ui", "no rendered page contains a fade example")
+        return
+    expected = len(list((ROOT / "data" / "fade").glob("*.json")))
+    handler = functools.partial(BaseHandler, directory=str(PUBLIC))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    def page_url(file):
+        relative = file.relative_to(PUBLIC).as_posix()
+        if relative.endswith("index.html"):
+            relative = relative[: -len("index.html")]
+        return f"http://127.0.0.1:{port}{BASE}/{relative}"
+
+    def overflow_of(page):
+        return page.evaluate(
+            "() => ({ width: document.documentElement.clientWidth,"
+            " scroll: document.documentElement.scrollWidth })"
+        )
+
+    def hidden_steps(stage):
+        return stage.eval_on_selector_all(
+            "[data-fade-step]", "nodes => nodes.filter(node => node.hidden).length"
+        )
+
+    shells_checked = 0
+    try:
+        with sync_playwright() as driver:
+            browser = driver.chromium.launch()
+            context = browser.new_context(viewport={"width": 360, "height": 800})
+            page = context.new_page()
+            errors = []
+            page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            for file in pages:
+                relative = file.relative_to(PUBLIC).as_posix()
+                errors.clear()
+                try:
+                    page.goto(page_url(file), wait_until="load")
+                    page.wait_for_selector("[data-fade-reveal]:not([hidden])", timeout=8000)
+                except Exception as error:
+                    fail("fade-ui", f"{relative}: fade controls never appeared ({type(error).__name__})")
+                    continue
+                for shell in page.query_selector_all("[data-fade]"):
+                    title = shell.eval_on_selector(".fade__title", "node => node.textContent.trim()")
+                    stages = shell.query_selector_all("[data-fade-stage]")
+                    if len(stages) != 3:
+                        fail("fade-ui", f"{relative} [{title}]: expected 3 stages, found {len(stages)}")
+                        continue
+                    expected_classes = ("fade__stage--worked", "fade__stage--partial", "fade__stage--blank")
+                    classes = [stage.evaluate("node => node.className") for stage in stages]
+                    if any(name not in classes[index] for index, name in enumerate(expected_classes)):
+                        fail("fade-ui", f"{relative} [{title}]: stage order is wrong ({classes})")
+                    worked = stages[0]
+                    worked_steps = worked.query_selector_all("[data-fade-step]")
+                    if len(worked_steps) < 3:
+                        fail("fade-ui", f"{relative} [{title}]: worked stage has {len(worked_steps)} steps")
+                    elif not all(step.is_visible() for step in worked_steps):
+                        fail("fade-ui", f"{relative} [{title}]: worked stage hides a step")
+                    if worked.query_selector("[data-fade-reveal]"):
+                        fail("fade-ui", f"{relative} [{title}]: worked stage has a reveal button")
+                    for stage_index in (1, 2):
+                        stage = stages[stage_index]
+                        hidden_count = int(stage.get_attribute("data-fade-hidden") or "0")
+                        steps = stage.query_selector_all("[data-fade-step]")
+                        if hidden_count < 1 or hidden_count > len(steps):
+                            fail("fade-ui", f"{relative} [{title}]: stage {stage_index + 1} has invalid hidden count {hidden_count}")
+                            continue
+                        initial_hidden = hidden_steps(stage)
+                        if initial_hidden != hidden_count:
+                            fail("fade-ui", f"{relative} [{title}]: stage {stage_index + 1} starts with {initial_hidden} hidden steps, expected {hidden_count}")
+                            continue
+                        button = stage.query_selector("[data-fade-reveal]")
+                        status = stage.query_selector("[data-fade-status]")
+                        heading = stage.query_selector(".fade__stage-title")
+                        if not button or not button.is_visible():
+                            fail("fade-ui", f"{relative} [{title}]: stage {stage_index + 1} reveal button hidden")
+                            continue
+                        if (button.text_content() or "").strip() != "اكشف خطوة":
+                            fail("fade-ui", f"{relative} [{title}]: stage {stage_index + 1} button label is {(button.text_content() or '').strip()!r}")
+                        if not heading or not heading.get_attribute("id"):
+                            fail("fade-ui", f"{relative} [{title}]: stage {stage_index + 1} has no heading id")
+                        elif button.get_attribute("aria-describedby") != heading.get_attribute("id"):
+                            fail("fade-ui", f"{relative} [{title}]: stage {stage_index + 1} button is not described by its heading")
+                        if not status or status.get_attribute("role") != "status" or status.get_attribute("aria-live") != "polite":
+                            fail("fade-ui", f"{relative} [{title}]: stage {stage_index + 1} status live region missing")
+                            continue
+                        if (status.text_content() or "").strip():
+                            fail("fade-ui", f"{relative} [{title}]: stage {stage_index + 1} status is not empty at start")
+                        key = "Enter" if stage_index == 1 else "Space"
+                        button.focus()
+                        first_hidden = len(steps) - hidden_count
+                        for revealed in range(hidden_count):
+                            before = hidden_steps(stage)
+                            page.keyboard.press(key)
+                            page.wait_for_timeout(30)
+                            after = hidden_steps(stage)
+                            if after != before - 1:
+                                fail("fade-ui", f"{relative} [{title}]: stage {stage_index + 1} {key} did not reveal exactly one step")
+                                break
+                            step = steps[first_hidden + revealed]
+                            if not step.is_visible():
+                                fail("fade-ui", f"{relative} [{title}]: stage {stage_index + 1} revealed step is not visible")
+                            step_text = (step.text_content() or "").strip()
+                            status_text = (status.text_content() or "").strip()
+                            if step_text not in status_text:
+                                fail("fade-ui", f"{relative} [{title}]: stage {stage_index + 1} status did not announce the revealed step")
+                        if hidden_steps(stage) != 0:
+                            fail("fade-ui", f"{relative} [{title}]: stage {stage_index + 1} still hides steps after revealing all")
+                        if button.is_visible():
+                            fail("fade-ui", f"{relative} [{title}]: stage {stage_index + 1} button stayed visible after the last step")
+                        if not button.evaluate("node => node.disabled"):
+                            fail("fade-ui", f"{relative} [{title}]: stage {stage_index + 1} button is not disabled after the last step")
+                        last_step = steps[-1]
+                        if not last_step.evaluate("node => document.activeElement === node"):
+                            fail("fade-ui", f"{relative} [{title}]: stage {stage_index + 1} focus did not move to the last step")
+                        if (last_step.text_content() or "").strip() not in (status.text_content() or ""):
+                            fail("fade-ui", f"{relative} [{title}]: stage {stage_index + 1} final status does not mention the last step")
+                    shells_checked += 1
+                info = overflow_of(page)
+                if info["scroll"] > info["width"] + 1:
+                    fail("fade-ui", f"{relative}: scrollWidth {info['scroll']} > {info['width']} at 360px")
+                if errors:
+                    fail("fade-ui", f"{relative}: console errors at 360px: {'; '.join(errors[:3])}")
+            if shells_checked != expected:
+                fail("fade-ui", f"expected {expected} fade examples, checked {shells_checked}")
+            context.close()
+
+            wide = browser.new_context(viewport={"width": 1280, "height": 900})
+            page = wide.new_page()
+            errors = []
+            page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            wide_shells = 0
+            for file in pages:
+                relative = file.relative_to(PUBLIC).as_posix()
+                errors.clear()
+                try:
+                    page.goto(page_url(file), wait_until="load")
+                    page.wait_for_selector("[data-fade-reveal]:not([hidden])", timeout=8000)
+                except Exception as error:
+                    fail("fade-ui", f"{relative}: fade controls never appeared at 1280px ({type(error).__name__})")
+                    continue
+                for shell in page.query_selector_all("[data-fade]"):
+                    wide_shells += 1
+                    stages = shell.query_selector_all("[data-fade-stage]")
+                    if len(stages) != 3:
+                        fail("fade-ui", f"{relative}: expected 3 stages at 1280px, found {len(stages)}")
+                        continue
+                    stage = stages[1]
+                    button = stage.query_selector("[data-fade-reveal]")
+                    if not button or not button.is_visible():
+                        fail("fade-ui", f"{relative}: partial reveal button hidden at 1280px")
+                        continue
+                    before = hidden_steps(stage)
+                    button.click()
+                    page.wait_for_timeout(30)
+                    if hidden_steps(stage) != before - 1:
+                        fail("fade-ui", f"{relative}: click did not reveal one step at 1280px")
+                info = overflow_of(page)
+                if info["scroll"] > info["width"] + 1:
+                    fail("fade-ui", f"{relative}: scrollWidth {info['scroll']} > {info['width']} at 1280px")
+                if errors:
+                    fail("fade-ui", f"{relative}: console errors at 1280px: {'; '.join(errors[:3])}")
+            if wide_shells != expected:
+                fail("fade-ui", f"expected {expected} fade examples at 1280px, checked {wide_shells}")
+            wide.close()
+
+            plain = browser.new_context(viewport={"width": 360, "height": 800}, java_script_enabled=False)
+            page = plain.new_page()
+            plain_shells = 0
+            for file in pages:
+                relative = file.relative_to(PUBLIC).as_posix()
+                page.goto(page_url(file), wait_until="load")
+                shells = page.query_selector_all("[data-fade]")
+                if not shells:
+                    fail("fade-ui", f"{relative}: no fade example without javascript")
+                    continue
+                for shell in shells:
+                    plain_shells += 1
+                    stages = shell.query_selector_all("[data-fade-stage]")
+                    if len(stages) != 3:
+                        fail("fade-ui", f"{relative}: expected 3 stages without javascript, found {len(stages)}")
+                        continue
+                    for stage in stages:
+                        steps = stage.query_selector_all("[data-fade-step]")
+                        if len(steps) < 3:
+                            fail("fade-ui", f"{relative}: fewer than 3 steps without javascript")
+                        if hidden_steps(stage) != 0:
+                            fail("fade-ui", f"{relative}: steps hidden without javascript")
+                        if not all(step.is_visible() for step in steps):
+                            fail("fade-ui", f"{relative}: step not visible without javascript")
+                        button = stage.query_selector("[data-fade-reveal]")
+                        if button and button.is_visible():
+                            fail("fade-ui", f"{relative}: reveal button visible without javascript")
+                    nojs = shell.query_selector(".fade__nojs")
+                    if not nojs or not nojs.is_visible():
+                        fail("fade-ui", f"{relative}: no-javascript note missing")
+                    elif not (nojs.text_content() or "").strip():
+                        fail("fade-ui", f"{relative}: no-javascript note is empty")
+                info = overflow_of(page)
+                if info["scroll"] > info["width"] + 1:
+                    fail("fade-ui", f"{relative}: scrollWidth {info['scroll']} > {info['width']} without javascript")
+            if plain_shells != expected:
+                fail("fade-ui", f"expected {expected} fade examples without javascript, checked {plain_shells}")
+            plain.close()
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+    print(
+        f"fade pages checked: {len(pages)} pages, {shells_checked} examples, "
+        "keyboard reveal at 360px and 1280px, fallback without javascript"
     )
 
 
@@ -1530,7 +1792,7 @@ def check_asset_budget():
             elif target.suffix == ".js":
                 js.add(target)
         relative = page.relative_to(PUBLIC).as_posix()
-        heavy = 'data-game=' in html or "data-python-engine" in html or "data-parsons" in html or "data-review-app" in html or "data-errors-app" in html
+        heavy = 'data-game=' in html or "data-python-engine" in html or "data-parsons" in html or "data-fade" in html or "data-review-app" in html or "data-errors-app" in html
         js_limit = BUDGET_JS_INTERACTIVE if heavy else BUDGET_JS_PAGE
         js_size = sum(gzip_kb(path) for path in js)
         css_size = sum(gzip_kb(path) for path in css)
@@ -1581,6 +1843,8 @@ def main():
             check_traces()
         with Stage("parsons"):
             check_parsons()
+        with Stage("fade"):
+            check_fade()
         with Stage("review"):
             check_review()
         with Stage("errors"):
@@ -1599,6 +1863,8 @@ def main():
             check_trace_pages()
         with Stage("parsons-ui"):
             check_parsons_pages()
+        with Stage("fade-ui"):
+            check_fade_pages()
         with Stage("review-ui"):
             check_review_pages()
         with Stage("errors-ui"):

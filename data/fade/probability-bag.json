@@ -1,0 +1,55 @@
+{
+  "id": "probability-bag",
+  "lesson": "l2/probability",
+  "title": "احتمال سحب كورة حمراء",
+  "intro": "نفس القانون: الاحتمال = عدد الحالات المناسبة ÷ عدد كل الحالات. الأرقام هي اللي بتتغير.",
+  "stages": [
+    {
+      "kind": "worked",
+      "hidden": 0,
+      "problem": "كيس فيه 3 كور حمراء و5 كور زرقاء. سحبنا كورة بشكل عشوائي. إيه احتمال إنها تبقى حمراء؟",
+      "steps": [
+        "عدد كل الكور: 3 + 5 = 8.",
+        "عدد الكور الحمراء: 3، يبقى P(حمراء) = 3/8.",
+        "واحتمال الزرقاء P(زرقاء) = 5/8، والمجموع 3/8 + 5/8 = 1."
+      ],
+      "key": [
+        "3 + 5 = 8",
+        "3/8",
+        "5/8"
+      ]
+    },
+    {
+      "kind": "partial",
+      "hidden": 2,
+      "problem": "كيس فيه 4 كور حمراء و6 كور زرقاء. كمّل حساب احتمال الحمراء.",
+      "steps": [
+        "عدد كل الكور: 4 + 6 = 10.",
+        "P(حمراء) = 4/10، وبالاختصار 2/5.",
+        "P(زرقاء) = 6/10، وبالاختصار 3/5، والمجموع 2/5 + 3/5 = 1."
+      ],
+      "key": [
+        "4 + 6 = 10",
+        "4/10",
+        "2/5",
+        "3/5"
+      ]
+    },
+    {
+      "kind": "blank",
+      "hidden": 3,
+      "problem": "كيس فيه 2 كور حمراء و9 كور زرقاء. احسب احتمال الحمراء واحتمال الزرقاء.",
+      "steps": [
+        "عدد كل الكور: 2 + 9 = 11.",
+        "P(حمراء) = 2/11.",
+        "P(زرقاء) = 9/11، والمجموع 2/11 + 9/11 = 11/11 = 1."
+      ],
+      "key": [
+        "2 + 9 = 11",
+        "2/11",
+        "9/11"
+      ]
+    }
+  ],
+  "verify": "def same(left_num, left_den, right_num, right_den):\n    return left_num * right_den == right_num * left_den\n\ndef plus_one(left_num, left_den, right_num, right_den):\n    return same(left_num * right_den + right_num * left_den, left_den * right_den, 1, 1)\n\nassert same(3, 3 + 5, 3, 8)\nassert same(5, 3 + 5, 5, 8)\nassert plus_one(3, 8, 5, 8)\nassert same(4, 4 + 6, 2, 5)\nassert same(6, 4 + 6, 3, 5)\nassert plus_one(2, 5, 3, 5)\nassert same(2, 2 + 9, 2, 11)\nassert same(9, 2 + 9, 9, 11)\nassert plus_one(2, 11, 9, 11)"
+}

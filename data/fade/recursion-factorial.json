@@ -1,0 +1,55 @@
+{
+  "id": "recursion-factorial",
+  "lesson": "l1/recursion",
+  "title": "factorial بالاستدعاء الذاتي خطوة بخطوة",
+  "intro": "نفس الدالة بتنادي نفسها لحد الأساس، والأرقام بتتغير في كل مرة.",
+  "stages": [
+    {
+      "kind": "worked",
+      "hidden": 0,
+      "problem": "احسب 4! بالاستدعاء الذاتي: fact(n) = n × fact(n-1) وfact(1) = 1.",
+      "steps": [
+        "الأساس: fact(1) = 1.",
+        "fact(2) = 2 × fact(1) = 2 × 1 = 2.",
+        "fact(3) = 3 × fact(2) = 3 × 2 = 6.",
+        "fact(4) = 4 × fact(3) = 4 × 6 = 24."
+      ],
+      "key": [
+        "fact(1) = 1",
+        "4 × 6 = 24"
+      ]
+    },
+    {
+      "kind": "partial",
+      "hidden": 2,
+      "problem": "احسب 5! بنفس الطريقة. كمّل آخر خطوتين.",
+      "steps": [
+        "fact(1) = 1.",
+        "fact(2) = 2 × fact(1) = 2 × 1 = 2.",
+        "fact(3) = 3 × fact(2) = 3 × 2 = 6.",
+        "fact(4) = 4 × fact(3) = 4 × 6 = 24.",
+        "fact(5) = 5 × fact(4) = 5 × 24 = 120."
+      ],
+      "key": [
+        "5 × 24 = 120"
+      ]
+    },
+    {
+      "kind": "blank",
+      "hidden": 6,
+      "problem": "احسب 6! بنفس الطريقة من غير أي خطوة جاهزة.",
+      "steps": [
+        "fact(1) = 1.",
+        "fact(2) = 2 × fact(1) = 2 × 1 = 2.",
+        "fact(3) = 3 × fact(2) = 3 × 2 = 6.",
+        "fact(4) = 4 × fact(3) = 4 × 6 = 24.",
+        "fact(5) = 5 × fact(4) = 5 × 24 = 120.",
+        "fact(6) = 6 × fact(5) = 6 × 120 = 720."
+      ],
+      "key": [
+        "6 × 120 = 720"
+      ]
+    }
+  ],
+  "verify": "def fact(n):\n    if n <= 1:\n        return 1\n    return n * fact(n - 1)\n\nassert fact(1) == 1\nassert fact(2) == 2 and 2 * 1 == 2\nassert fact(3) == 6 and 3 * 2 == 6\nassert fact(4) == 24 and 4 * 6 == 24\nassert fact(5) == 120 and 5 * 24 == 120\nassert fact(6) == 720 and 6 * 120 == 720"
+}

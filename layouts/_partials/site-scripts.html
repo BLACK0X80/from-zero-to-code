@@ -26,6 +26,10 @@
   {{- $parsons := resources.Get "js/parsons.js" | js.Build (dict "minify" true) | fingerprint -}}
 <script src="{{ $parsons.RelPermalink }}" integrity="{{ $parsons.Data.Integrity }}" defer></script>
 {{- end -}}
+{{- if and .Content (in .Content "data-fade") -}}
+  {{- $fade := resources.Get "js/fade.js" | js.Build (dict "minify" true) | fingerprint -}}
+<script src="{{ $fade.RelPermalink }}" integrity="{{ $fade.Data.Integrity }}" defer></script>
+{{- end -}}
 {{- if eq .Layout "review" -}}
   {{- $review := resources.Get "js/review.js" | js.Build (dict "minify" true) | fingerprint -}}
 <script src="{{ $review.RelPermalink }}" integrity="{{ $review.Data.Integrity }}" defer></script>

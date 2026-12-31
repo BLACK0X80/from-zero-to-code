@@ -1,0 +1,50 @@
+{{- $name := .Get "name" -}}
+{{- if $name -}}
+{{- $path := printf "data/fade/%s.json" $name -}}
+{{- $raw := os.ReadFile $path -}}
+{{- if not $raw -}}{{ errorf "fade shortcode: missing %s" $path }}{{ end -}}
+{{- $data := $raw | transform.Unmarshal -}}
+{{- $stageLabels := dict
+  "worked" (i18n "fadeStageWorked")
+  "partial" (i18n "fadeStagePartial")
+  "blank" (i18n "fadeStageBlank")
+-}}
+{{- $labels := dict
+  "status" (i18n "fadeStatusStep")
+-}}
+<section class="fade" data-fade data-fade-id="{{ $data.id }}" data-labels="{{ $labels | jsonify }}">
+  <header class="fade__head">
+    <p class="fade__title">{{ $data.title }}</p>
+    {{- with $data.intro }}
+    <p class="fade__intro">{{ . }}</p>
+    {{- end }}
+  </header>
+  <div class="fade__stages">
+    {{- range $index, $stage := $data.stages }}
+    {{- $kind := index $stage "kind" -}}
+    {{- $hidden := int (index $stage "hidden") -}}
+    {{- $headingId := printf "fade-%s-%d" $data.id $index -}}
+    <section class="fade__stage fade__stage--{{ $kind }}" data-fade-stage data-fade-hidden="{{ $hidden }}" aria-labelledby="{{ $headingId }}">
+      <p class="fade__stage-title" id="{{ $headingId }}">
+        <span class="fade__badge">{{ index $stageLabels $kind }}</span>
+        <span class="fade__stage-num">{{ printf (i18n "fadeStageLabel") (add $index 1) }}</span>
+      </p>
+      <p class="fade__problem">{{ $stage.problem }}</p>
+      <ol class="fade__steps">
+        {{- range $stage.steps }}
+        <li class="fade__step" data-fade-step>{{ . }}</li>
+        {{- end }}
+      </ol>
+      {{- if gt $hidden 0 }}
+      <button type="button" class="btn btn--small fade__reveal" data-fade-reveal aria-describedby="{{ $headingId }}" hidden>{{ i18n "fadeReveal" }}</button>
+      <p class="sr-only" data-fade-status role="status" aria-live="polite" aria-atomic="true"></p>
+      {{- end }}
+    </section>
+    {{- end }}
+  </div>
+  <noscript><p class="fade__nojs">{{ i18n "fadeNoJs" }}</p></noscript>
+  {{- with .Inner -}}{{ . | markdownify }}{{- end -}}
+</section>
+{{- else -}}
+{{- errorf "fade shortcode needs a name" -}}
+{{- end -}}

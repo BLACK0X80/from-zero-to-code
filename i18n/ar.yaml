@@ -811,3 +811,17 @@
   translation: "صح! ده فعلًا سبب الخطأ."
 - id: errorsJsWrong
   translation: "مش صح. جرّب تاني."
+- id: fadeStageWorked
+  translation: "محلول"
+- id: fadeStagePartial
+  translation: "ناقص"
+- id: fadeStageBlank
+  translation: "فاضي"
+- id: fadeStageLabel
+  translation: "مرحلة %d"
+- id: fadeReveal
+  translation: "اكشف خطوة"
+- id: fadeNoJs
+  translation: "الأزرار اللي بتكشف الخطوات محتاجة JavaScript. من غيرها الخطوات كلها ظاهرة تحت، وتقدر تقراها بالترتيب."
+- id: fadeStatusStep
+  translation: "ظهرت خطوة: %s"

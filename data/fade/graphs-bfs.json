@@ -1,0 +1,62 @@
+{
+  "id": "graphs-bfs",
+  "lesson": "l2/graph-theory",
+  "title": "BFS: أقصر مسافة من نقطة البداية",
+  "intro": "نفس فكرة الـ BFS على رسوم بيانية بأحجام مختلفة: بنزور الجيران مستوى مستوى.",
+  "stages": [
+    {
+      "kind": "worked",
+      "hidden": 0,
+      "problem": "الرسم فيه أضلاع A-B و A-C و B-D و C-D و D-E. ابدأ BFS من A واحسب المسافة لكل عقدة.",
+      "steps": [
+        "المسافة من A لنفسها: A: 0.",
+        "جيران A المباشرين: B: 1 و C: 1.",
+        "من B و C نوصل لـ D: 2.",
+        "من D نوصل لـ E: 3، ومفيش عقد تانية."
+      ],
+      "key": [
+        "A: 0",
+        "B: 1",
+        "C: 1",
+        "D: 2",
+        "E: 3"
+      ]
+    },
+    {
+      "kind": "partial",
+      "hidden": 2,
+      "problem": "الرسم فيه أضلاع A-B و A-C و B-D و C-E و D-F و E-F. ابدأ BFS من A. كمّل المسافات الناقصة.",
+      "steps": [
+        "A: 0.",
+        "جيران A المباشرين: B: 1 و C: 1.",
+        "من B نوصل لـ D: 2، ومن C نوصل لـ E: 2.",
+        "من D و E نوصل لـ F: 3."
+      ],
+      "key": [
+        "D: 2",
+        "E: 2",
+        "F: 3"
+      ]
+    },
+    {
+      "kind": "blank",
+      "hidden": 4,
+      "problem": "الرسم فيه أضلاع A-B و A-C و A-D و B-E و C-F و E-G. ابدأ BFS من A وقول مسافة كل عقدة.",
+      "steps": [
+        "A: 0.",
+        "جيران A المباشرين: B: 1 و C: 1 و D: 1.",
+        "من B نوصل لـ E: 2، ومن C نوصل لـ F: 2.",
+        "من E نوصل لـ G: 3."
+      ],
+      "key": [
+        "A: 0",
+        "B: 1",
+        "D: 1",
+        "E: 2",
+        "F: 2",
+        "G: 3"
+      ]
+    }
+  ],
+  "verify": "def bfs_distance(edges, start):\n    graph = {}\n    for left, right in edges:\n        graph.setdefault(left, []).append(right)\n        graph.setdefault(right, []).append(left)\n    distance = {start: 0}\n    order = [start]\n    head = 0\n    while head < len(order):\n        node = order[head]\n        head += 1\n        for neighbor in graph.get(node, []):\n            if neighbor not in distance:\n                distance[neighbor] = distance[node] + 1\n                order.append(neighbor)\n    return distance\n\nfirst = bfs_distance([('A', 'B'), ('A', 'C'), ('B', 'D'), ('C', 'D'), ('D', 'E')], 'A')\nassert first == {'A': 0, 'B': 1, 'C': 1, 'D': 2, 'E': 3}\nsecond = bfs_distance([('A', 'B'), ('A', 'C'), ('B', 'D'), ('C', 'E'), ('D', 'F'), ('E', 'F')], 'A')\nassert second == {'A': 0, 'B': 1, 'C': 1, 'D': 2, 'E': 2, 'F': 3}\nthird = bfs_distance([('A', 'B'), ('A', 'C'), ('A', 'D'), ('B', 'E'), ('C', 'F'), ('E', 'G')], 'A')\nassert third == {'A': 0, 'B': 1, 'C': 1, 'D': 1, 'E': 2, 'F': 2, 'G': 3}"
+}
