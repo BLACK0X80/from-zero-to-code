@@ -16,7 +16,7 @@
 | الميزة 3: Parsons problems | خلص | `b36e190` | 30 تمرين (15 L1 + 15 L4) في 24 درس؛ CI نجح |
 | الميزة 6: المراجعة المتباعدة | خلص | `879ae9f` | `/review/` + 503 بطاقة + Leitner 5 صناديق؛ CI نجح |
 | الميزة 10: مترجم رسائل الخطأ | خلص | `ded2c53` | `/errors/` + 38 خطأ (16 نوع استثناء) + بحث Traceback؛ CI نجح |
-| الميزة 7: مثال محلول ثم ناقص ثم فاضي | خلص | commit الميزة 7 | shortcode `fade` + 10 أمثلة (30 مرحلة) في 10 دروس؛ CI لسه شغال |
+| الميزة 7: مثال محلول ثم ناقص ثم فاضي | خلص | `a3ccc60` | shortcode `fade` + 10 أمثلة (30 مرحلة) في 10 دروس؛ CI نجح |
 | الميزة 8: شرح بالتفاعل | لسه | — | 6 محاكيات JS مستقلة |
 | الميزة 9: إيه اللي تحت الكود | لسه | — | `tools/disasm.py` + ذاكرة مبسطة |
 | الميزة 5: الكمبيوتر جوه الصندوق | لسه | — | على دفعات؛ بوابات، جامع، ALU، ذاكرة، كمبيوتر صغير |
@@ -158,5 +158,5 @@
   - `python -X utf8 tools\check_lessons.py`: `OK: 99 lessons clean`؛ `check_manifest.py`: `total yaml 99`؛ `check_code_comments.py`: `comment findings: 0`؛ `check_chars.py`: `unexpected symbol hits: 0` و`persian hits: 0`؛ `check_links.py`: `html pages: 187` و`total unique broken: 0` و`total unique missing base: 0`.
   - Playwright ad-hoc بـ سكرين شوت 360 و1280 للمثال قبل/بعد الكشف وبدون JS: الشكل والشارة والزر والخطوات ظهرت صح.
 - **نتيجة audit:** 0 مشاكل في `--fast` و`--stage built` و`--full`. الميزانية: كل الدروس العشرة HTML بين 12.50 و19.50 كيلوبايت gzip (تحت 25)، CSS 15.12 كيلوبايت gzip (تحت 20)، JS بين 5.62 و14.79 كيلوبايت gzip (تحت حد 25 للصفحات الثقيلة)؛ `fade.js` لوحده 0.55 كيلوبايت gzip.
-- **الـ commit والـ CI:** `commit الميزة 7` — الـ CI لسه شغال، والنتيجة هتتسجل في commit التوثيق اللي بعده.
+- **الـ commit والـ CI:** `a3ccc60` (30 ملف، 1542 إضافة، 2 حذف). الـ CI run `52879872527` خلص بنجاح (build في 4د 57ث + deploy في 11ث، الإجمالي 5د 25ث): مراحل `check_lessons` و`check_manifest` و`check_code_comments` و`check_chars` عدّوا (`OK: 99 lessons clean`، `total yaml 99`، `comment findings: 0`، `unexpected symbol hits: 0`، `persian hits: 0`)، و`audit --stage static` طبع `checked 10 fade examples, 30 stages, 127 steps, 20 reveal stages, 77 checked values, verify scripts ran 10, used in 10 lessons` و`total problems: 0`، و`check_links` طبع `html pages: 187` و`total unique broken: 0` و`total unique missing base: 0`، و`audit --stage built` طبع `fade pages checked: 10 pages, 10 examples, keyboard reveal at 360px and 1280px, fallback without javascript` و`total problems: 0`. الموقع الحي بعد النشر اتأكد منه: الدروس العشرة كلها رجعت 200 وفيها `data-fade-id` الصح وسكربت `fade` و`<noscript>` وزر الكشف المخفي.
 - **اللي ماتجربش:** قارئ شاشة حقيقي (NVDA/JAWS) للكشف والإعلان؛ متصفحات غير Chromium؛ موبايل حقيقي؛ مراجعة بشرية لصياغة خطوات الـ 10 أمثلة وترتيب الصعوبة؛ تجربة الطباعة بالـ JS (الخطوات المخفية هتفضل مخفية والزر مخفي)؛ تجربة زر الكشف باللمس على موبايل حقيقي.
