@@ -15,7 +15,7 @@
 | الميزة 1: شاشة تنفيذ الكود (trace) | خلص | `6355384` | `tools/trace.py` + shortcode + 13 مثال؛ CI نجح |
 | الميزة 3: Parsons problems | خلص | `b36e190` | 30 تمرين (15 L1 + 15 L4) في 24 درس؛ CI نجح |
 | الميزة 6: المراجعة المتباعدة | خلص | `879ae9f` | `/review/` + 503 بطاقة + Leitner 5 صناديق؛ CI نجح |
-| الميزة 10: مترجم رسائل الخطأ | خلص | commit الميزة 10 | `/errors/` + 38 خطأ (16 نوع استثناء) + بحث Traceback؛ CI نجح |
+| الميزة 10: مترجم رسائل الخطأ | خلص | `ded2c53` | `/errors/` + 38 خطأ (16 نوع استثناء) + بحث Traceback؛ CI نجح |
 | الميزة 7: مثال محلول ثم ناقص ثم فاضي | لسه | — | shortcode `fade` + 10 دروس |
 | الميزة 8: شرح بالتفاعل | لسه | — | 6 محاكيات JS مستقلة |
 | الميزة 9: إيه اللي تحت الكود | لسه | — | `tools/disasm.py` + ذاكرة مبسطة |
@@ -142,5 +142,5 @@
   - `python -X utf8 tools\check_lessons.py`: `OK: 99 lessons clean`؛ `check_manifest.py`: `total yaml 99`؛ `check_code_comments.py`: `comment findings: 0`؛ `check_chars.py`: `unexpected symbol hits: 0` و`persian hits: 0`؛ `check_links.py`: `html pages: 187` و`total unique broken: 0` و`total unique missing base: 0`.
   - Playwright ad-hoc بـ سكرين شوت 360 و1280 للصفحة والبحث والكارت بعد الكويز: الصفحة والبحث بيطلعوا صح، واتصلح خطأ `printf` في عدد الأخطاء (`%!d(float64=38)` ← `38` بـ `int $data.count`).
 - **نتيجة audit:** 0 مشاكل في `--fast` و`--stage built` و`--full`. الميزانية: HTML صفحة `/errors/` 15.79 كيلوبايت gzip، إجمالي JS للصفحة 6.88 كيلوبايت gzip (main + progress + errors + site) تحت حد 25 كيلوبايت للصفحات التفاعلية، CSS كله 14.86 كيلوبايت gzip تحت حد 20؛ درس `read-error-messages` HTML 11.91 كيلوبايت gzip وJS 5.07 كيلوبايت.
-- **الـ commit والـ CI:** `commit الميزة 10` — الـ CI لسه شغال، والنتيجة هتتسجل في commit التوثيق اللي بعده.
+- **الـ commit والـ CI:** `ded2c53` (52 ملف، 2472 إضافة، 3 حذف). الـ CI run `52876544603` خلص بنجاح (build في 4د 48ث + deploy في 9ث، الإجمالي 5د 44ث): مراحل `check_lessons` و`check_manifest` و`check_code_comments` و`check_chars` و`audit --stage static` عدّوا على Python 3.14.4، و`errors.py --check` طبع `ok errors: same content (recorded on python 3.14.7, checked on 3.14.4)` و`checked 38 errors, messages match real output on python 3.14.4, fixes ran 38, quiz options 114`، والـ build طلع 209 صفحة، و`audit --stage built` طبع `errors page checked: 38 errors, keyboard traceback search, quiz feedback, no-javascript fallback` و`total problems: 0`. الموقع الحي بعد النشر اتأكد منه: `https://black0x80.github.io/from-zero-to-code/errors/` رجع 200 وفيه `data-errors-app` و`<noscript>` و38 كارت وسكربت `errors` وإصدار Python مكتوب.
 - **اللي ماتجربش:** قارئ شاشة حقيقي (NVDA/JAWS) للبحث والكروز والكويز؛ متصفحات غير Chromium؛ موبايل حقيقي؛ مراجعة بشرية لصياغة الـ 38 شرح والاختيارات وترتيب الصعوبة؛ تجربة البحث على Tracebacks حقيقية متنوعة من طلبة (المطابقة اتجربت على Tracebacks مصنوعة في الفحص)؛ اختبار تغيّر رسالة خطأ بين إصدارات بايثون غير 3.14.4/3.14.7.
