@@ -1,0 +1,15 @@
+{
+  "order": 35,
+  "id": "importerror-name",
+  "error": "ImportError",
+  "title": "اسم دالة مش موجودة في math",
+  "bad": "from math import sqr\nprint(sqr(16))",
+  "good": "from math import sqrt\nprint(sqrt(16))",
+  "explain": "الموديول math موجود، بس مفيش دالة جواه باسم sqr؛ الاسم الصح sqrt. الرسالة نفسها بتقترح الاسم القريب. صحّح الاسم في from math import sqrt.",
+  "options": [
+    "math مفيهوش دالة اسمها sqr؛ الصح sqrt",
+    "from math import لازم يكون في سطر لوحده",
+    "math.sqrt مش بتشتغل على 16"
+  ],
+  "answer": 0
+}

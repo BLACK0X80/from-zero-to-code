@@ -1,0 +1,15 @@
+{
+  "order": 34,
+  "id": "modulenotfound",
+  "error": "ModuleNotFoundError",
+  "title": "اسم موديول غلط",
+  "bad": "import maths\nprint(maths.sqrt(16))",
+  "good": "import math\nprint(math.sqrt(16))",
+  "explain": "مفيش موديول اسمه maths؛ الاسم الصح math. بايثون بيدور على الموديول باسمه بالظبط، فأي حرف زيادة في الاسم بيرمي ModuleNotFoundError. لو ده موديول تالت، اتأكد إنه متثبت.",
+  "options": [
+    "math مش متثبت في بايثون",
+    "maths اسم غلط؛ الموديول الصح اسمه math",
+    "import لازم يكون في أول الملف"
+  ],
+  "answer": 1
+}

@@ -30,6 +30,10 @@
   {{- $review := resources.Get "js/review.js" | js.Build (dict "minify" true) | fingerprint -}}
 <script src="{{ $review.RelPermalink }}" integrity="{{ $review.Data.Integrity }}" defer></script>
 {{- end -}}
+{{- if eq .Layout "errors" -}}
+  {{- $errors := resources.Get "js/errors.js" | js.Build (dict "minify" true) | fingerprint -}}
+<script src="{{ $errors.RelPermalink }}" integrity="{{ $errors.Data.Integrity }}" defer></script>
+{{- end -}}
 {{- $js := resources.Get "js/site.js" | js.Build (dict "minify" true) | fingerprint -}}
 <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
 {{- $progress := resources.Get "js/progress.js" | js.Build (dict "minify" true) | fingerprint -}}

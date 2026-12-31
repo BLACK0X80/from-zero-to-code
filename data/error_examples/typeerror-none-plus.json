@@ -1,0 +1,15 @@
+{
+  "order": 20,
+  "id": "typeerror-none-plus",
+  "error": "TypeError",
+  "title": "دالة من غير return",
+  "bad": "def double(x):\n    print(x * 2)\n\nresult = double(5)\nprint(result + 1)",
+  "good": "def double(x):\n    return x * 2\n\nresult = double(5)\nprint(result + 1)",
+  "explain": "الدالة double بتطبع بس مفيهاش return، فأي نداء ليها بيرجع None. لما جمعت result + 1 كنت بتجمع None مع رقم. الحل: استخدم return x * 2 بدل print.",
+  "options": [
+    "double مفيهاش return، فبترجع None",
+    "print مش بتشتغل جوه الدالة",
+    "الرقم 5 لازم يكون نص"
+  ],
+  "answer": 0
+}

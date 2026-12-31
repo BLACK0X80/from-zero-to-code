@@ -1,0 +1,15 @@
+{
+  "order": 28,
+  "id": "valueerror-unpack-few",
+  "error": "ValueError",
+  "title": "قيم أقل من المتغيرات",
+  "bad": "pair = (1, 2)\na, b, c = pair",
+  "good": "pair = (1, 2)\na, b = pair\nprint(a, b)",
+  "explain": "كتبت a, b, c = pair والمتغيرات 3، بس pair فيها قيمتين. بايثون مش هيلاقي قيمة تالتة يديها لـ c. عدد المتغيرات لازم يساوي عدد القيم: a, b = pair.",
+  "options": [
+    "pair فيها قيمتين والمتغيرات 3",
+    "pair لازم تكون ليستة مش tuple",
+    "عدد المتغيرات لازم يكون أكبر من القيم"
+  ],
+  "answer": 0
+}

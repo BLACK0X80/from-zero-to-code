@@ -1,0 +1,15 @@
+{
+  "order": 16,
+  "id": "typeerror-int-iter",
+  "error": "TypeError",
+  "title": "لف على رقم",
+  "bad": "for digit in 123:\n    print(digit)",
+  "good": "for digit in str(123):\n    print(digit)",
+  "explain": "اللف بـ for محتاج حاجة قابلة للفصل على عناصر: نص أو ليستة أو range. الرقم مش قابل لللف جواه، فلو عايز تلف على أرقامه حوّله لنص str(123) الأول، أو استخدم range().",
+  "options": [
+    "for مش بتشتغل على النصوص",
+    "الرقم مش حاجة تتلف عليها؛ حوّله لنص أو استخدم range",
+    "digit لازم يكون اسم أكبر من كده"
+  ],
+  "answer": 1
+}

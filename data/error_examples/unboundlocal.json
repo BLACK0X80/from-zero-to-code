@@ -1,0 +1,15 @@
+{
+  "order": 3,
+  "id": "unboundlocal",
+  "error": "UnboundLocalError",
+  "title": "متغير محلي اتقرا قبل ما ياخد قيمة",
+  "bad": "score = 10\n\ndef show():\n    print(score)\n    score = 5\n\nshow()",
+  "good": "score = 10\n\ndef show():\n    print(score)\n\nshow()",
+  "explain": "لما كتبت score = 5 جوه الدالة، بايثون اعتبر score متغير محلي من أول الدالة لآخرها. فسطر print(score) بيحاول يقرا متغير محلي لسه ماخدش قيمة. لو عايز تقرا المتغير اللي برة من غير ما تعدله، شيل سطر التعيين.",
+  "options": [
+    "score متعرّفش خالص في البرنامج",
+    "سطر score = 5 جوه الدالة خلّى score متغير محلي، فقراءته قبل التعيين غلط",
+    "الدالة show محتاجة return عشان print يشتغل"
+  ],
+  "answer": 1
+}

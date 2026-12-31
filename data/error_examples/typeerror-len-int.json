@@ -1,0 +1,15 @@
+{
+  "order": 13,
+  "id": "typeerror-len-int",
+  "error": "TypeError",
+  "title": "len على رقم",
+  "bad": "number = 12345\nprint(len(number))",
+  "good": "number = 12345\nprint(len(str(number)))",
+  "explain": "len() بتحسب عدد العناصر في حاجة عندها طول: نص أو ليستة أو tuple أو قاموس. الرقم مالوش طول، فلو عايز عدد أرقام الرقم حوّله لنص str(number) الأول.",
+  "options": [
+    "len بتشتغل على النصوص والليستات، والرقم مالوش طول؛ حوّله لنص الأول",
+    "الرقم 12345 كبير زيادة على len",
+    "len لازم تاخد قوسين مربعين"
+  ],
+  "answer": 0
+}

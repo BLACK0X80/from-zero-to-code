@@ -1,0 +1,15 @@
+{
+  "order": 19,
+  "id": "typeerror-none-subscript",
+  "error": "TypeError",
+  "title": "النتيجة None من sort",
+  "bad": "numbers = [3, 1, 2]\nnumbers = numbers.sort()\nprint(numbers[0])",
+  "good": "numbers = [3, 1, 2]\nnumbers.sort()\nprint(numbers[0])",
+  "explain": "sort() بترتب الليستة في مكانها وبترجع None، مش ليستة جديدة. لما كتبت numbers = numbers.sort()، المتغير numbers بقى None، ومتقدرش تجيب منه [0]. الحل: نادي numbers.sort() لوحدها من غير تعيين.",
+  "options": [
+    "الليستة فاضية بعد الترتيب",
+    "sort بترجع None، فالتعيين خلّى numbers = None",
+    "الفهرس 0 لازم يكون 1"
+  ],
+  "answer": 1
+}

@@ -1,0 +1,15 @@
+{
+  "order": 31,
+  "id": "attribute-list-push",
+  "error": "AttributeError",
+  "title": "push بدل append في ليستة",
+  "bad": "numbers = [1, 2]\nnumbers.push(3)",
+  "good": "numbers = [1, 2]\nnumbers.append(3)\nprint(numbers)",
+  "explain": "push موجودة في لغات تانية، لكن ليستة بايثون طريقة إضافة عنصر ليها اسمها append. بايثون بيقول إن list معندهاش push. استخدم numbers.append(3).",
+  "options": [
+    "الليستة في بايثون بتضيف بـ append مش push",
+    "الليستة لازم تكون فاضية قبل append",
+    "push محتاجة قوسين مربعين"
+  ],
+  "answer": 0
+}

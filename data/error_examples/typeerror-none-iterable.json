@@ -1,0 +1,15 @@
+{
+  "order": 21,
+  "id": "typeerror-none-iterable",
+  "error": "TypeError",
+  "title": "لف على نتيجة دالة مفيهاش return",
+  "bad": "def get_items():\n    items = [1, 2, 3]\n\nfor item in get_items():\n    print(item)",
+  "good": "def get_items():\n    items = [1, 2, 3]\n    return items\n\nfor item in get_items():\n    print(item)",
+  "explain": "الدالة get_items بتعمل الليستة items بس مفيهاش return، فبترجع None. الـ for بيحاول يلف على None فبيرمي TypeError. رجّع الليستة بـ return items.",
+  "options": [
+    "الليستة items فاضية",
+    "for مش بتشتغل على الليستات",
+    "الدالة مفيهاش return فبترجع None"
+  ],
+  "answer": 2
+}

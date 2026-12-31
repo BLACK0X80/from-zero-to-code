@@ -376,6 +376,42 @@ def check_review():
         fail("review", "hugo.toml nav does not link to /review/")
 
 
+def check_errors():
+    path = ROOT / "tools" / "errors.py"
+    if not path.exists():
+        fail("errors", "tools/errors.py is missing")
+        return
+    spec = importlib.util.spec_from_file_location("errors_tools", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    for error in module.check_all():
+        fail("errors", error)
+    output_path = ROOT / "assets" / "errors" / "errors.json"
+    if not output_path.exists():
+        return
+    try:
+        data = json.loads(output_path.read_text(encoding="utf-8"))
+    except ValueError:
+        return
+    if int(data.get("count", 0)) <= 30:
+        fail("errors", f"expected more than 30 errors, found {data.get('count', 0)}")
+    if not data.get("python"):
+        fail("errors", "assets/errors/errors.json has no python version")
+    layout_path = ROOT / "layouts" / "errors" / "list.html"
+    if not layout_path.exists():
+        fail("errors", "layouts/errors/list.html is missing")
+        return
+    layout = layout_path.read_text(encoding="utf-8")
+    if "data-errors-app" not in layout or "data-errors-input" not in layout:
+        fail("errors", "layouts/errors/list.html is missing search markers")
+    scripts = (ROOT / "layouts" / "_partials" / "site-scripts.html").read_text(encoding="utf-8")
+    if "js/errors.js" not in scripts:
+        fail("errors", "layouts/_partials/site-scripts.html does not load js/errors.js")
+    footer = (ROOT / "layouts" / "_partials" / "footer.html").read_text(encoding="utf-8")
+    if 'href="{{ "errors/" | relLangURL }}"' not in footer:
+        fail("errors", "layouts/_partials/footer.html has no link to /errors/")
+
+
 def check_links():
     if not PUBLIC.exists():
         fail("links", "public/ is missing, run hugo --minify first")
@@ -1263,6 +1299,204 @@ def check_review_pages():
     )
 
 
+def check_errors_pages():
+    if not PUBLIC.exists():
+        fail("errors-ui", "public/ is missing, run hugo --minify first")
+        return
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        fail("errors-ui", "playwright is not installed: python -m pip install playwright && python -m playwright install chromium")
+        return
+    target = PUBLIC / "errors" / "index.html"
+    if not target.exists():
+        fail("errors-ui", "public/errors/index.html is missing")
+        return
+    data = json.loads((ROOT / "assets" / "errors" / "errors.json").read_text(encoding="utf-8"))
+    expected = data["count"]
+    items = data["errors"]
+    first = items[0]
+    key_item = next((item for item in items if item["id"] == "keyerror-missing"), items[1])
+    handler = functools.partial(BaseHandler, directory=str(PUBLIC))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    url = f"http://127.0.0.1:{port}{BASE}/errors/"
+
+    def overflow_of(page):
+        return page.evaluate(
+            "() => ({ width: document.documentElement.clientWidth,"
+            " scroll: document.documentElement.scrollWidth })"
+        )
+
+    def traceback_for(item):
+        return (
+            "Traceback (most recent call last):\n"
+            f'  File "main.py", line 1, in <module>\n    example()\n'
+            f"{item['message']}\n"
+        )
+
+    try:
+        with sync_playwright() as driver:
+            browser = driver.chromium.launch()
+            context = browser.new_context(viewport={"width": 360, "height": 800})
+            page = context.new_page()
+            errors = []
+            page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            page.goto(url, wait_until="load")
+            page.wait_for_selector("[data-errors-search]:not([hidden])", timeout=5000)
+            if page.eval_on_selector_all("h1", "nodes => nodes.length") != 1:
+                fail("errors-ui", "errors page at 360px does not have exactly one h1")
+            count = page.eval_on_selector_all("[data-error-item]", "nodes => nodes.length")
+            if count != expected:
+                fail("errors-ui", f"rendered {count} error cards, expected {expected}")
+            labels = json.loads(page.get_attribute("[data-errors-app]", "data-labels") or "{}")
+            status = page.locator("[data-errors-status]").text_content() or ""
+            if status != labels.get("idle"):
+                fail("errors-ui", "search status does not start with the idle label")
+            if not page.locator("[data-error-reveal]").first.is_hidden():
+                fail("errors-ui", "quiz answer reveal is not hidden when javascript is on")
+            page.focus("[data-errors-input]")
+            page.keyboard.insert_text(traceback_for(first))
+            page.keyboard.press("Tab")
+            focused = page.evaluate("() => !!(document.activeElement && document.activeElement.hasAttribute('data-errors-button'))")
+            if not focused:
+                fail("errors-ui", "Tab from the traceback box did not focus the search button")
+            page.keyboard.press("Enter")
+            page.wait_for_selector("[data-errors-results] a", timeout=5000)
+            result_links = page.eval_on_selector_all(
+                "[data-errors-results] a", "nodes => nodes.map(node => node.getAttribute('href') || '')"
+            )
+            if not result_links or result_links[0] != f"#err-{first['id']}":
+                fail("errors-ui", f"pasting {first['id']} traceback ranked {result_links[:3]} first")
+            expected_status = (labels.get("results") or "").replace("%d", str(len(result_links)))
+            if (page.locator("[data-errors-status]").text_content() or "") != expected_status:
+                fail("errors-ui", "search status does not match the number of results")
+            page.keyboard.press("Tab")
+            focused_link = page.evaluate(
+                "() => !!(document.activeElement && document.activeElement.tagName === 'A'"
+                " && document.activeElement.closest('[data-errors-results]'))"
+            )
+            if not focused_link:
+                fail("errors-ui", "Tab from the search button did not focus the first result link")
+            page.keyboard.press("Enter")
+            target_ok = page.evaluate(
+                "(id) => document.activeElement && document.activeElement.id === 'err-' + id",
+                first["id"],
+            )
+            if not target_ok:
+                fail("errors-ui", "opening a search result did not move focus to the error card")
+            if page.evaluate("() => location.hash") != f"#err-{first['id']}":
+                fail("errors-ui", "opening a search result did not update the hash")
+            info = overflow_of(page)
+            if info["scroll"] > info["width"] + 1:
+                fail("errors-ui", f"errors page overflows at 360px: {info}")
+            page.focus("[data-errors-input]")
+            page.fill("[data-errors-input]", f"Traceback (most recent call last):\nKeyError: 'foo'")
+            page.focus("[data-errors-button]")
+            page.keyboard.press("Enter")
+            page.wait_for_function(
+                "() => { const a = document.querySelector('[data-errors-results] a');"
+                " return a && a.getAttribute('href') === '#err-" + key_item["id"] + "'; }",
+                timeout=5000,
+            )
+            page.focus("[data-errors-input]")
+            page.fill("[data-errors-input]", "   ")
+            page.focus("[data-errors-button]")
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(240)
+            if page.locator("[data-errors-results] a").count() != 0:
+                fail("errors-ui", "empty query did not clear search results")
+            if (page.locator("[data-errors-status]").text_content() or "") != labels.get("idle"):
+                fail("errors-ui", "empty query did not restore the idle status")
+            page.focus("[data-errors-input]")
+            page.fill("[data-errors-input]", "Traceback (most recent call last):\nTotallyUnknownError: xyzzy")
+            page.focus("[data-errors-button]")
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(240)
+            if page.locator("[data-errors-results] a").count() != 0:
+                fail("errors-ui", "unknown traceback still returned results")
+            if (page.locator("[data-errors-status]").text_content() or "") != labels.get("empty"):
+                fail("errors-ui", "unknown traceback did not show the empty label")
+            answer = first["answer"]
+            wrong = (answer + 1) % 3
+            quiz = f"#err-{first['id']} [data-error-quiz]"
+            page.focus(f"#err-{first['id']} input[value='{wrong}']")
+            page.keyboard.press("Space")
+            page.wait_for_timeout(40)
+            if page.get_attribute(quiz, "data-quiz-state") != "wrong":
+                fail("errors-ui", "wrong quiz option was not marked wrong")
+            if (page.locator(f"{quiz} [data-error-feedback]").text_content() or "") != labels.get("wrong"):
+                fail("errors-ui", "wrong quiz feedback text does not match labels")
+            page.focus(f"#err-{first['id']} input[value='{answer}']")
+            page.keyboard.press("Space")
+            page.wait_for_timeout(40)
+            if page.get_attribute(quiz, "data-quiz-state") != "correct":
+                fail("errors-ui", "correct quiz option was not marked correct")
+            if (page.locator(f"{quiz} [data-error-feedback]").text_content() or "") != labels.get("correct"):
+                fail("errors-ui", "correct quiz feedback text does not match labels")
+            if errors:
+                fail("errors-ui", f"console errors at 360px: {'; '.join(errors[:3])}")
+            context.close()
+
+            wide = browser.new_context(viewport={"width": 1280, "height": 900})
+            wide_page = wide.new_page()
+            wide_errors = []
+            wide_page.on("console", lambda msg: wide_errors.append(msg.text) if msg.type == "error" else None)
+            wide_page.on("pageerror", lambda exc: wide_errors.append(str(exc)))
+            wide_page.goto(url, wait_until="load")
+            wide_page.wait_for_selector("[data-errors-search]:not([hidden])", timeout=5000)
+            if wide_page.eval_on_selector_all("h1", "nodes => nodes.length") != 1:
+                fail("errors-ui", "errors page at 1280px does not have exactly one h1")
+            if wide_page.eval_on_selector_all("[data-error-item]", "nodes => nodes.length") != expected:
+                fail("errors-ui", "errors page at 1280px does not render all cards")
+            wide_page.fill("[data-errors-input]", traceback_for(first))
+            wide_page.focus("[data-errors-button]")
+            wide_page.keyboard.press("Enter")
+            wide_page.wait_for_selector("[data-errors-results] a", timeout=5000)
+            wide_info = overflow_of(wide_page)
+            if wide_info["scroll"] > wide_info["width"] + 1:
+                fail("errors-ui", f"errors page overflows at 1280px: {wide_info}")
+            if wide_errors:
+                fail("errors-ui", f"console errors at 1280px: {'; '.join(wide_errors[:3])}")
+            wide.close()
+
+            plain = browser.new_context(viewport={"width": 360, "height": 800}, java_script_enabled=False)
+            nojs = plain.new_page()
+            nojs.goto(url, wait_until="load")
+            if nojs.eval_on_selector_all("h1", "nodes => nodes.length") != 1:
+                fail("errors-ui", "errors page without javascript does not have one h1")
+            if nojs.locator("[data-errors-search]").is_visible():
+                fail("errors-ui", "search box is visible without javascript")
+            if nojs.eval_on_selector_all("[data-error-item]", "nodes => nodes.length") != expected:
+                fail("errors-ui", "error cards are not rendered without javascript")
+            first_message = nojs.locator(f"#err-{first['id']} .errors__msg").text_content() or ""
+            if first_message.strip() != first["message"]:
+                fail("errors-ui", "no-javascript message does not match the recorded output")
+            first_bad = nojs.locator(f"#err-{first['id']} .errors__code").first.text_content() or ""
+            if first_bad.strip() != first["bad"].strip():
+                fail("errors-ui", "no-javascript bad code block does not match the source")
+            if not nojs.locator(f"#err-{first['id']} [data-error-reveal]").is_visible():
+                fail("errors-ui", "answer reveal is not usable without javascript")
+            nojs_text = nojs.locator(".errors noscript").text_content() or ""
+            if not nojs_text.strip():
+                fail("errors-ui", "noscript fallback note is empty")
+            nojs_info = overflow_of(nojs)
+            if nojs_info["scroll"] > nojs_info["width"] + 1:
+                fail("errors-ui", f"errors page overflows at 360px without javascript: {nojs_info}")
+            plain.close()
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+    print(
+        f"errors page checked: {expected} errors, keyboard traceback search, quiz feedback, "
+        "no-javascript fallback"
+    )
+
+
 def check_asset_budget():
     if not PUBLIC.exists():
         fail("budget", "public/ is missing, run hugo --minify first")
@@ -1296,7 +1530,7 @@ def check_asset_budget():
             elif target.suffix == ".js":
                 js.add(target)
         relative = page.relative_to(PUBLIC).as_posix()
-        heavy = 'data-game=' in html or "data-python-engine" in html or "data-parsons" in html or "data-review-app" in html
+        heavy = 'data-game=' in html or "data-python-engine" in html or "data-parsons" in html or "data-review-app" in html or "data-errors-app" in html
         js_limit = BUDGET_JS_INTERACTIVE if heavy else BUDGET_JS_PAGE
         js_size = sum(gzip_kb(path) for path in js)
         css_size = sum(gzip_kb(path) for path in css)
@@ -1349,6 +1583,8 @@ def main():
             check_parsons()
         with Stage("review"):
             check_review()
+        with Stage("errors"):
+            check_errors()
     if stage in ("all", "built"):
         with Stage("budget"):
             check_asset_budget()
@@ -1365,6 +1601,8 @@ def main():
             check_parsons_pages()
         with Stage("review-ui"):
             check_review_pages()
+        with Stage("errors-ui"):
+            check_errors_pages()
 
     grouped = {}
     for check, message in problems:

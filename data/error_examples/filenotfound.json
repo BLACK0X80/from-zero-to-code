@@ -1,0 +1,15 @@
+{
+  "order": 33,
+  "id": "filenotfound",
+  "error": "FileNotFoundError",
+  "title": "ملف مش موجود",
+  "bad": "with open(\"data.txt\", encoding=\"utf-8\") as file:\n    print(file.read())",
+  "good": "from pathlib import Path\npath = Path(\"data.txt\")\nif path.exists():\n    print(path.read_text(encoding=\"utf-8\"))\nelse:\n    print(\"الملف مش موجود\")",
+  "explain": "بايثون بيدور على data.txt في المجلد اللي البرنامج شغال منه، والملف مش موجود هناك. اتأكد من الاسم والمسار، أو اسأل الأول بـ Path(...).exists() واتعامل مع الحالة لو الملف مش موجود.",
+  "options": [
+    "الملف data.txt مش موجود في المجلد اللي البرنامج شغال منه",
+    "open بتشتغل على النصوص بس",
+    "المسار لازم يكون https"
+  ],
+  "answer": 0
+}

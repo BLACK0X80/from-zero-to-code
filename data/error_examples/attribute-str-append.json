@@ -1,0 +1,15 @@
+{
+  "order": 32,
+  "id": "attribute-str-append",
+  "error": "AttributeError",
+  "title": "append على نص",
+  "bad": "word = \"hello\"\nword.append(\"!\")",
+  "good": "word = \"hello\"\nword = word + \"!\"\nprint(word)",
+  "explain": "النص مش ليستة، فمعندوش append. لو عايز تضيف حاجة في آخر النص، اعمل نص جديد بـ +: word = word + \"!\"، لأن النصوص في بايثون ثابتة.",
+  "options": [
+    "append بتزود في نص بس",
+    "النص مش ليستة ومفيهوش append؛ اعمل نص جديد بـ +",
+    "علامة ! مش مسموحة في النصوص"
+  ],
+  "answer": 1
+}

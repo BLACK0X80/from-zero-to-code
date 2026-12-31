@@ -1,0 +1,15 @@
+{
+  "order": 15,
+  "id": "typeerror-range-float",
+  "error": "TypeError",
+  "title": "range برقم عشري",
+  "bad": "for i in range(3.5):\n    print(i)",
+  "good": "for i in range(3):\n    print(i)",
+  "explain": "range() بيعدّ بعدد صحيح بس. الرقم 3.5 عشري، فبيرمي TypeError. لو عندك رقم عشري وعايز تلف بعده مرات، حوّله لعدد صحيح بـ int() أو استخدم عدد صحيح من الأول.",
+  "options": [
+    "range مش بتقبل غير أعداد صحيحة، و3.5 عشري",
+    "range لازم تبدأ من 1",
+    "print مش بتشتغل جوه for"
+  ],
+  "answer": 0
+}

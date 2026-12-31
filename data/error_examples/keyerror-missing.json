@@ -1,0 +1,15 @@
+{
+  "order": 25,
+  "id": "keyerror-missing",
+  "error": "KeyError",
+  "title": "مفتاح مش موجود في القاموس",
+  "bad": "student = {\"name\": \"Ali\"}\nprint(student[\"age\"])",
+  "good": "student = {\"name\": \"Ali\"}\nprint(student.get(\"age\", \"مش موجود\"))",
+  "explain": "القاموس فيه مفتاح name بس، ومفيش مفتاح age. لما طلبت student[\"age\"] بايثون مش لاقيه فبيرمي KeyError. لو المفتاح ممكن يكون مش موجود، استخدم .get(\"age\", \"مش موجود\") أو ضيف المفتاح للقاموس الأول.",
+  "options": [
+    "القاموس مش بيقبل مفاتيح نصوص",
+    "المفتاح age مش موجود في القاموس",
+    "student لازم يكون ليستة"
+  ],
+  "answer": 1
+}

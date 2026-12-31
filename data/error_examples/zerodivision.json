@@ -1,0 +1,15 @@
+{
+  "order": 30,
+  "id": "zerodivision",
+  "error": "ZeroDivisionError",
+  "title": "قسمة على صفر",
+  "bad": "total = 10\ncount = 0\nprint(total / count)",
+  "good": "total = 10\ncount = 0\nif count != 0:\n    print(total / count)\nelse:\n    print(\"مش بنقسم على صفر\")",
+  "explain": "القسمة على صفر مش معرّفة في الرياضيات، فبايثون بيرمي ZeroDivisionError لما المقام يبقى 0. قبل القسمة اتأكد إن المقام مش صفر، أو اتعامل مع الحالة دي في if.",
+  "options": [
+    "count لازم يكون 1 على الأقل عشان القسمة تشتغل",
+    "القسمة في بايثون لازم تكون بـ //",
+    "المقام count = 0 والقسمة على صفر مش معرّفة"
+  ],
+  "answer": 2
+}

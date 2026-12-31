@@ -1,0 +1,15 @@
+{
+  "order": 18,
+  "id": "typeerror-join-ints",
+  "error": "TypeError",
+  "title": "join على أرقام",
+  "bad": "print(\" \".join([1, 2, 3]))",
+  "good": "print(\" \".join([str(n) for n in [1, 2, 3]]))",
+  "explain": "join بتجمع نصوص بس، مش أرقام. أول عنصر في الليستة رقم 1، فالرسالة بتقول expected str instance, int found. حوّل كل رقم لنص الأول بـ str(n) وبعدين اعمل join.",
+  "options": [
+    "join محتاجة قوسين مربعين حوالين الليستة",
+    "المسافة مش مسموحة في join",
+    "join بتجمع نصوص بس، لازم تحوّل الأرقام لنصوص"
+  ],
+  "answer": 2
+}

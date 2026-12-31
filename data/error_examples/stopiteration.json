@@ -1,0 +1,15 @@
+{
+  "order": 38,
+  "id": "stopiteration",
+  "error": "StopIteration",
+  "title": "next بعد ما العناصر خلصت",
+  "bad": "numbers = iter([1])\nprint(next(numbers))\nprint(next(numbers))",
+  "good": "numbers = iter([1])\nfor number in numbers:\n    print(number)",
+  "explain": "iter عمل مكرر على عنصر واحد بس، وأول next رجّعه، والتاني مالوش عنصر فبيرمي StopIteration. لو مش عارف العناصر خلصت ولا لأ، استخدم next(numbers, \"خلصت\") بقيمة افتراضية أو لف بـ for.",
+  "options": [
+    "next لازم تاخد قيمتين",
+    "iter مش بيشتغل على الليستة",
+    "المكرر خلص عناصره، وnext مالقتش حاجة ترجعها"
+  ],
+  "answer": 2
+}

@@ -1,0 +1,15 @@
+{
+  "order": 14,
+  "id": "typeerror-args-count",
+  "error": "TypeError",
+  "title": "نداء دالة من غير وسيط",
+  "bad": "def greet(name):\n    print(\"أهلاً يا \" + name)\n\ngreet()",
+  "good": "def greet(name):\n    print(\"أهلاً يا \" + name)\n\ngreet(\"سارة\")",
+  "explain": "الدالة greet معرّفة بوسيط واحد اسمه name، ولما ناديتها بـ greet() من غير أي قيمة، بايثون مش عارف يجيب name منين. لازم تمرر قيمة للوسيط: greet(\"سارة\").",
+  "options": [
+    "الدالة greet مش عايزة أي وسيط",
+    "الدالة مستنية قيمة للوسيط name ومفيش قيمة اتمررت",
+    "النص أهلاً يا لازم يكون فيه اسم"
+  ],
+  "answer": 1
+}

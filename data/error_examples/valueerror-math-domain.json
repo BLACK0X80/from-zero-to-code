@@ -1,0 +1,15 @@
+{
+  "order": 29,
+  "id": "valueerror-math-domain",
+  "error": "ValueError",
+  "title": "جذر سالب في math.sqrt",
+  "bad": "import math\nprint(math.sqrt(-1))",
+  "good": "import math\nnumber = -1\nif number >= 0:\n    print(math.sqrt(number))\nelse:\n    print(\"مفيش جذر حقيقي لعدد سالب\")",
+  "explain": "math.sqrt بيحسب الجذر التربيعي للأعداد الموجبة والـ 0 بس. -1 سالب فالجذر مش عدد حقيقي، وبايثون بيرمي ValueError. اتأكد إن الرقم موجب أو صفر قبل ما تنادي الدالة.",
+  "options": [
+    "math.sqrt محتاجة رقم صحيح مش عشري",
+    "math.sqrt مش بتقبل الأعداد السالبة لأن الجذر التربيعي الحقيقي مش موجود ليها",
+    "import math لازم يكون في آخر الملف"
+  ],
+  "answer": 1
+}

@@ -1,0 +1,15 @@
+{
+  "order": 9,
+  "id": "syntax-return-outside",
+  "error": "SyntaxError",
+  "title": "return برة الدالة",
+  "bad": "def double(x):\n    return x * 2\n\nreturn 5",
+  "good": "def double(x):\n    return x * 2\n\nprint(double(5))",
+  "explain": "return بيستخدم جوه دالة بس عشان يرجّع قيمة وينهي الدالة. لو كتبته في الملف على المستوى العام برة أي def، بايثون مش عارف يرجّع لمين فبيرمي SyntaxError.",
+  "options": [
+    "return لازم تكون جوه دالة، مش على المستوى العام في الملف",
+    "return لازم ترجع نص مش رقم",
+    "الدالة double لازم ترجع قبل print"
+  ],
+  "answer": 0
+}

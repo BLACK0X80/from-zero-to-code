@@ -1,0 +1,15 @@
+{
+  "order": 24,
+  "id": "index-pop-empty",
+  "error": "IndexError",
+  "title": "pop من ليستة فاضية",
+  "bad": "stack = []\nprint(stack.pop())",
+  "good": "stack = []\nif stack:\n    print(stack.pop())",
+  "explain": "pop() بتشيل آخر عنصر من الليستة، فلو الليستة فاضية مفيش حاجة تشيلها فبيرمي IndexError. اتأكد إن الليستة مش فاضية قبل ما تنادي pop()، أو استخدم if stack:.",
+  "options": [
+    "pop بتشتغل على الليستات الفاضية بس",
+    "الليستة فاضية ومفيش عنصر تشيله pop",
+    "print لازم تاخد قوسين مربعين"
+  ],
+  "answer": 1
+}

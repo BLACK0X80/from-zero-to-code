@@ -771,3 +771,43 @@
   translation: "الملف ده مش ملف تقدم مراجعة صالح."
 - id: reviewJsImportReadError
   translation: "مقدرناش نقرا الملف."
+- id: footerErrors
+  translation: "مترجم الأخطاء"
+- id: errorsNoJs
+  translation: "البحث التفاعلي محتاج JavaScript. القايمة كلها تحت ظاهرة عادي، وتقدر تقرا الرسالة والشرح والكود، وتفتح «شوف الإجابة» تحت كل سؤال."
+- id: errorsVersion
+  translation: "الأمثلة دي اتشغلت فعلاً على Python %s، والرسايل منسوخة من الناتج الحقيقي. صياغة الرسايل ممكن تختلف في إصدارات تانية."
+- id: errorsCount
+  translation: "القايمة فيها %d خطأ شائع."
+- id: errorsSearchTitle
+  translation: "دوّر برسالة الخطأ"
+- id: errorsSearchLabel
+  translation: "الصق الـ Traceback أو آخر سطر من رسالة الخطأ"
+- id: errorsSearchPlaceholder
+  translation: "Traceback (most recent call last): ..."
+- id: errorsSearchButton
+  translation: "دوّر"
+- id: errorsSearchHint
+  translation: "مطابقة نصية بسيطة بين النص اللي لصقته والرسايل اللي في الصفحة. مش لازم تلصق الـ Traceback كله، آخر سطر بيكفي."
+- id: errorsMessageLabel
+  translation: "الرسالة زي ما بتظهر:"
+- id: errorsBadTitle
+  translation: "كود بيعمل الخطأ"
+- id: errorsGoodTitle
+  translation: "كود بيصلحه"
+- id: errorsQuestion
+  translation: "إيه الخطأ؟"
+- id: errorsShowAnswer
+  translation: "شوف الإجابة"
+- id: errorsAnswerIs
+  translation: "الإجابة الصح: %s"
+- id: errorsJsIdle
+  translation: "الصق رسالة الخطأ فوق، وهنقولك أقرب الأخطاء ليها."
+- id: errorsJsResults
+  translation: "لقينا %d أخطاء قريبة:"
+- id: errorsJsEmpty
+  translation: "مفيش خطأ قريب من النص ده. جرّب تلصق آخر سطر من الـ Traceback."
+- id: errorsJsCorrect
+  translation: "صح! ده فعلًا سبب الخطأ."
+- id: errorsJsWrong
+  translation: "مش صح. جرّب تاني."

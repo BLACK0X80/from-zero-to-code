@@ -1,0 +1,98 @@
+{{ define "main" }}
+  {{- $raw := resources.Get "errors/errors.json" -}}
+  {{- if not $raw -}}{{ errorf "errors layout: assets/errors/errors.json is missing" }}{{ end -}}
+  {{- $data := $raw | transform.Unmarshal -}}
+  {{- $labels := dict
+    "idle" (i18n "errorsJsIdle")
+    "results" (i18n "errorsJsResults")
+    "empty" (i18n "errorsJsEmpty")
+    "correct" (i18n "errorsJsCorrect")
+    "wrong" (i18n "errorsJsWrong")
+  -}}
+  <header class="section-head">
+    <div>
+      <h1>{{ .Title }}</h1>
+      <p class="section-head__more">{{ .Description }}</p>
+    </div>
+  </header>
+
+  {{ with .Content }}<div class="post-content">{{ . }}</div>{{ end }}
+
+  <div class="errors" data-errors-app data-labels="{{ $labels | jsonify }}">
+    <p class="errors__version pixel-panel">{{ printf (i18n "errorsVersion") $data.python }}</p>
+    <p class="errors__count">{{ printf (i18n "errorsCount") (int $data.count) }}</p>
+
+    <section class="errors-search pixel-panel" data-errors-search hidden>
+      <h2 class="errors-search__title">{{ i18n "errorsSearchTitle" }}</h2>
+      <label class="errors-search__label" for="errors-trace">{{ i18n "errorsSearchLabel" }}</label>
+      <textarea
+        id="errors-trace"
+        class="errors-search__input"
+        dir="ltr"
+        rows="4"
+        spellcheck="false"
+        placeholder="{{ i18n "errorsSearchPlaceholder" }}"
+        data-errors-input
+      ></textarea>
+      <div class="errors-search__actions">
+        <button type="button" class="btn" data-errors-button>{{ i18n "errorsSearchButton" }}</button>
+      </div>
+      <p class="errors-search__hint">{{ i18n "errorsSearchHint" }}</p>
+      <p class="errors-search__status" data-errors-status role="status" aria-live="polite">{{ i18n "errorsJsIdle" }}</p>
+      <ol class="errors-search__results" data-errors-results></ol>
+    </section>
+
+    <noscript>
+      <p class="errors__nojs pixel-panel">{{ i18n "errorsNoJs" }}</p>
+    </noscript>
+
+    <ol class="errors__list">
+      {{ range $index, $item := $data.errors }}
+      <li class="errors__item">
+        <article
+          class="errors__card pixel-panel"
+          id="err-{{ $item.id }}"
+          tabindex="-1"
+          data-error-item
+          data-error-id="{{ $item.id }}"
+          data-error-type="{{ $item.error }}"
+          data-error-answer="{{ int $item.answer }}"
+        >
+          <header class="errors__head">
+            <span class="errors__num" aria-hidden="true">{{ printf "%02d" (int $item.order) }}</span>
+            <h2 class="errors__title">{{ $item.title }}</h2>
+            <span class="chip errors__type" dir="ltr">{{ $item.error }}</span>
+          </header>
+          <p class="errors__label">{{ i18n "errorsMessageLabel" }}</p>
+          <pre class="errors__msg" dir="ltr"><code>{{ $item.message }}</code></pre>
+          <p class="errors__explain">{{ $item.explain }}</p>
+          <div class="errors__codes">
+            <div class="errors__code-block">
+              <h3 class="errors__code-title">{{ i18n "errorsBadTitle" }}</h3>
+              <pre class="errors__code" dir="ltr" tabindex="0"><code>{{ $item.bad }}</code></pre>
+            </div>
+            <div class="errors__code-block">
+              <h3 class="errors__code-title">{{ i18n "errorsGoodTitle" }}</h3>
+              <pre class="errors__code" dir="ltr" tabindex="0"><code>{{ $item.good }}</code></pre>
+            </div>
+          </div>
+          <fieldset class="errors__quiz" data-error-quiz>
+            <legend>{{ i18n "errorsQuestion" }}</legend>
+            {{ range $k, $opt := $item.options }}
+            <label class="errors__option">
+              <input type="radio" name="err-{{ $item.id }}" value="{{ $k }}" data-error-radio>
+              <span>{{ $opt }}</span>
+            </label>
+            {{ end }}
+            <p class="errors__feedback" data-error-feedback role="status" aria-live="polite"></p>
+            <details class="errors__reveal" data-error-reveal>
+              <summary>{{ i18n "errorsShowAnswer" }}</summary>
+              <p>{{ printf (i18n "errorsAnswerIs") (index $item.options (int $item.answer)) }}</p>
+            </details>
+          </fieldset>
+        </article>
+      </li>
+      {{ end }}
+    </ol>
+  </div>
+{{ end }}

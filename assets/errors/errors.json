@@ -1,0 +1,614 @@
+{
+  "python": "3.14.7",
+  "count": 38,
+  "errors": [
+    {
+      "order": 1,
+      "id": "nameerror-typo",
+      "error": "NameError",
+      "message": "NameError: name 'lenght' is not defined",
+      "title": "اسم دالة مكتوب غلط",
+      "explain": "بايثون بيدوّر على اسم lenght ومش لاقيه لأن الاسم الصح len. أي اسم متغير أو دالة لازم يتكتب بالحروف نفسها بالظبط، وحتى حرف واحد غلط كفاية إنه يوقف الكود.",
+      "bad": "print(lenght([1, 2, 3]))",
+      "good": "print(len([1, 2, 3]))",
+      "options": [
+        "اسم الدالة متكتب غلط: lenght مش موجودة، والاسم الصح len",
+        "الدالة len بتاخد أرقام بس مش ليستات",
+        "الليستة [1, 2, 3] فاضية فمقدرش أحسب طولها"
+      ],
+      "answer": 0
+    },
+    {
+      "order": 2,
+      "id": "nameerror-true",
+      "error": "NameError",
+      "message": "NameError: name 'true' is not defined. Did you mean: 'True'?",
+      "title": "true بدل True",
+      "explain": "أسماء القيم المنطقية في بايثون بتبدأ بحرف كابيتال: True و False. لما كتبت true بحروف صغيرة، بايثون افتكر إنه اسم متغير عادي ومش لاقيه. الرسالة نفسها بتقترح True.",
+      "bad": "flag = true\nif flag:\n    print(\"شغال\")",
+      "good": "flag = True\nif flag:\n    print(\"شغال\")",
+      "options": [
+        "true لازم تتكتب بحروف كابيتال True لأن بايثون حساس لحالة الحروف",
+        "flag لازم يكون نص مش قيمة منطقية",
+        "print مش بتشتغل جوه if"
+      ],
+      "answer": 0
+    },
+    {
+      "order": 3,
+      "id": "unboundlocal",
+      "error": "UnboundLocalError",
+      "message": "UnboundLocalError: cannot access local variable 'score' where it is not associated with a value",
+      "title": "متغير محلي اتقرا قبل ما ياخد قيمة",
+      "explain": "لما كتبت score = 5 جوه الدالة، بايثون اعتبر score متغير محلي من أول الدالة لآخرها. فسطر print(score) بيحاول يقرا متغير محلي لسه ماخدش قيمة. لو عايز تقرا المتغير اللي برة من غير ما تعدله، شيل سطر التعيين.",
+      "bad": "score = 10\n\ndef show():\n    print(score)\n    score = 5\n\nshow()",
+      "good": "score = 10\n\ndef show():\n    print(score)\n\nshow()",
+      "options": [
+        "score متعرّفش خالص في البرنامج",
+        "سطر score = 5 جوه الدالة خلّى score متغير محلي، فقراءته قبل التعيين غلط",
+        "الدالة show محتاجة return عشان print يشتغل"
+      ],
+      "answer": 1
+    },
+    {
+      "order": 4,
+      "id": "syntax-missing-colon",
+      "error": "SyntaxError",
+      "message": "SyntaxError: expected ':'",
+      "title": "نسيت النقطتين بعد if",
+      "explain": "أي سطر بيبدأ ببلوك زي if أو for أو while أو def لازم ينتهي بنقطتين. بايثون بيتأكد من الشكل قبل ما يشغل أي حاجة، فالسطر الناقص بيمنع الملف كله من التشغيل.",
+      "bad": "if 5 > 3\n    print(\"أكبر\")",
+      "good": "if 5 > 3:\n    print(\"أكبر\")",
+      "options": [
+        "بايثون مش بيفهم الأرقام في الشرط",
+        "print لازم تكون جوه if",
+        "سطر if لازم ينتهي بنقطتين"
+      ],
+      "answer": 2
+    },
+    {
+      "order": 5,
+      "id": "syntax-assign-in-if",
+      "error": "SyntaxError",
+      "message": "SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?",
+      "title": "علامة = في شرط بدل ==",
+      "explain": "في الشرط عايز تقارن، والمقارنة في بايثون بـ ==. علامة = واحدة بتعمل تعيين مش مقارنة، وبايثون مش بيسمح بالتعيين جوه شرط if، فبيرمي SyntaxError. الرسالة نفسها بتقترح ==.",
+      "bad": "x = 5\nif x = 5:\n    print(\"خمسة\")",
+      "good": "x = 5\nif x == 5:\n    print(\"خمسة\")",
+      "options": [
+        "الشرط محتاج == للمقارنة؛ = للتعيين مش للمقارنة",
+        "x لازم يكون نص عشان نقارنه",
+        "if مش بتاخد أرقام في الشرط"
+      ],
+      "answer": 0
+    },
+    {
+      "order": 6,
+      "id": "syntax-unclosed-paren",
+      "error": "SyntaxError",
+      "message": "SyntaxError: '(' was never closed",
+      "title": "قوس فتح من غير ما يتقفل",
+      "explain": "فتحت قوس ( لـ print ونسيت تقفله. الأقواس لازم تفتح وتقفل في نفس المكان الصح، والسطر الناقص بيخلي بايثون يقرا الكود لآخره وبرضه مش لاقي القفل.",
+      "bad": "print(\"hello\"",
+      "good": "print(\"hello\")",
+      "options": [
+        "print محتاجة قوسين مربعين",
+        "قوس الفتح بتاع print مش متقفل",
+        "النص hello لازم يكون بين علامتي اقتباس مختلفة"
+      ],
+      "answer": 1
+    },
+    {
+      "order": 7,
+      "id": "syntax-unterminated-string",
+      "error": "SyntaxError",
+      "message": "SyntaxError: unterminated string literal (detected at line 1)",
+      "title": "علامة تنصيص من غير قفل",
+      "explain": "فتحت علامة تنصيص للنص ونسيت تقفلها بعلامة زيها. من غير القفل، بايثون مش عارف النص بيخلص فين، فبيرمي SyntaxError.",
+      "bad": "print(\"hello)",
+      "good": "print(\"hello\")",
+      "options": [
+        "علامة التنصيص اللي فتحت النص مش متقفلة",
+        "الدالة print لازم تنتهي بنقطتين",
+        "لازم تحط مسافة بين print والنص"
+      ],
+      "answer": 0
+    },
+    {
+      "order": 8,
+      "id": "syntax-brackets-mismatch",
+      "error": "SyntaxError",
+      "message": "SyntaxError: closing parenthesis ')' does not match opening parenthesis '['",
+      "title": "قوسين مش متطابقين",
+      "explain": "فتحت قوس مربع [ للليستة وقفلت بقوس عادي ). كل نوع قوس لازم يقفل بنفس نوعه: [ مع ]، و( مع )، و{ مع }.",
+      "bad": "print([1, 2))",
+      "good": "print([1, 2])",
+      "options": [
+        "الليستة لازم تكون بين قوسين عاديين",
+        "الليستة مش بتتكتب جوه print",
+        "القوس المربع [ اتقفل بقوس عادي )، وكل نوع لازم يتقفل بنفسه"
+      ],
+      "answer": 2
+    },
+    {
+      "order": 9,
+      "id": "syntax-return-outside",
+      "error": "SyntaxError",
+      "message": "SyntaxError: 'return' outside function",
+      "title": "return برة الدالة",
+      "explain": "return بيستخدم جوه دالة بس عشان يرجّع قيمة وينهي الدالة. لو كتبته في الملف على المستوى العام برة أي def، بايثون مش عارف يرجّع لمين فبيرمي SyntaxError.",
+      "bad": "def double(x):\n    return x * 2\n\nreturn 5",
+      "good": "def double(x):\n    return x * 2\n\nprint(double(5))",
+      "options": [
+        "return لازم تكون جوه دالة، مش على المستوى العام في الملف",
+        "return لازم ترجع نص مش رقم",
+        "الدالة double لازم ترجع قبل print"
+      ],
+      "answer": 0
+    },
+    {
+      "order": 10,
+      "id": "indent-unexpected",
+      "error": "IndentationError",
+      "message": "IndentationError: unexpected indent",
+      "title": "مسافات زيادة في أول السطر",
+      "explain": "بايثون بيعتمد على المسافات البادئة في أول السطر عشان يعرف السطور تبع أي بلوك. سطر print(x) متزحزح من غير سبب، فبايثون شايفه تبع بلوك مش موجود.",
+      "bad": "x = 5\n    print(x)",
+      "good": "x = 5\nprint(x)",
+      "options": [
+        "سطر print متزحزح من غير بلوك يستقبله، فالإزاحة الزيادة غلط",
+        "x لازم يكون جوه دالة عشان print يشتغل",
+        "print لازم تكون متزحزحة في كل البرنامج"
+      ],
+      "answer": 0
+    },
+    {
+      "order": 11,
+      "id": "indent-expected",
+      "error": "IndentationError",
+      "message": "IndentationError: expected an indented block after 'if' statement on line 1",
+      "title": "السطر اللي بعد if مش متزحزح",
+      "explain": "بعد سطر if ...: لازم يجي بلوك جواه، يعني سطر أو أكتر مزحزح تحت if. السطر print رجع لأول السطر من غير إزاحة، فبايثون مش لاقي البلوك اللي المفروض يتبع الشرط.",
+      "bad": "if 5 > 3:\nprint(\"أكبر\")",
+      "good": "if 5 > 3:\n    print(\"أكبر\")",
+      "options": [
+        "print لازم ينتهي بنقطتين",
+        "السطر اللي بعد if لازم يكون متزحزح جواه",
+        "if مش محتاجة شرط"
+      ],
+      "answer": 1
+    },
+    {
+      "order": 12,
+      "id": "typeerror-concat",
+      "error": "TypeError",
+      "message": "TypeError: can only concatenate str (not \"int\") to str",
+      "title": "جمع نص مع رقم",
+      "explain": "علامة + بين نص ورقم مش بتشتغل في بايثون. لو عايز تلزق رقم جوه نص، حوّله لنص الأول بـ str(age).",
+      "bad": "age = 18\nprint(\"العمر: \" + age)",
+      "good": "age = 18\nprint(\"العمر: \" + str(age))",
+      "options": [
+        "الرقم age لازم يتكتب بين علامتي تنصيص",
+        "print مش بتجمع نصوص",
+        "علامة + مش بتجمع نص مع رقم؛ لازم تحوّل الرقم لنص بـ str"
+      ],
+      "answer": 2
+    },
+    {
+      "order": 13,
+      "id": "typeerror-len-int",
+      "error": "TypeError",
+      "message": "TypeError: object of type 'int' has no len()",
+      "title": "len على رقم",
+      "explain": "len() بتحسب عدد العناصر في حاجة عندها طول: نص أو ليستة أو tuple أو قاموس. الرقم مالوش طول، فلو عايز عدد أرقام الرقم حوّله لنص str(number) الأول.",
+      "bad": "number = 12345\nprint(len(number))",
+      "good": "number = 12345\nprint(len(str(number)))",
+      "options": [
+        "len بتشتغل على النصوص والليستات، والرقم مالوش طول؛ حوّله لنص الأول",
+        "الرقم 12345 كبير زيادة على len",
+        "len لازم تاخد قوسين مربعين"
+      ],
+      "answer": 0
+    },
+    {
+      "order": 14,
+      "id": "typeerror-args-count",
+      "error": "TypeError",
+      "message": "TypeError: greet() missing 1 required positional argument: 'name'",
+      "title": "نداء دالة من غير وسيط",
+      "explain": "الدالة greet معرّفة بوسيط واحد اسمه name، ولما ناديتها بـ greet() من غير أي قيمة، بايثون مش عارف يجيب name منين. لازم تمرر قيمة للوسيط: greet(\"سارة\").",
+      "bad": "def greet(name):\n    print(\"أهلاً يا \" + name)\n\ngreet()",
+      "good": "def greet(name):\n    print(\"أهلاً يا \" + name)\n\ngreet(\"سارة\")",
+      "options": [
+        "الدالة greet مش عايزة أي وسيط",
+        "الدالة مستنية قيمة للوسيط name ومفيش قيمة اتمررت",
+        "النص أهلاً يا لازم يكون فيه اسم"
+      ],
+      "answer": 1
+    },
+    {
+      "order": 15,
+      "id": "typeerror-range-float",
+      "error": "TypeError",
+      "message": "TypeError: 'float' object cannot be interpreted as an integer",
+      "title": "range برقم عشري",
+      "explain": "range() بيعدّ بعدد صحيح بس. الرقم 3.5 عشري، فبيرمي TypeError. لو عندك رقم عشري وعايز تلف بعده مرات، حوّله لعدد صحيح بـ int() أو استخدم عدد صحيح من الأول.",
+      "bad": "for i in range(3.5):\n    print(i)",
+      "good": "for i in range(3):\n    print(i)",
+      "options": [
+        "range مش بتقبل غير أعداد صحيحة، و3.5 عشري",
+        "range لازم تبدأ من 1",
+        "print مش بتشتغل جوه for"
+      ],
+      "answer": 0
+    },
+    {
+      "order": 16,
+      "id": "typeerror-int-iter",
+      "error": "TypeError",
+      "message": "TypeError: 'int' object is not iterable",
+      "title": "لف على رقم",
+      "explain": "اللف بـ for محتاج حاجة قابلة للفصل على عناصر: نص أو ليستة أو range. الرقم مش قابل لللف جواه، فلو عايز تلف على أرقامه حوّله لنص str(123) الأول، أو استخدم range().",
+      "bad": "for digit in 123:\n    print(digit)",
+      "good": "for digit in str(123):\n    print(digit)",
+      "options": [
+        "for مش بتشتغل على النصوص",
+        "الرقم مش حاجة تتلف عليها؛ حوّله لنص أو استخدم range",
+        "digit لازم يكون اسم أكبر من كده"
+      ],
+      "answer": 1
+    },
+    {
+      "order": 17,
+      "id": "typeerror-str-assign",
+      "error": "TypeError",
+      "message": "TypeError: 'str' object does not support item assignment",
+      "title": "تعديل حرف في نص",
+      "explain": "النصوص في بايثون ثابتة (immutable)؛ مش بتقدر تغيّر حرف جواها بعد ما اتعملت. لو عايز نص جديد فيه تعديل، اعمل نص جديد وجمعه من الأجزاء: \"B\" + name[1:].",
+      "bad": "name = \"Ali\"\nname[0] = \"B\"\nprint(name)",
+      "good": "name = \"Ali\"\nname = \"B\" + name[1:]\nprint(name)",
+      "options": [
+        "النصوص ثابتة ومينفعش تغيّر حرف جواها؛ اعمل نص جديد",
+        "الفهرس 0 مش موجود في النص",
+        "B لازم تكون بين علامتي تنصيص واحدة"
+      ],
+      "answer": 0
+    },
+    {
+      "order": 18,
+      "id": "typeerror-join-ints",
+      "error": "TypeError",
+      "message": "TypeError: sequence item 0: expected str instance, int found",
+      "title": "join على أرقام",
+      "explain": "join بتجمع نصوص بس، مش أرقام. أول عنصر في الليستة رقم 1، فالرسالة بتقول expected str instance, int found. حوّل كل رقم لنص الأول بـ str(n) وبعدين اعمل join.",
+      "bad": "print(\" \".join([1, 2, 3]))",
+      "good": "print(\" \".join([str(n) for n in [1, 2, 3]]))",
+      "options": [
+        "join محتاجة قوسين مربعين حوالين الليستة",
+        "المسافة مش مسموحة في join",
+        "join بتجمع نصوص بس، لازم تحوّل الأرقام لنصوص"
+      ],
+      "answer": 2
+    },
+    {
+      "order": 19,
+      "id": "typeerror-none-subscript",
+      "error": "TypeError",
+      "message": "TypeError: 'NoneType' object is not subscriptable",
+      "title": "النتيجة None من sort",
+      "explain": "sort() بترتب الليستة في مكانها وبترجع None، مش ليستة جديدة. لما كتبت numbers = numbers.sort()، المتغير numbers بقى None، ومتقدرش تجيب منه [0]. الحل: نادي numbers.sort() لوحدها من غير تعيين.",
+      "bad": "numbers = [3, 1, 2]\nnumbers = numbers.sort()\nprint(numbers[0])",
+      "good": "numbers = [3, 1, 2]\nnumbers.sort()\nprint(numbers[0])",
+      "options": [
+        "الليستة فاضية بعد الترتيب",
+        "sort بترجع None، فالتعيين خلّى numbers = None",
+        "الفهرس 0 لازم يكون 1"
+      ],
+      "answer": 1
+    },
+    {
+      "order": 20,
+      "id": "typeerror-none-plus",
+      "error": "TypeError",
+      "message": "TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'",
+      "title": "دالة من غير return",
+      "explain": "الدالة double بتطبع بس مفيهاش return، فأي نداء ليها بيرجع None. لما جمعت result + 1 كنت بتجمع None مع رقم. الحل: استخدم return x * 2 بدل print.",
+      "bad": "def double(x):\n    print(x * 2)\n\nresult = double(5)\nprint(result + 1)",
+      "good": "def double(x):\n    return x * 2\n\nresult = double(5)\nprint(result + 1)",
+      "options": [
+        "double مفيهاش return، فبترجع None",
+        "print مش بتشتغل جوه الدالة",
+        "الرقم 5 لازم يكون نص"
+      ],
+      "answer": 0
+    },
+    {
+      "order": 21,
+      "id": "typeerror-none-iterable",
+      "error": "TypeError",
+      "message": "TypeError: 'NoneType' object is not iterable",
+      "title": "لف على نتيجة دالة مفيهاش return",
+      "explain": "الدالة get_items بتعمل الليستة items بس مفيهاش return، فبترجع None. الـ for بيحاول يلف على None فبيرمي TypeError. رجّع الليستة بـ return items.",
+      "bad": "def get_items():\n    items = [1, 2, 3]\n\nfor item in get_items():\n    print(item)",
+      "good": "def get_items():\n    items = [1, 2, 3]\n    return items\n\nfor item in get_items():\n    print(item)",
+      "options": [
+        "الليستة items فاضية",
+        "for مش بتشتغل على الليستات",
+        "الدالة مفيهاش return فبترجع None"
+      ],
+      "answer": 2
+    },
+    {
+      "order": 22,
+      "id": "typeerror-not-callable",
+      "error": "TypeError",
+      "message": "TypeError: 'int' object is not callable",
+      "title": "اسم متغير مغطي على دالة جاهزة",
+      "explain": "سميت المتغير sum، وده اسم دالة جاهزة في بايثون. الاسم الجديد غطى على الدالة، فبقى sum رقم 0، ولما ناديت sum([1, 2]) بايثون حاول ينادي رقم. غيّر اسم المتغير لحاجة زي total.",
+      "bad": "sum = 0\nprint(sum([1, 2]))",
+      "good": "total = 0\nprint(sum([1, 2]))",
+      "options": [
+        "sum محتاجة ليستة مش tuple",
+        "المتغير sum غطى على دالة sum الجاهزة، فبقى رقم مش دالة",
+        "0 مش رقم صحيح"
+      ],
+      "answer": 1
+    },
+    {
+      "order": 23,
+      "id": "index-list-range",
+      "error": "IndexError",
+      "message": "IndexError: list index out of range",
+      "title": "فهرس برة حدود الليستة",
+      "explain": "الليستة فيها 3 عناصر، فالفهارس المتاحة 0 و 1 و 2 بس. الفهرس 3 برة الحدود، فبايثون بيرمي IndexError. آخر عنصر في ليستة طولها 3 هو numbers[2] أو numbers[-1].",
+      "bad": "numbers = [10, 20, 30]\nprint(numbers[3])",
+      "good": "numbers = [10, 20, 30]\nprint(numbers[2])",
+      "options": [
+        "الليستة فيها 3 عناصر، فالفهرس 3 برة الحدود (آخر فهرس 2)",
+        "الفهارس لازم تبدأ من 1",
+        "print مش بتطبع عناصر الليستة"
+      ],
+      "answer": 0
+    },
+    {
+      "order": 24,
+      "id": "index-pop-empty",
+      "error": "IndexError",
+      "message": "IndexError: pop from empty list",
+      "title": "pop من ليستة فاضية",
+      "explain": "pop() بتشيل آخر عنصر من الليستة، فلو الليستة فاضية مفيش حاجة تشيلها فبيرمي IndexError. اتأكد إن الليستة مش فاضية قبل ما تنادي pop()، أو استخدم if stack:.",
+      "bad": "stack = []\nprint(stack.pop())",
+      "good": "stack = []\nif stack:\n    print(stack.pop())",
+      "options": [
+        "pop بتشتغل على الليستات الفاضية بس",
+        "الليستة فاضية ومفيش عنصر تشيله pop",
+        "print لازم تاخد قوسين مربعين"
+      ],
+      "answer": 1
+    },
+    {
+      "order": 25,
+      "id": "keyerror-missing",
+      "error": "KeyError",
+      "message": "KeyError: 'age'",
+      "title": "مفتاح مش موجود في القاموس",
+      "explain": "القاموس فيه مفتاح name بس، ومفيش مفتاح age. لما طلبت student[\"age\"] بايثون مش لاقيه فبيرمي KeyError. لو المفتاح ممكن يكون مش موجود، استخدم .get(\"age\", \"مش موجود\") أو ضيف المفتاح للقاموس الأول.",
+      "bad": "student = {\"name\": \"Ali\"}\nprint(student[\"age\"])",
+      "good": "student = {\"name\": \"Ali\"}\nprint(student.get(\"age\", \"مش موجود\"))",
+      "options": [
+        "القاموس مش بيقبل مفاتيح نصوص",
+        "المفتاح age مش موجود في القاموس",
+        "student لازم يكون ليستة"
+      ],
+      "answer": 1
+    },
+    {
+      "order": 26,
+      "id": "valueerror-int-float",
+      "error": "ValueError",
+      "message": "ValueError: invalid literal for int() with base 10: '18.5'",
+      "title": "int على نص فيه فاصلة عشرية",
+      "explain": "int() بيحوّل نص فيه رقم صحيح بس، والنص \"18.5\" فيه فاصلة عشرية فمش رقم صحيح. لو النص جاي من مدخل ممكن يكون عشري، حوّله لـ float الأول وبعدين int لو فعلًا عايز عدد صحيح.",
+      "bad": "age = int(\"18.5\")",
+      "good": "age = int(float(\"18.5\"))\nprint(age)",
+      "options": [
+        "int بياخد نص فيه رقم صحيح بس، و\"18.5\" فيه فاصلة عشرية",
+        "18.5 أكبر من الحد الأقصى لـ int",
+        "int لازم تاخد رقم مش نص"
+      ],
+      "answer": 0
+    },
+    {
+      "order": 27,
+      "id": "valueerror-unpack-many",
+      "error": "ValueError",
+      "message": "ValueError: too many values to unpack (expected 2, got 3)",
+      "title": "قيم أكتر من المتغيرات",
+      "explain": "كتبت a, b = pair والمتغيرات متوقعين قيمتين، بس pair فيها 3 قيم. الفك (unpacking) لازم عدد المتغيرات يساوي عدد القيم بالظبط. يا تضيف متغير تالت a, b, c، يا تاخد جزء بس من القيم.",
+      "bad": "pair = (1, 2, 3)\na, b = pair",
+      "good": "pair = (1, 2, 3)\na, b, c = pair\nprint(a, b, c)",
+      "options": [
+        "pair فيها قيم أقل من المتغيرات",
+        "المتغيرات a و b لازم يكونوا نصوص",
+        "pair فيها 3 قيم والمتغيرات 2 بس"
+      ],
+      "answer": 2
+    },
+    {
+      "order": 28,
+      "id": "valueerror-unpack-few",
+      "error": "ValueError",
+      "message": "ValueError: not enough values to unpack (expected 3, got 2)",
+      "title": "قيم أقل من المتغيرات",
+      "explain": "كتبت a, b, c = pair والمتغيرات 3، بس pair فيها قيمتين. بايثون مش هيلاقي قيمة تالتة يديها لـ c. عدد المتغيرات لازم يساوي عدد القيم: a, b = pair.",
+      "bad": "pair = (1, 2)\na, b, c = pair",
+      "good": "pair = (1, 2)\na, b = pair\nprint(a, b)",
+      "options": [
+        "pair فيها قيمتين والمتغيرات 3",
+        "pair لازم تكون ليستة مش tuple",
+        "عدد المتغيرات لازم يكون أكبر من القيم"
+      ],
+      "answer": 0
+    },
+    {
+      "order": 29,
+      "id": "valueerror-math-domain",
+      "error": "ValueError",
+      "message": "ValueError: expected a nonnegative input, got -1.0",
+      "title": "جذر سالب في math.sqrt",
+      "explain": "math.sqrt بيحسب الجذر التربيعي للأعداد الموجبة والـ 0 بس. -1 سالب فالجذر مش عدد حقيقي، وبايثون بيرمي ValueError. اتأكد إن الرقم موجب أو صفر قبل ما تنادي الدالة.",
+      "bad": "import math\nprint(math.sqrt(-1))",
+      "good": "import math\nnumber = -1\nif number >= 0:\n    print(math.sqrt(number))\nelse:\n    print(\"مفيش جذر حقيقي لعدد سالب\")",
+      "options": [
+        "math.sqrt محتاجة رقم صحيح مش عشري",
+        "math.sqrt مش بتقبل الأعداد السالبة لأن الجذر التربيعي الحقيقي مش موجود ليها",
+        "import math لازم يكون في آخر الملف"
+      ],
+      "answer": 1
+    },
+    {
+      "order": 30,
+      "id": "zerodivision",
+      "error": "ZeroDivisionError",
+      "message": "ZeroDivisionError: division by zero",
+      "title": "قسمة على صفر",
+      "explain": "القسمة على صفر مش معرّفة في الرياضيات، فبايثون بيرمي ZeroDivisionError لما المقام يبقى 0. قبل القسمة اتأكد إن المقام مش صفر، أو اتعامل مع الحالة دي في if.",
+      "bad": "total = 10\ncount = 0\nprint(total / count)",
+      "good": "total = 10\ncount = 0\nif count != 0:\n    print(total / count)\nelse:\n    print(\"مش بنقسم على صفر\")",
+      "options": [
+        "count لازم يكون 1 على الأقل عشان القسمة تشتغل",
+        "القسمة في بايثون لازم تكون بـ //",
+        "المقام count = 0 والقسمة على صفر مش معرّفة"
+      ],
+      "answer": 2
+    },
+    {
+      "order": 31,
+      "id": "attribute-list-push",
+      "error": "AttributeError",
+      "message": "AttributeError: 'list' object has no attribute 'push'",
+      "title": "push بدل append في ليستة",
+      "explain": "push موجودة في لغات تانية، لكن ليستة بايثون طريقة إضافة عنصر ليها اسمها append. بايثون بيقول إن list معندهاش push. استخدم numbers.append(3).",
+      "bad": "numbers = [1, 2]\nnumbers.push(3)",
+      "good": "numbers = [1, 2]\nnumbers.append(3)\nprint(numbers)",
+      "options": [
+        "الليستة في بايثون بتضيف بـ append مش push",
+        "الليستة لازم تكون فاضية قبل append",
+        "push محتاجة قوسين مربعين"
+      ],
+      "answer": 0
+    },
+    {
+      "order": 32,
+      "id": "attribute-str-append",
+      "error": "AttributeError",
+      "message": "AttributeError: 'str' object has no attribute 'append'",
+      "title": "append على نص",
+      "explain": "النص مش ليستة، فمعندوش append. لو عايز تضيف حاجة في آخر النص، اعمل نص جديد بـ +: word = word + \"!\"، لأن النصوص في بايثون ثابتة.",
+      "bad": "word = \"hello\"\nword.append(\"!\")",
+      "good": "word = \"hello\"\nword = word + \"!\"\nprint(word)",
+      "options": [
+        "append بتزود في نص بس",
+        "النص مش ليستة ومفيهوش append؛ اعمل نص جديد بـ +",
+        "علامة ! مش مسموحة في النصوص"
+      ],
+      "answer": 1
+    },
+    {
+      "order": 33,
+      "id": "filenotfound",
+      "error": "FileNotFoundError",
+      "message": "FileNotFoundError: [Errno 2] No such file or directory: 'data.txt'",
+      "title": "ملف مش موجود",
+      "explain": "بايثون بيدور على data.txt في المجلد اللي البرنامج شغال منه، والملف مش موجود هناك. اتأكد من الاسم والمسار، أو اسأل الأول بـ Path(...).exists() واتعامل مع الحالة لو الملف مش موجود.",
+      "bad": "with open(\"data.txt\", encoding=\"utf-8\") as file:\n    print(file.read())",
+      "good": "from pathlib import Path\npath = Path(\"data.txt\")\nif path.exists():\n    print(path.read_text(encoding=\"utf-8\"))\nelse:\n    print(\"الملف مش موجود\")",
+      "options": [
+        "الملف data.txt مش موجود في المجلد اللي البرنامج شغال منه",
+        "open بتشتغل على النصوص بس",
+        "المسار لازم يكون https"
+      ],
+      "answer": 0
+    },
+    {
+      "order": 34,
+      "id": "modulenotfound",
+      "error": "ModuleNotFoundError",
+      "message": "ModuleNotFoundError: No module named 'maths'",
+      "title": "اسم موديول غلط",
+      "explain": "مفيش موديول اسمه maths؛ الاسم الصح math. بايثون بيدور على الموديول باسمه بالظبط، فأي حرف زيادة في الاسم بيرمي ModuleNotFoundError. لو ده موديول تالت، اتأكد إنه متثبت.",
+      "bad": "import maths\nprint(maths.sqrt(16))",
+      "good": "import math\nprint(math.sqrt(16))",
+      "options": [
+        "math مش متثبت في بايثون",
+        "maths اسم غلط؛ الموديول الصح اسمه math",
+        "import لازم يكون في أول الملف"
+      ],
+      "answer": 1
+    },
+    {
+      "order": 35,
+      "id": "importerror-name",
+      "error": "ImportError",
+      "message": "ImportError: cannot import name 'sqr' from 'math' (unknown location). Did you mean: 'sqrt'?",
+      "title": "اسم دالة مش موجودة في math",
+      "explain": "الموديول math موجود، بس مفيش دالة جواه باسم sqr؛ الاسم الصح sqrt. الرسالة نفسها بتقترح الاسم القريب. صحّح الاسم في from math import sqrt.",
+      "bad": "from math import sqr\nprint(sqr(16))",
+      "good": "from math import sqrt\nprint(sqrt(16))",
+      "options": [
+        "math مفيهوش دالة اسمها sqr؛ الصح sqrt",
+        "from math import لازم يكون في سطر لوحده",
+        "math.sqrt مش بتشتغل على 16"
+      ],
+      "answer": 0
+    },
+    {
+      "order": 36,
+      "id": "runtime-dict-iterate",
+      "error": "RuntimeError",
+      "message": "RuntimeError: dictionary changed size during iteration",
+      "title": "تعديل قاموس وهو بيتلف عليه",
+      "explain": "الـ for ماشي على مفاتيح prices، وجوا اللف بتضيف مفاتيح جديدة للقاموس، فحجم القاموس بيتغير وهو بيتلف عليه. بايثون بيمنع ده ويرمي RuntimeError. الحل: لف على نسخة ثابتة من المفاتيح: for key in list(prices):.",
+      "bad": "prices = {\"a\": 1, \"b\": 2}\nfor key in prices:\n    prices[key + \"!\"] = prices[key]",
+      "good": "prices = {\"a\": 1, \"b\": 2}\nfor key in list(prices):\n    prices[key + \"!\"] = prices[key]\nprint(prices)",
+      "options": [
+        "القاموس فاضي ومفيش مفاتيح",
+        "التعديل بيضيف مفاتيح للقاموس وهو بيتلف عليه؛ لف على list(prices)",
+        "for مش بتشتغل على القواميس"
+      ],
+      "answer": 1
+    },
+    {
+      "order": 37,
+      "id": "recursion-limit",
+      "error": "RecursionError",
+      "message": "RecursionError: maximum recursion depth exceeded",
+      "title": "دالة بتنادي نفسها من غير شرط توقف",
+      "explain": "الدالة countdown بتنادي نفسها من غير أي شرط يوقفها، فكل نداء بيضيف إطار جديد على الذاكرة لحد ما توصل بايثون لحد أقصى للعمق فبيرمي RecursionError. لازم يكون فيه شرط توقف واضح زي if n == 0: return.",
+      "bad": "def countdown(n):\n    countdown(n - 1)\n\ncountdown(3)",
+      "good": "def countdown(n):\n    if n == 0:\n        return\n    print(n)\n    countdown(n - 1)\n\ncountdown(3)",
+      "options": [
+        "الدالة بتنادي نفسها من غير شرط توقف، فالعمق بيزيد لحد الحد الأقصى",
+        "بايثون مش بيسمح للدالة تنادي نفسها",
+        "الرقم 3 كبير على الذاكرة"
+      ],
+      "answer": 0
+    },
+    {
+      "order": 38,
+      "id": "stopiteration",
+      "error": "StopIteration",
+      "message": "StopIteration",
+      "title": "next بعد ما العناصر خلصت",
+      "explain": "iter عمل مكرر على عنصر واحد بس، وأول next رجّعه، والتاني مالوش عنصر فبيرمي StopIteration. لو مش عارف العناصر خلصت ولا لأ، استخدم next(numbers, \"خلصت\") بقيمة افتراضية أو لف بـ for.",
+      "bad": "numbers = iter([1])\nprint(next(numbers))\nprint(next(numbers))",
+      "good": "numbers = iter([1])\nfor number in numbers:\n    print(number)",
+      "options": [
+        "next لازم تاخد قيمتين",
+        "iter مش بيشتغل على الليستة",
+        "المكرر خلص عناصره، وnext مالقتش حاجة ترجعها"
+      ],
+      "answer": 2
+    }
+  ]
+}

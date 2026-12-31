@@ -1,0 +1,15 @@
+{
+  "order": 7,
+  "id": "syntax-unterminated-string",
+  "error": "SyntaxError",
+  "title": "علامة تنصيص من غير قفل",
+  "bad": "print(\"hello)",
+  "good": "print(\"hello\")",
+  "explain": "فتحت علامة تنصيص للنص ونسيت تقفلها بعلامة زيها. من غير القفل، بايثون مش عارف النص بيخلص فين، فبيرمي SyntaxError.",
+  "options": [
+    "علامة التنصيص اللي فتحت النص مش متقفلة",
+    "الدالة print لازم تنتهي بنقطتين",
+    "لازم تحط مسافة بين print والنص"
+  ],
+  "answer": 0
+}

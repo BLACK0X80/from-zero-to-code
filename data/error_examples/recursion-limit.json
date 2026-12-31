@@ -1,0 +1,15 @@
+{
+  "order": 37,
+  "id": "recursion-limit",
+  "error": "RecursionError",
+  "title": "دالة بتنادي نفسها من غير شرط توقف",
+  "bad": "def countdown(n):\n    countdown(n - 1)\n\ncountdown(3)",
+  "good": "def countdown(n):\n    if n == 0:\n        return\n    print(n)\n    countdown(n - 1)\n\ncountdown(3)",
+  "explain": "الدالة countdown بتنادي نفسها من غير أي شرط يوقفها، فكل نداء بيضيف إطار جديد على الذاكرة لحد ما توصل بايثون لحد أقصى للعمق فبيرمي RecursionError. لازم يكون فيه شرط توقف واضح زي if n == 0: return.",
+  "options": [
+    "الدالة بتنادي نفسها من غير شرط توقف، فالعمق بيزيد لحد الحد الأقصى",
+    "بايثون مش بيسمح للدالة تنادي نفسها",
+    "الرقم 3 كبير على الذاكرة"
+  ],
+  "answer": 0
+}

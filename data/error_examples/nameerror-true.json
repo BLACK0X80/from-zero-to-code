@@ -1,0 +1,15 @@
+{
+  "order": 2,
+  "id": "nameerror-true",
+  "error": "NameError",
+  "title": "true بدل True",
+  "bad": "flag = true\nif flag:\n    print(\"شغال\")",
+  "good": "flag = True\nif flag:\n    print(\"شغال\")",
+  "explain": "أسماء القيم المنطقية في بايثون بتبدأ بحرف كابيتال: True و False. لما كتبت true بحروف صغيرة، بايثون افتكر إنه اسم متغير عادي ومش لاقيه. الرسالة نفسها بتقترح True.",
+  "options": [
+    "true لازم تتكتب بحروف كابيتال True لأن بايثون حساس لحالة الحروف",
+    "flag لازم يكون نص مش قيمة منطقية",
+    "print مش بتشتغل جوه if"
+  ],
+  "answer": 0
+}

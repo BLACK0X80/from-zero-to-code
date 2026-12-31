@@ -1,0 +1,15 @@
+{
+  "order": 36,
+  "id": "runtime-dict-iterate",
+  "error": "RuntimeError",
+  "title": "تعديل قاموس وهو بيتلف عليه",
+  "bad": "prices = {\"a\": 1, \"b\": 2}\nfor key in prices:\n    prices[key + \"!\"] = prices[key]",
+  "good": "prices = {\"a\": 1, \"b\": 2}\nfor key in list(prices):\n    prices[key + \"!\"] = prices[key]\nprint(prices)",
+  "explain": "الـ for ماشي على مفاتيح prices، وجوا اللف بتضيف مفاتيح جديدة للقاموس، فحجم القاموس بيتغير وهو بيتلف عليه. بايثون بيمنع ده ويرمي RuntimeError. الحل: لف على نسخة ثابتة من المفاتيح: for key in list(prices):.",
+  "options": [
+    "القاموس فاضي ومفيش مفاتيح",
+    "التعديل بيضيف مفاتيح للقاموس وهو بيتلف عليه؛ لف على list(prices)",
+    "for مش بتشتغل على القواميس"
+  ],
+  "answer": 1
+}
