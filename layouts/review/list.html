@@ -1,0 +1,136 @@
+{{ define "main" }}
+  {{- $raw := resources.Get "review/cards.json" -}}
+  {{- if not $raw -}}{{ errorf "review layout: assets/review/cards.json is missing" }}{{ end -}}
+  {{- $data := $raw | transform.Unmarshal -}}
+  {{- $counts := $data.counts -}}
+  {{- $json := $raw | minify | fingerprint -}}
+  {{- $labels := dict
+    "deckEmpty" (i18n "reviewJsDeckEmpty")
+    "dailyEmpty" (i18n "reviewJsDailyEmpty")
+    "dailyNote" (i18n "reviewDailyNote")
+    "counter" (i18n "reviewJsCounter")
+    "kindGlossary" (i18n "reviewJsKindGlossary")
+    "kindQuiz" (i18n "reviewJsKindQuiz")
+    "loadError" (i18n "reviewJsLoadError")
+    "thinkAnnounce" (i18n "reviewJsThinkAnnounce")
+    "answerAnnounce" (i18n "reviewJsAnswerAnnounce")
+    "knownSaved" (i18n "reviewJsKnownSaved")
+    "againSaved" (i18n "reviewJsAgainSaved")
+    "deckDone" (i18n "reviewJsDeckDone")
+    "dailyDone" (i18n "reviewJsDailyDone")
+    "exportDone" (i18n "reviewJsExportDone")
+    "importDone" (i18n "reviewJsImportDone")
+    "importBad" (i18n "reviewJsImportBad")
+    "importReadError" (i18n "reviewJsImportReadError")
+  -}}
+  <header class="section-head">
+    <div>
+      <h1>{{ .Title }}</h1>
+      <p class="section-head__more">{{ i18n "reviewIntro" }}</p>
+    </div>
+  </header>
+
+  {{ with .Content }}<div class="post-content">{{ . }}</div>{{ end }}
+
+  <noscript>
+    <section class="review-fallback pixel-panel">
+      <h2>{{ i18n "reviewNoJsTitle" }}</h2>
+      <p>{{ i18n "reviewNoJsBody" }}</p>
+      <p>{{ printf (i18n "reviewCounts") $counts.total $counts.glossary $counts.quiz }}</p>
+      <ul class="review-fallback__links">
+        <li><a href="{{ "glossary/" | relLangURL }}">{{ i18n "glossaryTitle" }}</a></li>
+        <li><a href="{{ "lessons/" | relLangURL }}">{{ i18n "allPosts" }}</a></li>
+        <li><a href="{{ "dashboard/" | relLangURL }}">{{ i18n "myProgress" }}</a></li>
+      </ul>
+    </section>
+  </noscript>
+
+  <section class="review" data-review-app hidden
+    data-review-src="{{ $json.RelPermalink }}"
+    data-labels="{{ $labels | jsonify }}">
+    <div class="review__toolbar">
+      <div class="review__modes" role="group" aria-label="{{ i18n "reviewModesLabel" }}">
+        <button type="button" class="btn btn--small review__mode" data-review-mode="deck" aria-pressed="true">{{ i18n "reviewModeDeck" }}</button>
+        <button type="button" class="btn btn--small btn--ghost review__mode" data-review-mode="daily" aria-pressed="false">{{ i18n "reviewModeDaily" }}</button>
+      </div>
+    </div>
+    <p class="review__storage" data-review-storage hidden>{{ i18n "reviewStorageOff" }}</p>
+    <p class="review__status" data-review-status role="status" aria-live="polite">{{ i18n "reviewLoading" }}</p>
+    <p class="review__mode-note" data-review-mode-note>{{ i18n "reviewDeckNote" }}</p>
+
+    <div class="review__layout">
+      <section class="review__card-wrap" aria-label="{{ i18n "reviewCardLabel" }}">
+        <article class="review__card" data-review-card hidden data-review-phase="question">
+          <div class="review__meta">
+            <span class="chip" data-review-kind></span>
+            <span class="chip chip--level" data-review-level></span>
+            <span class="review__topic" data-review-topic></span>
+          </div>
+          <h2 class="review__question" id="review-question" data-review-question dir="auto"></h2>
+          <p class="review__counter" data-review-counter></p>
+          <div class="review__question-actions" data-review-question-actions>
+            <button type="button" class="btn" data-review-think>{{ i18n "reviewThink" }}</button>
+          </div>
+          <div class="review__think" data-review-think-panel hidden>
+            <p>{{ i18n "reviewThinkHint" }}</p>
+            <button type="button" class="btn" data-review-reveal>{{ i18n "reviewReveal" }}</button>
+          </div>
+          <div class="review__answer" data-review-answer hidden>
+            <p class="review__answer-label">{{ i18n "reviewAnswerLabel" }}</p>
+            <p class="review__answer-text" data-review-answer-text dir="auto"></p>
+            <p class="review__explain" data-review-explain dir="auto"></p>
+            <div class="review__grade">
+              <button type="button" class="btn review__known" data-review-known>{{ i18n "reviewKnown" }}</button>
+              <button type="button" class="btn btn--ghost review__again" data-review-again>{{ i18n "reviewAgain" }}</button>
+            </div>
+          </div>
+        </article>
+
+        <div class="review__empty" data-review-empty hidden tabindex="-1">
+          <p data-review-empty-text></p>
+          <div class="btn-row">
+            <a class="btn btn--small" href="{{ "lessons/" | relLangURL }}">{{ i18n "allPosts" }}</a>
+            <a class="btn btn--small btn--ghost" href="{{ "dashboard/" | relLangURL }}">{{ i18n "myProgress" }}</a>
+          </div>
+        </div>
+      </section>
+
+      <aside class="review__side" aria-label="{{ i18n "reviewStatsTitle" }}">
+        <h2 class="review__side-title">{{ i18n "reviewStatsTitle" }}</h2>
+        <p class="review__side-note">{{ i18n "reviewStatsNote" }}</p>
+        <div class="review__totals">
+          <div class="review__total">
+            <span class="review__total-value" data-review-stat="total">{{ $counts.total }}</span>
+            <span class="review__total-label">{{ i18n "reviewTotal" }}</span>
+          </div>
+          <div class="review__total">
+            <span class="review__total-value" data-review-stat="reviewed">0</span>
+            <span class="review__total-label">{{ i18n "reviewReviewed" }}</span>
+          </div>
+          <div class="review__total">
+            <span class="review__total-value" data-review-stat="due">0</span>
+            <span class="review__total-label">{{ i18n "reviewDue" }}</span>
+          </div>
+        </div>
+        <ol class="review__boxes">
+          {{ range seq 1 5 }}
+          <li class="review__box">
+            <span class="review__box-label">{{ printf (i18n "reviewBoxLabel") . }}</span>
+            <span class="review__box-count" data-review-box="{{ . }}">0</span>
+          </li>
+          {{ end }}
+        </ol>
+        <div class="review__io">
+          <h3 class="review__io-title">{{ i18n "reviewProgressTitle" }}</h3>
+          <p class="review__io-note">{{ i18n "reviewProgressNote" }}</p>
+          <div class="btn-row">
+            <button type="button" class="btn btn--small" data-review-export>{{ i18n "reviewExport" }}</button>
+            <button type="button" class="btn btn--small btn--ghost" data-review-import-button>{{ i18n "reviewImport" }}</button>
+          </div>
+          <input id="review-import" class="sr-only" type="file" accept="application/json,.json" data-review-import tabindex="-1" aria-label="{{ i18n "reviewImportLabel" }}">
+          <p class="review__io-status" data-review-io-status role="status" aria-live="polite"></p>
+        </div>
+      </aside>
+    </div>
+  </section>
+{{ end }}

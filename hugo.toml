@@ -49,6 +49,10 @@ ignoreFiles = ["content/posts/.*", "content/archives\\.md"]
     url = "/glossary/"
     icon = "book"
   [[params.nav]]
+    name = "المراجعة"
+    url = "/review/"
+    icon = "review"
+  [[params.nav]]
     name = "المشاريع"
     url = "/student-projects/"
     icon = "code"

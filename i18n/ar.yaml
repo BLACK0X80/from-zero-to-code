@@ -681,3 +681,93 @@
   translation: "المسافات غلط"
 - id: parsonsMarkDistractor
   translation: "مش من الحل"
+- id: reviewIntro
+  translation: "بطاقات من القاموس وكويزات الدروس بنظام 5 صناديق. راجع اللي مستحق النهارده، أو جرّب تحدي اليوم."
+- id: reviewNoJsTitle
+  translation: "المراجعة التفاعلية محتاجة JavaScript"
+- id: reviewNoJsBody
+  translation: "من غير JavaScript مش هتقدر تقلب البطاقات ولا يتحفظ تقدمك على الجهاز. تقدر تقرا القاموس كامل من صفحة القاموس، وتجرب كويزات كل درس من جواه."
+- id: reviewCounts
+  translation: "فيه %d بطاقة جاهزة للمراجعة: %d من القاموس و %d من كويزات الدروس."
+- id: reviewModesLabel
+  translation: "نمط المراجعة"
+- id: reviewModeDeck
+  translation: "البطاقات المستحقة"
+- id: reviewModeDaily
+  translation: "تحدي اليوم"
+- id: reviewDeckNote
+  translation: "البطاقات المستحقة: البطاقات الجديدة وكل بطاقة موعدها جه."
+- id: reviewDailyNote
+  translation: "تحدي اليوم: 5 بطاقات من كويزات الدروس اللي علّمت عليها إنك خلصتها."
+- id: reviewCardLabel
+  translation: "بطاقة المراجعة"
+- id: reviewThink
+  translation: "فكّر"
+- id: reviewThinkHint
+  translation: "خد وقتك وفكّر في الإجابة قبل ما تكشفها."
+- id: reviewReveal
+  translation: "إظهار الإجابة"
+- id: reviewAnswerLabel
+  translation: "الإجابة"
+- id: reviewKnown
+  translation: "عرفتها"
+- id: reviewAgain
+  translation: "لسه"
+- id: reviewStatsTitle
+  translation: "الإحصائيات"
+- id: reviewStatsNote
+  translation: "الأرقام دي محسوبة من البطاقات المحفوظة على الجهاز. البطاقات الجديدة بتبدأ في الصندوق 1، ومجموع الصناديق = عدد البطاقات."
+- id: reviewTotal
+  translation: "كل البطاقات"
+- id: reviewReviewed
+  translation: "اتراجع منها"
+- id: reviewDue
+  translation: "مستحقة النهارده"
+- id: reviewBoxLabel
+  translation: "صندوق %d"
+- id: reviewProgressTitle
+  translation: "حفظ التقدم"
+- id: reviewProgressNote
+  translation: "التصدير بينزل ملف JSON فيه الصناديق والتواريخ. الاستيراد بيستبدل تقدم المراجعة اللي على الجهاز."
+- id: reviewExport
+  translation: "صدّر التقدم"
+- id: reviewImport
+  translation: "استورد ملف"
+- id: reviewImportLabel
+  translation: "اختار ملف JSON فيه تقدم مراجعة"
+- id: reviewStorageOff
+  translation: "المتصفح مش مسموح له يخزن على الجهاز. المراجعة شغالة، بس تقدمك هيضيع لما تقفل الصفحة. استخدم التصدير لو عايز تحتفظ بيه."
+- id: reviewLoading
+  translation: "بنحمّل البطاقات..."
+- id: reviewJsDeckEmpty
+  translation: "مفيش بطاقات مستحقة دلوقتي. كل البطاقات اللي موعدها النهارده خلصت."
+- id: reviewJsDailyEmpty
+  translation: "مفيش تحدي النهارده: لسه ماعلّمتش على دروس خلصتها. علّم على درس خلصته وارجع."
+- id: reviewJsCounter
+  translation: "فاضل %d بطاقة"
+- id: reviewJsKindGlossary
+  translation: "قاموس"
+- id: reviewJsKindQuiz
+  translation: "كويز"
+- id: reviewJsLoadError
+  translation: "تعذر تحميل بطاقات المراجعة. جرّب تحديث الصفحة."
+- id: reviewJsThinkAnnounce
+  translation: "فكّر في الإجابة وبعدين اكشفها."
+- id: reviewJsAnswerAnnounce
+  translation: "الإجابة ظهرت. قيّم نفسك: عرفتها ولا لسه؟"
+- id: reviewJsKnownSaved
+  translation: "تمام، البطاقة طلعت للصندوق %d. فاضل %d بطاقة."
+- id: reviewJsAgainSaved
+  translation: "البطاقة رجعت للصندوق 1 وهتظهر تاني في نفس الجلسة. فاضل %d بطاقة."
+- id: reviewJsDeckDone
+  translation: "خلصت البطاقات المستحقة في الجلسة دي (%d بطاقة)."
+- id: reviewJsDailyDone
+  translation: "خلصت تحدي اليوم (%d بطاقة)."
+- id: reviewJsExportDone
+  translation: "نزل ملف التقدم: %d بطاقة محفوظة."
+- id: reviewJsImportDone
+  translation: "اتستورد %d بطاقة من الملف."
+- id: reviewJsImportBad
+  translation: "الملف ده مش ملف تقدم مراجعة صالح."
+- id: reviewJsImportReadError
+  translation: "مقدرناش نقرا الملف."

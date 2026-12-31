@@ -1,0 +1,5041 @@
+{
+  "version": 1,
+  "counts": {
+    "total": 503,
+    "glossary": 43,
+    "quiz": 460,
+    "lessons": 92
+  },
+  "cards": [
+    {
+      "id": "glossary-algorithm",
+      "kind": "glossary",
+      "level": "L4",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «الخوارزمية»؟",
+      "answer": "خطوات محددة ومحدودة بتحل مشكلة معينة. لو مفيش نهاية، أو مفيش خطوات واضحة، مش خوارزمية.",
+      "explain": "بالإنجليزي: Algorithm"
+    },
+    {
+      "id": "glossary-byte",
+      "kind": "glossary",
+      "level": "L0",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «بايت»؟",
+      "answer": "٨ بتات. البايت الواحد بيشيل رقم من 0 لـ 255.",
+      "explain": "بالإنجليزي: Byte"
+    },
+    {
+      "id": "glossary-bit",
+      "kind": "glossary",
+      "level": "L0",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «بت»؟",
+      "answer": "أصغر وحدة بيانات، قيمتها 0 أو 1. مش بتعرف تشيل غير القيمتين دول.",
+      "explain": "بالإنجليزي: Bit"
+    },
+    {
+      "id": "glossary-binary",
+      "kind": "glossary",
+      "level": "L0",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «عدد ثنائي»؟",
+      "answer": "طريقة كتابة الأرقام بقاعدتين بس: 0 و1، وكل خانة بتساوي ضعف اللي على يمينها.",
+      "explain": "بالإنجليزي: Binary"
+    },
+    {
+      "id": "glossary-hexadecimal",
+      "kind": "glossary",
+      "level": "L0",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «ست عشري»؟",
+      "answer": "طريقة كتابة مختصرة للـ Binary، بقاعدة 16. الرقم الواحد بيغطي 4 بتات.",
+      "explain": "بالإنجليزي: Hexadecimal"
+    },
+    {
+      "id": "glossary-variable",
+      "kind": "glossary",
+      "level": "L1",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «متغير»؟",
+      "answer": "اسم بيدل على مكان في الذاكرة، بتحفظ فيه قيمة بتتغير مع الوقت.",
+      "explain": "بالإنجليزي: Variable"
+    },
+    {
+      "id": "glossary-scope",
+      "kind": "glossary",
+      "level": "L1",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «نطاق»؟",
+      "answer": "الحدود اللي المتغير بيبان جواها. متغير جوه دالة مبيبانش برّاها.",
+      "explain": "بالإنجليزي: Scope"
+    },
+    {
+      "id": "glossary-function",
+      "kind": "glossary",
+      "level": "L1",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «دالة»؟",
+      "answer": "بلوك كود ليه اسم، بتاخد مدخلات وترجع ناتج، والهدف إنك تكتبه مرة وتستخدمه كتير.",
+      "explain": "بالإنجليزي: Function"
+    },
+    {
+      "id": "glossary-recursion",
+      "kind": "glossary",
+      "level": "L1",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «استدعاء ذاتي»؟",
+      "answer": "دالة بتنادي نفسها على نسخة أصغر من المدخل، لحد ما توصل للحالة الأساسية.",
+      "explain": "بالإنجليزي: Recursion"
+    },
+    {
+      "id": "glossary-time-complexity",
+      "kind": "glossary",
+      "level": "L4",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «تعقيد الوقت»؟",
+      "answer": "مقياس لنمو عدد الخطوات مع نمو المدخل، مش للوقت بالثواني.",
+      "explain": "بالإنجليزي: Time Complexity"
+    },
+    {
+      "id": "glossary-big-o",
+      "kind": "glossary",
+      "level": "L4",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «Big O»؟",
+      "answer": "تدوين بيوصف الحد الأعلى لنمو الشغل مع المدخل. بيشيل الثوابت والحدود الصغيرة.",
+      "explain": "بالإنجليزي: Big O"
+    },
+    {
+      "id": "glossary-array",
+      "kind": "glossary",
+      "level": "L3",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «مصفوفة»؟",
+      "answer": "عناصر متخزنة جنب بعض في الذاكرة وليها فهارس، فالوصول لأي عنصر بياخد وقت ثابت.",
+      "explain": "بالإنجليزي: Array"
+    },
+    {
+      "id": "glossary-linked-list",
+      "kind": "glossary",
+      "level": "L3",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «قائمة مترابطة»؟",
+      "answer": "عقد، كل عقدة فيها قيمة ومؤشر لللي بعدها. الإضافة والمسح رخيصين، لكن الوصول لازم تتمشى.",
+      "explain": "بالإنجليزي: Linked List"
+    },
+    {
+      "id": "glossary-stack",
+      "kind": "glossary",
+      "level": "L3",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «مكدس»؟",
+      "answer": "آخر اللي دخل أول اللي خرج. زي رصة أطباق.",
+      "explain": "بالإنجليزي: Stack"
+    },
+    {
+      "id": "glossary-queue",
+      "kind": "glossary",
+      "level": "L3",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «طابور»؟",
+      "answer": "أول اللي دخل أول اللي خرج. زي صف العيش.",
+      "explain": "بالإنجليزي: Queue"
+    },
+    {
+      "id": "glossary-hash-table",
+      "kind": "glossary",
+      "level": "L3",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «جدول تجزئة»؟",
+      "answer": "بيخزن المفاتيح في خانات محسوبة بدالة تجزئة، فالبحث بيروح للخانة على طول.",
+      "explain": "بالإنجليزي: Hash Table"
+    },
+    {
+      "id": "glossary-collision",
+      "kind": "glossary",
+      "level": "L3",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «تصادم»؟",
+      "answer": "لمّا مفتاحين مختلفين تقع في نفس الخانة في الـ Hash Table، ولازم تحل المشكلة.",
+      "explain": "بالإنجليزي: Collision"
+    },
+    {
+      "id": "glossary-binary-search-tree",
+      "kind": "glossary",
+      "level": "L3",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «شجرة بحث ثنائية»؟",
+      "answer": "شجرة كل عقدة فيها عنصر أصغر على شمالها وأكبر على يمينها، فالبحث بيقصّ نص كل مستوى.",
+      "explain": "بالإنجليزي: Binary Search Tree"
+    },
+    {
+      "id": "glossary-heap",
+      "kind": "glossary",
+      "level": "L3",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «كومة»؟",
+      "answer": "شجرة ثنائية كاملة، الأب دايمًا أكبر أو أصغر من أولاده، فجذرها بياخد أكبر أو أصغر عنصر بسرعة.",
+      "explain": "بالإنجليزي: Heap"
+    },
+    {
+      "id": "glossary-graph",
+      "kind": "glossary",
+      "level": "L3",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «رسم بياني»؟",
+      "answer": "مجموعة نقاط ومجموعة خطوط بتوصلهم. بيوصّف الشبكات والف كه.",
+      "explain": "بالإنجليزي: Graph"
+    },
+    {
+      "id": "glossary-binary-search",
+      "kind": "glossary",
+      "level": "L4",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «البحث الثنائي»؟",
+      "answer": "بتبحث في مصفوفة مرتبة، وكل خطوة بتشيل نص الباقي. تعقيده O(log n).",
+      "explain": "بالإنجليزي: Binary Search"
+    },
+    {
+      "id": "glossary-merge-sort",
+      "kind": "glossary",
+      "level": "L4",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «الترتيب بالدمج»؟",
+      "answer": "بيقسّم لنصين، يرتب كل نص، وبعدين يدمجهم. دايمًا O(n log n) بس بيحتاج ذاكرة زيادة.",
+      "explain": "بالإنجليزي: Merge Sort"
+    },
+    {
+      "id": "glossary-dynamic-programming",
+      "kind": "glossary",
+      "level": "L4",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «البرمجة الديناميكية»؟",
+      "answer": "بتحل المشكلة الكبيرة بحل نفسها على مشاكل أصغر، وتخزن الحلول عشان ماتحسبهاش تاني.",
+      "explain": "بالإنجليزي: Dynamic Programming"
+    },
+    {
+      "id": "glossary-greedy",
+      "kind": "glossary",
+      "level": "L4",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «الطمع»؟",
+      "answer": "بتاخد أفضل اختيار في اللحظة الحالية وتمشي، وده بيصح لما المشكلة عندها خاصية الاختيار الطمعي.",
+      "explain": "بالإنجليزي: Greedy"
+    },
+    {
+      "id": "glossary-backtracking",
+      "kind": "glossary",
+      "level": "L4",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «التراجع»؟",
+      "answer": "بتجرب اختيار، ولو الطريق مسدود ترجع تمسحه وتجرب غيره.",
+      "explain": "بالإنجليزي: Backtracking"
+    },
+    {
+      "id": "glossary-bfs",
+      "kind": "glossary",
+      "level": "L4",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «البحث بعرض»؟",
+      "answer": "بتمشي على المستويات، كل جيران النقطة الأول، وبكده بتلاقي أقصر مسار في رسم غير موزون.",
+      "explain": "بالإنجليزي: BFS"
+    },
+    {
+      "id": "glossary-dfs",
+      "kind": "glossary",
+      "level": "L4",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «البحث بالعمق»؟",
+      "answer": "بتغور في الفرع لحد آخره وبعدين ترجع. مفيد في الكشف عن الدورات والتوصيل.",
+      "explain": "بالإنجليزي: DFS"
+    },
+    {
+      "id": "glossary-dijkstra",
+      "kind": "glossary",
+      "level": "L4",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «ديكسترا»؟",
+      "answer": "بتحسب أقصر مسار من نقطة لكل النقط في رسم أوزانه موجبة، باستخدام طابور أولوية.",
+      "explain": "بالإنجليزي: Dijkstra"
+    },
+    {
+      "id": "glossary-minimum-spanning-tree",
+      "kind": "glossary",
+      "level": "L4",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «شجرة الامتداد الصغرى»؟",
+      "answer": "أصغر مجموع أوزان لخطوط بتوصل كل النقط ببعضها من غير دواير.",
+      "explain": "بالإنجليزي: Minimum Spanning Tree"
+    },
+    {
+      "id": "glossary-union-find",
+      "kind": "glossary",
+      "level": "L4",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «الاتحاد والبحث»؟",
+      "answer": "هيكل بيجاوب بسرعة: هل العنصرين في نفس المجموعة؟ وبيوحد مجموعتين.",
+      "explain": "بالإنجليزي: Union Find"
+    },
+    {
+      "id": "glossary-operating-system",
+      "kind": "glossary",
+      "level": "L5",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «نظام التشغيل»؟",
+      "answer": "البرنامج اللي بيدير الجهاز: الذاكرة، المعالج، الملفات، والبرامج التانية.",
+      "explain": "بالإنجليزي: Operating System"
+    },
+    {
+      "id": "glossary-kernel",
+      "kind": "glossary",
+      "level": "L5",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «النواة»؟",
+      "answer": "الجزء الأساسي من نظام التشغيل، بيشتغل بأعلى صلاحية وبيكلم الهاردوير مباشرة.",
+      "explain": "بالإنجليزي: Kernel"
+    },
+    {
+      "id": "glossary-compiler",
+      "kind": "glossary",
+      "level": "L5",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «مُترجِم»؟",
+      "answer": "برنامج بيترجم الكود اللي كتبته لملف تعليمات الجهاز يفهمها قبل التشغيل.",
+      "explain": "بالإنجليزي: Compiler"
+    },
+    {
+      "id": "glossary-interpreter",
+      "kind": "glossary",
+      "level": "L5",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «مُفسِّر»؟",
+      "answer": "بينفّذ الكود سطر بسطر من غير ما يترجمه كله لملف تنفيذي الأول.",
+      "explain": "بالإنجليزي: Interpreter"
+    },
+    {
+      "id": "glossary-process-thread",
+      "kind": "glossary",
+      "level": "L5",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «العملية والخيط»؟",
+      "answer": "العملية برنامج شغال ليه ذاكرة خاصة، والخيط وحدة تنفيذ جوه العملية بتشاركها الذاكرة.",
+      "explain": "بالإنجليزي: Process &amp; Thread"
+    },
+    {
+      "id": "glossary-protocol",
+      "kind": "glossary",
+      "level": "L5",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «بروتوكول»؟",
+      "answer": "اتفاق مكتوب عن شكل الرسايل وترتيبها بين طرفين. من غيره مفيش تفاهم.",
+      "explain": "بالإنجليزي: Protocol"
+    },
+    {
+      "id": "glossary-database",
+      "kind": "glossary",
+      "level": "L5",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «قاعدة بيانات»؟",
+      "answer": "برنامج متخصص في تخزين البيانات واسترجاعها بأمان وسرعة، مع ضمان إنها ماتضيعش.",
+      "explain": "بالإنجليزي: Database"
+    },
+    {
+      "id": "glossary-primary-key",
+      "kind": "glossary",
+      "level": "L5",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «مفتاح أساسي»؟",
+      "answer": "عمود بيميز كل صف بشكل فريد، ومينفعش يتكرر ولا يكون فاضي.",
+      "explain": "بالإنجليزي: Primary Key"
+    },
+    {
+      "id": "glossary-index",
+      "kind": "glossary",
+      "level": "L5",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «فهرس»؟",
+      "answer": "هيكل مساعد بيسرّع البحث في عمود معين، بس بيكلف مساحة ووقت في الكتابة.",
+      "explain": "بالإنجليزي: Index"
+    },
+    {
+      "id": "glossary-unit-test",
+      "kind": "glossary",
+      "level": "L6",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «اختبار الوحدة»؟",
+      "answer": "اختبار بيتأكد إن دالة واحدة بتعمل اللي المفروض، وبيكشف أي تغيير كسر حاجة.",
+      "explain": "بالإنجليزي: Unit Test"
+    },
+    {
+      "id": "glossary-branch",
+      "kind": "glossary",
+      "level": "L6",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «فرع»؟",
+      "answer": "نسخة من تاريخ المشروع بتقدر تشتغل عليها لوحدك وتدمجها بعدين.",
+      "explain": "بالإنجليزي: Branch"
+    },
+    {
+      "id": "glossary-merge",
+      "kind": "glossary",
+      "level": "L6",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «دمج»؟",
+      "answer": "ضم شغل فرع في فرع تاني، وأحيانًا بيحتاج تحل تعارضات.",
+      "explain": "بالإنجليزي: Merge"
+    },
+    {
+      "id": "glossary-pull-request",
+      "kind": "glossary",
+      "level": "L6",
+      "lesson": "",
+      "topic": "",
+      "question": "إيه معنى «طلب سحب»؟",
+      "answer": "طلب رسمي إن شغلك في فرع يتدمج في الفرع الأساسي، ومعاه مراجعة الكود.",
+      "explain": "بالإنجليزي: Pull Request"
+    },
+    {
+      "id": "quiz-how-computers-work-1",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "how-computers-work",
+      "topic": "الكمبيوتر بيشتغل إزاي",
+      "question": "إيه الفرق الأساسي بين الرام والهارد؟",
+      "answer": "الرام أسرع وبيفضى لما تقفل، الهارد أبطأ وبيفضل",
+      "explain": "الرام مكان الشغل المؤقت: سريع جداً وبيفضى مع إغلاق الجهاز. الهارد تخزين دائم: أبطأ بكتير بس البيانات بتفضل."
+    },
+    {
+      "id": "quiz-how-computers-work-2",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "how-computers-work",
+      "topic": "الكمبيوتر بيشتغل إزاي",
+      "question": "الـ Byte فيه كام Bit؟",
+      "answer": "8",
+      "explain": "البايت = 8 بتات، وبيمثل رقم من 0 لـ 255."
+    },
+    {
+      "id": "quiz-how-computers-work-3",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "how-computers-work",
+      "topic": "الكمبيوتر بيشتغل إزاي",
+      "question": "الجهاز بطيء والرام واصلة 98%. إيه اللي بيحصل فعلياً؟",
+      "answer": "نظام التشغيل بيستخدم الهارد كذاكرة، فالشغل بيمشي بسرعة الهارد",
+      "explain": "مفيش حاجة بتقف. الشغل بيكمل، بس بسرعة الطبقة الأبطأ."
+    },
+    {
+      "id": "quiz-how-computers-work-4",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "how-computers-work",
+      "topic": "الكمبيوتر بيشتغل إزاي",
+      "question": "ليه المعالج مش بيفهم الكود اللي بتكتبه على طول؟",
+      "answer": "عشان بيفهم تعليمات بسيطة وأرقام بس، فمحتاج مترجم يحوّل الكود",
+      "explain": "ده سبب وجود الـ Compiler والـ Interpreter، وهنشرحهم في L5."
+    },
+    {
+      "id": "quiz-how-computers-work-5",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "how-computers-work",
+      "topic": "الكمبيوتر بيشتغل إزاي",
+      "question": "برنامج بيعمل نفس عدد الخطوات مهما كبر المدخل. تعقيده إيه؟",
+      "answer": "O(1)",
+      "explain": "عدد الخطوات ثابت مهما كبر المدخل، فالتعقيد ثابت O(1)."
+    },
+    {
+      "id": "quiz-binary-and-hex-1",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "binary-and-hex",
+      "topic": "Binary وHex من غير رعب",
+      "question": "الرقم 1010 بالثنائي يساوي كام بالعشري؟",
+      "answer": "10",
+      "explain": "8 + 2 = 10."
+    },
+    {
+      "id": "quiz-binary-and-hex-2",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "binary-and-hex",
+      "topic": "Binary وHex من غير رعب",
+      "question": "خانة Hex واحدة بتساوي كام بت؟",
+      "answer": "4",
+      "explain": "16 = 2⁴، فكل خانة Hex بتغطي 4 بتات."
+    },
+    {
+      "id": "quiz-binary-and-hex-3",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "binary-and-hex",
+      "topic": "Binary وHex من غير رعب",
+      "question": "البايت بيمثل أرقام من كام لكام؟",
+      "answer": "0 لـ 255",
+      "explain": "2⁸ = 256 قيمة، من 0 لـ 255."
+    },
+    {
+      "id": "quiz-binary-and-hex-4",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "binary-and-hex",
+      "topic": "Binary وHex من غير رعب",
+      "question": "0x10 بتساوي كام بالعشري؟",
+      "answer": "16",
+      "explain": "1×16 + 0×1 = 16."
+    },
+    {
+      "id": "quiz-binary-and-hex-5",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "binary-and-hex",
+      "topic": "Binary وHex من غير رعب",
+      "question": "ليه الـ Hex مفيد أكتر من الثنائي في القراية؟",
+      "answer": "لأنه بيكتب نفس المعلومة بحروف أقل",
+      "explain": "الجهاز بيشتغل ثنائي. الـ Hex مجرد طريقة كتابة أقصر للإنسان."
+    },
+    {
+      "id": "quiz-text-and-colors-1",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "text-and-colors",
+      "topic": "النصوص والألوان: ASCII وUnicode وRGB",
+      "question": "الحرف العربي في UTF-8 بياخد كام بايت؟",
+      "answer": "2",
+      "explain": "الحرف العربي بياخد بايتين في UTF-8، والحرف الإنجليزي بايت واحد."
+    },
+    {
+      "id": "quiz-text-and-colors-2",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "text-and-colors",
+      "topic": "النصوص والألوان: ASCII وUnicode وRGB",
+      "question": "إيه ASCII؟",
+      "answer": "جدول قديم لـ 128 رمز إنجليزي",
+      "explain": "ASCII جدول ترميز، وفيه 128 رمز بس."
+    },
+    {
+      "id": "quiz-text-and-colors-3",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "text-and-colors",
+      "topic": "النصوص والألوان: ASCII وUnicode وRGB",
+      "question": "ليه الملف العربي أكبر من الإنجليزي بنفس عدد الحروف؟",
+      "answer": "لأن كل حرف عربي بياخد بايتين في UTF-8",
+      "explain": "السبب تقني بحت، مش علاقة باللغة نفسها."
+    },
+    {
+      "id": "quiz-text-and-colors-4",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "text-and-colors",
+      "topic": "النصوص والألوان: ASCII وUnicode وRGB",
+      "question": "#FF0000 ده لون إيه؟",
+      "answer": "أحمر",
+      "explain": "R=255، G=0، B=0، يعني أحمر خالص."
+    },
+    {
+      "id": "quiz-text-and-colors-5",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "text-and-colors",
+      "topic": "النصوص والألوان: ASCII وUnicode وRGB",
+      "question": "فتحت ملف ولقيت رموز غريبة. إيه السبب الأرجح؟",
+      "answer": "الملف اتقرا بترميز مختلف عن اللي اتكتب بيه",
+      "explain": "ده اسمه Mojibake، والبيانات سليمة، التفسير هو الغلط."
+    },
+    {
+      "id": "quiz-install-python-vscode-1",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "install-python-vscode",
+      "topic": "تسطيب Python وVS Code",
+      "question": "الـ PATH بيعمل إيه؟",
+      "answer": "قائمة مجلدات نظام التشغيل بيدوّر فيها على الأوامر",
+      "explain": "لما تكتب أمر، النظام بيدوّر عليه في مجلدات الـ PATH بالترتيب."
+    },
+    {
+      "id": "quiz-install-python-vscode-2",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "install-python-vscode",
+      "topic": "تسطيب Python وVS Code",
+      "question": "ليه لازم تفتح مجلد مش ملف في VS Code؟",
+      "answer": "عشان الـ Terminal والإعدادات يشتغلوا على المشروع كله",
+      "explain": "المجلد هو اللي بيحدد سياق المشروع والـ Terminal."
+    },
+    {
+      "id": "quiz-install-python-vscode-3",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "install-python-vscode",
+      "topic": "تسطيب Python وVS Code",
+      "question": "إيه وظيفة الـ Interpreter؟",
+      "answer": "بينفذ الكود سطر بسطر",
+      "explain": "Python interpreter بينفذ سطر بسطر، مش بيطلع ملف تنفيذي."
+    },
+    {
+      "id": "quiz-install-python-vscode-4",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "install-python-vscode",
+      "topic": "تسطيب Python وVS Code",
+      "question": "<code>pip install</code> نجح لكن الكود بيقول ModuleNotFoundError. أول حاجة تشك فيها؟",
+      "answer": "pip وpython بيشاوروا على نسختين مختلفتين",
+      "explain": "ده أشهر تعارض. الحل: شوف where python وwhere pip."
+    },
+    {
+      "id": "quiz-install-python-vscode-5",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "install-python-vscode",
+      "topic": "تسطيب Python وVS Code",
+      "question": "أمر تشغيل ملف Python من الـ Terminal؟",
+      "answer": "python hello.py",
+      "explain": "بتكتب اسم المفسر وبعده اسم الملف."
+    },
+    {
+      "id": "quiz-first-program-1",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "first-program",
+      "topic": "أول برنامج والـ Terminal",
+      "question": "input() بترجع إيه؟",
+      "answer": "نص دايماً",
+      "explain": "input بترجع string دايماً، حتى لو المستخدم كتب أرقام."
+    },
+    {
+      "id": "quiz-first-program-2",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "first-program",
+      "topic": "أول برنامج والـ Terminal",
+      "question": "<code>print</code> بترجع إيه؟",
+      "answer": "None",
+      "explain": "print بتطبع على الشاشة وبترجع None، ومش ينفع تخزّن نتيجتها."
+    },
+    {
+      "id": "quiz-first-program-3",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "first-program",
+      "topic": "أول برنامج والـ Terminal",
+      "question": "<code>\"أهلاً \" + 5</code> هيدي إيه؟",
+      "answer": "TypeError",
+      "explain": "مش ممكن تجمع نص ورقم. محتاج str(5) أو f-string."
+    },
+    {
+      "id": "quiz-first-program-4",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "first-program",
+      "topic": "أول برنامج والـ Terminal",
+      "question": "<code>int(\"20\")</code> بترجع إيه؟",
+      "answer": "20",
+      "explain": "بتحوّل النص لرقم صحيح."
+    },
+    {
+      "id": "quiz-first-program-5",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "first-program",
+      "topic": "أول برنامج والـ Terminal",
+      "question": "<code>int(\"عشرين\")</code> هيدي إيه؟",
+      "answer": "ValueError",
+      "explain": "int مش بيفهم الكلام، بيفهم أرقام فقط."
+    },
+    {
+      "id": "quiz-read-error-messages-1",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "read-error-messages",
+      "topic": "قراءة رسالة الخطأ",
+      "question": "من فين تبدأ تقرا رسالة الخطأ؟",
+      "answer": "من آخر سطر",
+      "explain": "آخر سطر فيه نوع الخطأ والسبب، وهو أهم سطر."
+    },
+    {
+      "id": "quiz-read-error-messages-2",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "read-error-messages",
+      "topic": "قراءة رسالة الخطأ",
+      "question": "<code>NameError</code> معناه إيه؟",
+      "answer": "اسم مستخدم مش معرّف",
+      "explain": "غالباً خطأ كتابة في اسم متغير."
+    },
+    {
+      "id": "quiz-read-error-messages-3",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "read-error-messages",
+      "topic": "قراءة رسالة الخطأ",
+      "question": "<code>int(\"أحمد\")</code> بيرمي أنهي خطأ؟",
+      "answer": "ValueError",
+      "explain": "النوع صح (نص)، لكن القيمة مش قابلة للتحويل."
+    },
+    {
+      "id": "quiz-read-error-messages-4",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "read-error-messages",
+      "topic": "قراءة رسالة الخطأ",
+      "question": "<code>IndexError</code> بيحصل إمتى؟",
+      "answer": "لما تدخل فهرس برة حدود القائمة",
+      "explain": "مثال: قائمة فيها 3 عناصر وتطلب العنصر رقم 5."
+    },
+    {
+      "id": "quiz-read-error-messages-5",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "read-error-messages",
+      "topic": "قراءة رسالة الخطأ",
+      "question": "إيه فايدة <code>try</code> و<code>except</code>؟",
+      "answer": "بيمنعوا البرنامج من الوقوف عند خطأ متوقع",
+      "explain": "بيتعاملوا مع الخطأ، مش بيصلحوه ولا بيخفوه لو اتكتبوا صح."
+    },
+    {
+      "id": "quiz-files-and-project-structure-1",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "files-and-project-structure",
+      "topic": "الملفات وبنية المشروع",
+      "question": "<code>open(\"file.txt\", \"w\")</code> بيعمل إيه لو الملف موجود؟",
+      "answer": "بيمسح كل حاجة ويكتب من الأول",
+      "explain": "وضع w بيمسح. للإضافة استخدم a."
+    },
+    {
+      "id": "quiz-files-and-project-structure-2",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "files-and-project-structure",
+      "topic": "الملفات وبنية المشروع",
+      "question": "ليه نستخدم <code>with open(...)</code>؟",
+      "answer": "بيقفل الملف أوتوماتيك حتى لو حصل خطأ",
+      "explain": "with هي ضمان إغلاق الملف."
+    },
+    {
+      "id": "quiz-files-and-project-structure-3",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "files-and-project-structure",
+      "topic": "الملفات وبنية المشروع",
+      "question": "المسار النسبي بيبدأ من فين؟",
+      "answer": "من مجلد التشغيل الحالي",
+      "explain": "عشان كده cd بتغيّر النتيجة."
+    },
+    {
+      "id": "quiz-files-and-project-structure-4",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "files-and-project-structure",
+      "topic": "الملفات وبنية المشروع",
+      "question": "ليه <code>encoding=\"utf-8\"</code> مهم؟",
+      "answer": "بيضمن إن العربي يتقرا صح",
+      "explain": "من غيره الملف العربي ممكن يتقرا غلط حسب النظام."
+    },
+    {
+      "id": "quiz-files-and-project-structure-5",
+      "kind": "quiz",
+      "level": "L0",
+      "lesson": "files-and-project-structure",
+      "topic": "الملفات وبنية المشروع",
+      "question": "ملف جيجا واحد. إيه الأسوأ؟",
+      "answer": "readlines() للملف كله",
+      "explain": "بيحمّل الجيجا كلها في الرام مرة واحدة."
+    },
+    {
+      "id": "quiz-variables-and-types-1",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "variables-and-types",
+      "topic": "المتغيرات والأنواع",
+      "question": "نوع <code>5 / 2</code> في بايثون 3؟",
+      "answer": "float ويساوي 2.5",
+      "explain": "القسمة العادية بترجع float دايماً. للقسمة الصحيحة استخدم //."
+    },
+    {
+      "id": "quiz-variables-and-types-2",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "variables-and-types",
+      "topic": "المتغيرات والأنواع",
+      "question": "<code>\"5\" + \"5\"</code> بيساوي إيه؟",
+      "answer": "\"55\"",
+      "explain": "جمع نصين بيلزقهم."
+    },
+    {
+      "id": "quiz-variables-and-types-3",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "variables-and-types",
+      "topic": "المتغيرات والأنواع",
+      "question": "ليه <code>0.1 + 0.2</code> مش بيساوي <code>0.3</code> بالظبط؟",
+      "answer": "لأن بعض الكسور العشرية مالهاش تمثيل ثنائي دقيق",
+      "explain": "نفس المشكلة موجودة في كل اللغات اللي بتستخدم IEEE 754."
+    },
+    {
+      "id": "quiz-variables-and-types-4",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "variables-and-types",
+      "topic": "المتغيرات والأنواع",
+      "question": "المتغير في بايثون هو إيه؟",
+      "answer": "اسم بيشاور على قيمة في الذاكرة",
+      "explain": "عشان كده ممكن الاسم يشاور على نوع مختلف بعدين."
+    },
+    {
+      "id": "quiz-variables-and-types-5",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "variables-and-types",
+      "topic": "المتغيرات والأنواع",
+      "question": "<code>type(True)</code> بيرجع إيه؟",
+      "answer": "bool",
+      "explain": "bool نوع مستقل، رغم إنه بيشتغل كـ 1 و0 في الحسابات."
+    },
+    {
+      "id": "quiz-operators-and-input-1",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "operators-and-input",
+      "topic": "العمليات والمدخلات",
+      "question": "<code>17 % 5</code> بيساوي كام؟",
+      "answer": "2",
+      "explain": "17 = 5×3 + 2، فالباقي 2."
+    },
+    {
+      "id": "quiz-operators-and-input-2",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "operators-and-input",
+      "topic": "العمليات والمدخلات",
+      "question": "<code>2 + 3 * 4</code> بيساوي كام؟",
+      "answer": "14",
+      "explain": "الضرب الأول: 12، وبعدين 2+12=14."
+    },
+    {
+      "id": "quiz-operators-and-input-3",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "operators-and-input",
+      "topic": "العمليات والمدخلات",
+      "question": "<code>input</code> بترجع إيه؟",
+      "answer": "نص",
+      "explain": "عشان كده لازم int() أو float() لو عايز تحسب."
+    },
+    {
+      "id": "quiz-operators-and-input-4",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "operators-and-input",
+      "topic": "العمليات والمدخلات",
+      "question": "<code>\"أ\" * 3</code> بيساوي إيه؟",
+      "answer": "\"أأأ\"",
+      "explain": "ضرب نص في رقم بيكرره."
+    },
+    {
+      "id": "quiz-operators-and-input-5",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "operators-and-input",
+      "topic": "العمليات والمدخلات",
+      "question": "<code>-7 // 2</code> بيساوي كام؟",
+      "answer": "-4",
+      "explain": "// بتقرّب للأسفل دايماً، مش نحو الصفر."
+    },
+    {
+      "id": "quiz-conditions-1",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "conditions",
+      "topic": "الشروط: خلي البرنامج يقرر",
+      "question": "إيه الفرق بين <code>if</code> و<code>elif</code>؟",
+      "answer": "elif بتتقيّم بس لو اللي قبلها غلط",
+      "explain": "elif مربوطة بسلسلة واحدة."
+    },
+    {
+      "id": "quiz-conditions-2",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "conditions",
+      "topic": "الشروط: خلي البرنامج يقرر",
+      "question": "<code>not (5 &gt; 3)</code> بيساوي إيه؟",
+      "answer": "False",
+      "explain": "5&gt;3 صح، والنفي بيخليها غلط."
+    },
+    {
+      "id": "quiz-conditions-3",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "conditions",
+      "topic": "الشروط: خلي البرنامج يقرر",
+      "question": "<code>if []:</code> هيعمل إيه؟",
+      "answer": "هيدخل else لأن القائمة الفاضية falsy",
+      "explain": "القائمة الفاضية falsy في بايثون."
+    },
+    {
+      "id": "quiz-conditions-4",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "conditions",
+      "topic": "الشروط: خلي البرنامج يقرر",
+      "question": "<code>0 &lt;= x &lt;= 100</code> في بايثون معناه إيه؟",
+      "answer": "x بين 0 و100",
+      "explain": "بايثون بيدعم سلسلة المقارنات زي الرياضة."
+    },
+    {
+      "id": "quiz-conditions-5",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "conditions",
+      "topic": "الشروط: خلي البرنامج يقرر",
+      "question": "<code>a or b</code> بترجع إيه لو <code>a</code> قيمة truthy؟",
+      "answer": "a نفسها",
+      "explain": "or بترجع أول قيمة truthy، وبتوقف عندها."
+    },
+    {
+      "id": "quiz-loops-1",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "loops",
+      "topic": "اللفّات: كرّر من غير زهق",
+      "question": "<code>range(1, 6)</code> بيدي إيه؟",
+      "answer": "1،2،3،4،5",
+      "explain": "النهاية مش داخلة."
+    },
+    {
+      "id": "quiz-loops-2",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "loops",
+      "topic": "اللفّات: كرّر من غير زهق",
+      "question": "إمتى تستخدم <code>while</code> بدل <code>for</code>؟",
+      "answer": "لما عدد المرات مش معروف",
+      "explain": "العكس: for للعدد المعروف أو المجموعة."
+    },
+    {
+      "id": "quiz-loops-3",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "loops",
+      "topic": "اللفّات: كرّر من غير زهق",
+      "question": "<code>break</code> بتعمل إيه؟",
+      "answer": "بتخرج من اللفة كلها",
+      "explain": "continue هي اللي بتتخطى الدورة الحالية."
+    },
+    {
+      "id": "quiz-loops-4",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "loops",
+      "topic": "اللفّات: كرّر من غير زهق",
+      "question": "لفة جوه لفة على n عنصر. التعقيد؟",
+      "answer": "O(n²)",
+      "explain": "n × n = n²."
+    },
+    {
+      "id": "quiz-loops-5",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "loops",
+      "topic": "اللفّات: كرّر من غير زهق",
+      "question": "<code>range</code> بتبني قائمة كاملة في الذاكرة؟",
+      "answer": "لأ، بتولّد القيم واحد واحد",
+      "explain": "range كائن lazy، بيولّد لما تحتاجه."
+    },
+    {
+      "id": "quiz-functions-1",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "functions",
+      "topic": "الدوال: لمّ الكود في حتة",
+      "question": "دالة مفيش فيها <code>return</code> بترجع إيه؟",
+      "answer": "None",
+      "explain": "None هي القيمة الافتراضية."
+    },
+    {
+      "id": "quiz-functions-2",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "functions",
+      "topic": "الدوال: لمّ الكود في حتة",
+      "question": "إيه مشكلة <code>def f(x, items=[])</code>؟",
+      "answer": "القائمة بتفضل نفسها بين النداءات",
+      "explain": "القيم الافتراضية بتتقيّم مرة واحدة وقت التعريف."
+    },
+    {
+      "id": "quiz-functions-3",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "functions",
+      "topic": "الدوال: لمّ الكود في حتة",
+      "question": "<code>return</code> بتعمل إيه؟",
+      "answer": "بترجع القيمة وتخرج من الدالة",
+      "explain": "اللي بعد return مش بيتنفذ."
+    },
+    {
+      "id": "quiz-functions-4",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "functions",
+      "topic": "الدوال: لمّ الكود في حتة",
+      "question": "الدالة في بايثون ممكن تتخزن في متغير؟",
+      "answer": "أيوه، الدالة كائن",
+      "explain": "ده أساس الـ callbacks والـ decorators."
+    },
+    {
+      "id": "quiz-functions-5",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "functions",
+      "topic": "الدوال: لمّ الكود في حتة",
+      "question": "إمتى تعمل دالة؟",
+      "answer": "لما الكود بيتكرر أو بيطول",
+      "explain": "التقسيم للوضوح والتكرار، مش للأداء."
+    },
+    {
+      "id": "quiz-scope-and-mutability-1",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "scope-and-mutability",
+      "topic": "Scope وتغيير القيم",
+      "question": "دالة عدّلت قائمة جوه، إيه اللي بيحصل للقائمة برة؟",
+      "answer": "بتتأثر لأنها نفس الكائن",
+      "explain": "القوائم mutable، والتعديل بيحصل جوه نفس الكائن."
+    },
+    {
+      "id": "quiz-scope-and-mutability-2",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "scope-and-mutability",
+      "topic": "Scope وتغيير القيم",
+      "question": "<code>x = x + 1</code> جوه دالة، بدون <code>global</code>. إيه اللي بيحصل؟",
+      "answer": "بيعمل متغير محلي جديد، والعام زي ما هو",
+      "explain": "التعيين جوه الدالة بيعمل اسم محلي."
+    },
+    {
+      "id": "quiz-scope-and-mutability-3",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "scope-and-mutability",
+      "topic": "Scope وتغيير القيم",
+      "question": "أنهي نوع من دول immutable؟",
+      "answer": "tuple",
+      "explain": "tuple ثابت، عشان كده ينفع مفتاح في قاموس."
+    },
+    {
+      "id": "quiz-scope-and-mutability-4",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "scope-and-mutability",
+      "topic": "Scope وتغيير القيم",
+      "question": "ترتيب البحث عن الاسم في بايثون؟",
+      "answer": "Local ثم Enclosing ثم Global ثم Built-in",
+      "explain": "قاعدة LEGB."
+    },
+    {
+      "id": "quiz-scope-and-mutability-5",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "scope-and-mutability",
+      "topic": "Scope وتغيير القيم",
+      "question": "<code>copy()</code> على قائمة فيها قوائم جوه، بتعمل إيه؟",
+      "answer": "نسخة سطحية، القوائم الداخلية مشتركة",
+      "explain": "للنسخة الكاملة استخدم deepcopy."
+    },
+    {
+      "id": "quiz-lists-and-strings-1",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "lists-and-strings",
+      "topic": "القوائم والنصوص",
+      "question": "<code>[1,2,3,4,5][1:3]</code> بيدي إيه؟",
+      "answer": "[2,3]",
+      "explain": "البداية داخلة والنهاية مش داخلة."
+    },
+    {
+      "id": "quiz-lists-and-strings-2",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "lists-and-strings",
+      "topic": "القوائم والنصوص",
+      "question": "<code>pop(0)</code> ليه أبطأ من <code>pop()</code>؟",
+      "answer": "لازم تزحزح كل العناصر",
+      "explain": "الحذف من الأول بيكلف O(n) بسبب الإزاحة."
+    },
+    {
+      "id": "quiz-lists-and-strings-3",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "lists-and-strings",
+      "topic": "القوائم والنصوص",
+      "question": "<code>x.sort()</code> بترجع إيه؟",
+      "answer": "None",
+      "explain": "بتعدّل في المكان وبترجع None. استخدم sorted لو عايز قائمة جديدة."
+    },
+    {
+      "id": "quiz-lists-and-strings-4",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "lists-and-strings",
+      "topic": "القوائم والنصوص",
+      "question": "ليه ماتعدّلش قائمة وإنت بتلف عليها؟",
+      "answer": "الفهارس بتتزحزح فبتتخطى عناصر",
+      "explain": "التعديل بيغيّر الطول أثناء اللفة."
+    },
+    {
+      "id": "quiz-lists-and-strings-5",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "lists-and-strings",
+      "topic": "القوائم والنصوص",
+      "question": "<code>\"سلام\"[0] = \"ك\"</code> هيدي إيه؟",
+      "answer": "TypeError لأن النص immutable",
+      "explain": "النص مينفعش يتعدّل، لازم نص جديد."
+    },
+    {
+      "id": "quiz-dicts-and-sets-1",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "dicts-and-sets",
+      "topic": "القواميس والمجموعات",
+      "question": "<code>d[\"x\"]</code> والمفتاح مش موجود، بيحصل إيه؟",
+      "answer": "KeyError",
+      "explain": "get هي اللي بترجع افتراضي بدل الخطأ."
+    },
+    {
+      "id": "quiz-dicts-and-sets-2",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "dicts-and-sets",
+      "topic": "القواميس والمجموعات",
+      "question": "متوسط تعقيد البحث في قاموس؟",
+      "answer": "O(1)",
+      "explain": "بسبب الـ Hash. الأسوأ O(n) لكنه نادر."
+    },
+    {
+      "id": "quiz-dicts-and-sets-3",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "dicts-and-sets",
+      "topic": "القواميس والمجموعات",
+      "question": "<code>{1,2,3} &amp; {3,4}</code> بيدي إيه؟",
+      "answer": "{3}",
+      "explain": "&amp; تقاطع: العناصر المشتركة."
+    },
+    {
+      "id": "quiz-dicts-and-sets-4",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "dicts-and-sets",
+      "topic": "القواميس والمجموعات",
+      "question": "<code>{}</code> دي إيه؟",
+      "answer": "قاموس فاضي",
+      "explain": "المجموعة الفاضية set()."
+    },
+    {
+      "id": "quiz-dicts-and-sets-5",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "dicts-and-sets",
+      "topic": "القواميس والمجموعات",
+      "question": "ليه القائمة مش تنفع مفتاح في قاموس؟",
+      "answer": "لأنها mutable وhashable مش مضمون",
+      "explain": "المفتاح لازم يكون hashable، والقوائم لأ."
+    },
+    {
+      "id": "quiz-files-1",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "files",
+      "topic": "الملفات: خزّن بياناتك",
+      "question": "<code>open</code> بوضع <code>w</code> بيعمل إيه للملف الموجود؟",
+      "answer": "بيمسح كل حاجة ويكتب من الأول",
+      "explain": "للإضافة استخدم a."
+    },
+    {
+      "id": "quiz-files-2",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "files",
+      "topic": "الملفات: خزّن بياناتك",
+      "question": "<code>f.read()</code> اتنادت مرتين، التانية بترجع إيه؟",
+      "answer": "نص فاضي، لأن المؤشر في الآخر",
+      "explain": "المؤشر بيتحرك مع القراية. seek(0) بترجعه."
+    },
+    {
+      "id": "quiz-files-3",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "files",
+      "topic": "الملفات: خزّن بياناتك",
+      "question": "ليه نحدد <code>encoding=\"utf-8\"</code>؟",
+      "answer": "بتضمن إن العربي يتقرا صح على أي جهاز",
+      "explain": "الترميز الافتراضي بيختلف بين الأنظمة."
+    },
+    {
+      "id": "quiz-files-4",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "files",
+      "topic": "الملفات: خزّن بياناتك",
+      "question": "إيه أحسن حاجة تقرا بيها ملف كبير؟",
+      "answer": "for line in f",
+      "explain": "بتقرا سطر سطر بذاكرة ثابتة."
+    },
+    {
+      "id": "quiz-files-5",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "files",
+      "topic": "الملفات: خزّن بياناتك",
+      "question": "<code>ensure_ascii=False</code> في json.dumps بتعمل إيه؟",
+      "answer": "بتكتب العربي عربي مش \\uXXXX",
+      "explain": "بتخلي الملف مقروء للإنسان."
+    },
+    {
+      "id": "quiz-errors-and-exceptions-1",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "errors-and-exceptions",
+      "topic": "الأخطاء ومحاولة التعافي",
+      "question": "<code>finally</code> بتتنفذ إمتى؟",
+      "answer": "في الحالتين",
+      "explain": "دايماً، بغض النظر عن النتيجة."
+    },
+    {
+      "id": "quiz-errors-and-exceptions-2",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "errors-and-exceptions",
+      "topic": "الأخطاء ومحاولة التعافي",
+      "question": "ليه <code>except:</code> فاضي خطر؟",
+      "answer": "بيمسك كل حاجة حتى Ctrl+C ويخفي الأخطاء الحقيقية",
+      "explain": "بيدفن المشاكل ويمنع الإيقاف."
+    },
+    {
+      "id": "quiz-errors-and-exceptions-3",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "errors-and-exceptions",
+      "topic": "الأخطاء ومحاولة التعافي",
+      "question": "<code>int(\"12a\")</code> بيرمي إيه؟",
+      "answer": "ValueError",
+      "explain": "النوع نص صح، لكن القيمة مش قابلة للتحويل."
+    },
+    {
+      "id": "quiz-errors-and-exceptions-4",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "errors-and-exceptions",
+      "topic": "الأخطاء ومحاولة التعافي",
+      "question": "<code>else</code> في try بتتنفذ إمتى؟",
+      "answer": "لو مفيش خطأ",
+      "explain": "else للنجاح، finally للحالتين."
+    },
+    {
+      "id": "quiz-errors-and-exceptions-5",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "errors-and-exceptions",
+      "topic": "الأخطاء ومحاولة التعافي",
+      "question": "إمتى تعمل استثناء مخصص؟",
+      "answer": "لما تحتاج نوع تعرف تميّزه عن أخطاء تانية",
+      "explain": "الاستثناء المخصص للأخطاء اللي ليها معنى في منطقك."
+    },
+    {
+      "id": "quiz-recursion-1",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "recursion",
+      "topic": "الاستدعاء الذاتي: دالة بتنادي نفسها",
+      "question": "إيه اللي بيحصل لو نسيت الـ Base Case؟",
+      "answer": "RecursionError",
+      "explain": "النداءات بتفضل تتكدس لحد الحد الأقصى."
+    },
+    {
+      "id": "quiz-recursion-2",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "recursion",
+      "topic": "الاستدعاء الذاتي: دالة بتنادي نفسها",
+      "question": "<code>fib</code> بدون memo، تعقيده؟",
+      "answer": "O(2ⁿ)",
+      "explain": "كل نداء بيعيد حساب نفس القيم مرتين."
+    },
+    {
+      "id": "quiz-recursion-3",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "recursion",
+      "topic": "الاستدعاء الذاتي: دالة بتنادي نفسها",
+      "question": "بايثون بيعمل Tail Call Optimization؟",
+      "answer": "لأ، عشان كده Recursion العميق خطر",
+      "explain": "بايثون مش بيعملها، فكل نداء بياخد إطار."
+    },
+    {
+      "id": "quiz-recursion-4",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "recursion",
+      "topic": "الاستدعاء الذاتي: دالة بتنادي نفسها",
+      "question": "Recursion على قائمة بـ slicing، مساحته؟",
+      "answer": "O(n²)",
+      "explain": "كل slice بيعمل قائمة جديدة بحجم أصغر."
+    },
+    {
+      "id": "quiz-recursion-5",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "recursion",
+      "topic": "الاستدعاء الذاتي: دالة بتنادي نفسها",
+      "question": "إمتى Recursion أنضف من Loop؟",
+      "answer": "لما البيانات متداخلة زي الشجر",
+      "explain": "الكود بيتبع شكل البيانات."
+    },
+    {
+      "id": "quiz-oop-1",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "oop",
+      "topic": "الكائنات: OOP من غير فلسفة",
+      "question": "<code>self</code> في الميثود معناها إيه؟",
+      "answer": "الكائن اللي الميثود اتنادت عليه",
+      "explain": "بايثون بيبعته تلقائياً كأول وسيط."
+    },
+    {
+      "id": "quiz-oop-2",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "oop",
+      "topic": "الكائنات: OOP من غير فلسفة",
+      "question": "ليه <code>items = []</code> كمتغير كلاس خطر؟",
+      "answer": "لأنها مشتركة بين كل الكائنات",
+      "explain": "التعديل فيها بيظهر في كل الكائنات."
+    },
+    {
+      "id": "quiz-oop-3",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "oop",
+      "topic": "الكائنات: OOP من غير فلسفة",
+      "question": "<code>__str__</code> بتشتغل إمتى؟",
+      "answer": "مع print()",
+      "explain": "العرض للمستخدم."
+    },
+    {
+      "id": "quiz-oop-4",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "oop",
+      "topic": "الكائنات: OOP من غير فلسفة",
+      "question": "إمتى تستخدم الوراثة؟",
+      "answer": "لما تكون العلاقة «هو نوع من»",
+      "explain": "لعلاقة is-a، وللـ has-a استخدم التركيب."
+    },
+    {
+      "id": "quiz-oop-5",
+      "kind": "quiz",
+      "level": "L1",
+      "lesson": "oop",
+      "topic": "الكائنات: OOP من غير فلسفة",
+      "question": "<code>super().__init__()</code> بتعمل إيه؟",
+      "answer": "بتنادي مُنشئ الأب",
+      "explain": "عشان تبني الجزء الأساسي من الأب."
+    },
+    {
+      "id": "quiz-fractions-ratios-equations-1",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "fractions-ratios-equations",
+      "topic": "الكسور والنسب والمعادلات",
+      "question": "خصم 25% على 80. الناتج؟",
+      "answer": "60",
+      "explain": "80 × 0.75 = 60."
+    },
+    {
+      "id": "quiz-fractions-ratios-equations-2",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "fractions-ratios-equations",
+      "topic": "الكسور والنسب والمعادلات",
+      "question": "<code>x² - 4 = 0</code> حلولها؟",
+      "answer": "2 و -2",
+      "explain": "x² = 4، فالحل ±2."
+    },
+    {
+      "id": "quiz-fractions-ratios-equations-3",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "fractions-ratios-equations",
+      "topic": "الكسور والنسب والمعادلات",
+      "question": "لو المميز (b²-4ac) أصغر من صفر؟",
+      "answer": "مفيش حل حقيقي",
+      "explain": "الجذر التربيعي لعدد سالب مش حقيقي."
+    },
+    {
+      "id": "quiz-fractions-ratios-equations-4",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "fractions-ratios-equations",
+      "topic": "الكسور والنسب والمعادلات",
+      "question": "النسبة 3:2 ومجموع الكميتين 50. الكميتين؟",
+      "answer": "30 و20",
+      "explain": "5 أجزاء، كل جزء 10."
+    },
+    {
+      "id": "quiz-fractions-ratios-equations-5",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "fractions-ratios-equations",
+      "topic": "الكسور والنسب والمعادلات",
+      "question": "المعادلة <code>0x + 5 = 0</code>؟",
+      "answer": "مفيش حل",
+      "explain": "5 = 0 مستحيل."
+    },
+    {
+      "id": "quiz-exponents-and-logarithms-1",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "exponents-and-logarithms",
+      "topic": "الأسس واللوغاريتمات",
+      "question": "<code>log₂(64)</code> = ؟",
+      "answer": "6",
+      "explain": "2⁶ = 64."
+    },
+    {
+      "id": "quiz-exponents-and-logarithms-2",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "exponents-and-logarithms",
+      "topic": "الأسس واللوغاريتمات",
+      "question": "<code>2⁰</code> = ؟",
+      "answer": "1",
+      "explain": "أي رقم غير الصفر أس صفر = 1."
+    },
+    {
+      "id": "quiz-exponents-and-logarithms-3",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "exponents-and-logarithms",
+      "topic": "الأسس واللوغاريتمات",
+      "question": "البحث الثنائي على مليون عنصر، كام خطوة تقريباً؟",
+      "answer": "20",
+      "explain": "2²⁰ ≈ مليون."
+    },
+    {
+      "id": "quiz-exponents-and-logarithms-4",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "exponents-and-logarithms",
+      "topic": "الأسس واللوغاريتمات",
+      "question": "<code>log(a+b)</code> بيساوي <code>log a + log b</code>؟",
+      "answer": "لأ، القانون للضرب مش للجمع",
+      "explain": "log(a×b) = log a + log b."
+    },
+    {
+      "id": "quiz-exponents-and-logarithms-5",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "exponents-and-logarithms",
+      "topic": "الأسس واللوغاريتمات",
+      "question": "ليه قاعدة اللوغاريتم مش مهمة في Big O؟",
+      "answer": "لأن تغيير القاعدة بضرب في ثابت",
+      "explain": "الثوابت بتتشال في Big O."
+    },
+    {
+      "id": "quiz-logic-and-truth-tables-1",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "logic-and-truth-tables",
+      "topic": "المنطق وجداول الصدق",
+      "question": "<code>not (A and B)</code> بتساوي إيه؟",
+      "answer": "(not A) or (not B)",
+      "explain": "De Morgan الأول."
+    },
+    {
+      "id": "quiz-logic-and-truth-tables-2",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "logic-and-truth-tables",
+      "topic": "المنطق وجداول الصدق",
+      "question": "<code>A → B</code> بتبقى غلط إمتى؟",
+      "answer": "A صح و B غلط",
+      "explain": "حالة واحدة بس."
+    },
+    {
+      "id": "quiz-logic-and-truth-tables-3",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "logic-and-truth-tables",
+      "topic": "المنطق وجداول الصدق",
+      "question": "<code>a or b and c</code> بتتقيّم إزاي؟",
+      "answer": "a or (b and c)",
+      "explain": "AND أعلى أولوية."
+    },
+    {
+      "id": "quiz-logic-and-truth-tables-4",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "logic-and-truth-tables",
+      "topic": "المنطق وجداول الصدق",
+      "question": "جدول صدق لـ 4 متغيرات، كام صف؟",
+      "answer": "16",
+      "explain": "2⁴ = 16."
+    },
+    {
+      "id": "quiz-logic-and-truth-tables-5",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "logic-and-truth-tables",
+      "topic": "المنطق وجداول الصدق",
+      "question": "في SQL، <code>age &gt; 18</code> و age = NULL، بيرجع إيه؟",
+      "answer": "NULL، مش TRUE، فالصف مش بيتضمن",
+      "explain": "منطق SQL ثلاثي القيم."
+    },
+    {
+      "id": "quiz-sets-1",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "sets",
+      "topic": "المجموعات",
+      "question": "<code>{1,2,3} ∩ {3,4}</code> = ؟",
+      "answer": "{3}",
+      "explain": "العناصر المشتركة."
+    },
+    {
+      "id": "quiz-sets-2",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "sets",
+      "topic": "المجموعات",
+      "question": "مجموعة فيها 4 عناصر، مجموعتها الجزئية كام مجموعة؟",
+      "answer": "16",
+      "explain": "2⁴ = 16."
+    },
+    {
+      "id": "quiz-sets-3",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "sets",
+      "topic": "المجموعات",
+      "question": "<code>|A|=5</code>, <code>|B|=4</code>, <code>|A∩B|=2</code>. <code>|A∪B|</code> = ؟",
+      "answer": "7",
+      "explain": "5+4-2 = 7."
+    },
+    {
+      "id": "quiz-sets-4",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "sets",
+      "topic": "المجموعات",
+      "question": "المجموعة الفاضية جزئية من أي مجموعة؟",
+      "answer": "أيوه دايماً",
+      "explain": "مفيش عنصر فيها يخالف الشرط."
+    },
+    {
+      "id": "quiz-sets-5",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "sets",
+      "topic": "المجموعات",
+      "question": "<code>A ^ B</code> في بايثون (متماثل) بيدي إيه؟",
+      "answer": "العناصر اللي في واحدة بس",
+      "explain": "الفرق المتماثل."
+    },
+    {
+      "id": "quiz-relations-and-functions-1",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "relations-and-functions",
+      "topic": "العلاقات والدوال",
+      "question": "إيه شرط الدالة الرياضية؟",
+      "answer": "كل مدخل ليه مخرج واحد",
+      "explain": "المخرج الواحد لكل مدخل. العكس هو واحد لواحد."
+    },
+    {
+      "id": "quiz-relations-and-functions-2",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "relations-and-functions",
+      "topic": "العلاقات والدوال",
+      "question": "<code>f(x)=x²</code> واحد لواحد؟",
+      "answer": "لأ، لأن f(-2)=f(2)",
+      "explain": "على الأعداد الموجبة بس يبقى واحد لواحد."
+    },
+    {
+      "id": "quiz-relations-and-functions-3",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "relations-and-functions",
+      "topic": "العلاقات والدوال",
+      "question": "إيه الدالة النقية (Pure)؟",
+      "answer": "نفس المدخل = نفس المخرج، بدون آثار جانبية",
+      "explain": "دي اللي بتتختبر بسهولة."
+    },
+    {
+      "id": "quiz-relations-and-functions-4",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "relations-and-functions",
+      "topic": "العلاقات والدوال",
+      "question": "<code>f(g(x))</code> اسمه إيه؟",
+      "answer": "تركيب الدوال",
+      "explain": "Composition، ونفس الاسم في البرمجة."
+    },
+    {
+      "id": "quiz-relations-and-functions-5",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "relations-and-functions",
+      "topic": "العلاقات والدوال",
+      "question": "المجال (Domain) هو إيه؟",
+      "answer": "المدخلات المسموحة",
+      "explain": "والـ Range هي المخرجات."
+    },
+    {
+      "id": "quiz-proofs-1",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "proofs",
+      "topic": "الإثبات: إزاي تتأكد إنك صح",
+      "question": "لنفي ادعاء رياضي، محتاج إيه؟",
+      "answer": "مثال مضاد واحد",
+      "explain": "مثال واحد بيكسر الادعاء."
+    },
+    {
+      "id": "quiz-proofs-2",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "proofs",
+      "topic": "الإثبات: إزاي تتأكد إنك صح",
+      "question": "البرهان بالتناقض بيبدأ بإيه؟",
+      "answer": "افتراض عكس الادعاء",
+      "explain": "وبعدين توصل لحاجة مستحيلة."
+    },
+    {
+      "id": "quiz-proofs-3",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "proofs",
+      "topic": "الإثبات: إزاي تتأكد إنك صح",
+      "question": "<code>n² + n</code> لأي n صحيح، إيه نوعه؟",
+      "answer": "زوجي دايماً",
+      "explain": "n(n+1) حاصل ضرب عددين متتاليين، فيهم زوجي دايماً."
+    },
+    {
+      "id": "quiz-proofs-4",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "proofs",
+      "topic": "الإثبات: إزاي تتأكد إنك صح",
+      "question": "Property-Based Testing بتعمل إيه؟",
+      "answer": "بتولّد مدخلات كتير وتتحقق من خاصية",
+      "explain": "تقليل احتمال الخطأ، مش إثبات."
+    },
+    {
+      "id": "quiz-proofs-5",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "proofs",
+      "topic": "الإثبات: إزاي تتأكد إنك صح",
+      "question": "إثبات الحالات بيشتغل إمتى؟",
+      "answer": "لما المدخلات بتنقسم لمجموعات تغطي الكل",
+      "explain": "لازم الحالات تغطي كل الاحتمالات."
+    },
+    {
+      "id": "quiz-induction-1",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "induction",
+      "topic": "الاستقراء الرياضي",
+      "question": "الاستقراء بيحتاج كام خطوة أساسية؟",
+      "answer": "اتنين: أساس وخطوة",
+      "explain": "الأساس والخطوة."
+    },
+    {
+      "id": "quiz-induction-2",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "induction",
+      "topic": "الاستقراء الرياضي",
+      "question": "مجموع أول n عدد فردي؟",
+      "answer": "n²",
+      "explain": "1+3+5+...+(2n-1) = n²."
+    },
+    {
+      "id": "quiz-induction-3",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "induction",
+      "topic": "الاستقراء الرياضي",
+      "question": "لو الأساس غلط، الإثبات؟",
+      "answer": "بيسقط، لأن مفيش بداية",
+      "explain": "الدومينو محتاج أول حجر."
+    },
+    {
+      "id": "quiz-induction-4",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "induction",
+      "topic": "الاستقراء الرياضي",
+      "question": "الاستقراء القوي بيفترض إيه؟",
+      "answer": "P(1) لحد P(k) كلهم",
+      "explain": "قوة أكتر في المسائل اللي بتقسم المشكلة لأجزاء."
+    },
+    {
+      "id": "quiz-induction-5",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "induction",
+      "topic": "الاستقراء الرياضي",
+      "question": "صيغة <code>n²+n+41</code> أولية لحد فين؟",
+      "answer": "لحد n=39",
+      "explain": "عند 40 بتدي 41². النمط بيخدع."
+    },
+    {
+      "id": "quiz-recurrences-1",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "recurrences",
+      "topic": "المعادلات التكرارية",
+      "question": "<code>T(n) = 2T(n/2) + n</code> تعقيدها؟",
+      "answer": "O(n log n)",
+      "explain": "Merge Sort."
+    },
+    {
+      "id": "quiz-recurrences-2",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "recurrences",
+      "topic": "المعادلات التكرارية",
+      "question": "<code>T(n) = T(n/2) + 1</code> تعقيدها؟",
+      "answer": "O(log n)",
+      "explain": "Binary Search."
+    },
+    {
+      "id": "quiz-recurrences-3",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "recurrences",
+      "topic": "المعادلات التكرارية",
+      "question": "<code>T(n) = 2T(n-1) + 1</code> تعقيدها؟",
+      "answer": "O(2ⁿ)",
+      "explain": "النداءات بتتضاعف كل مستوى."
+    },
+    {
+      "id": "quiz-recurrences-4",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "recurrences",
+      "topic": "المعادلات التكرارية",
+      "question": "في <code>T(n)=2T(n/2)+n</code>، مجموع الشغل في كل مستوى؟",
+      "answer": "n ثابت",
+      "explain": "2 × (n/2) = n، وفي كل مستوى."
+    },
+    {
+      "id": "quiz-recurrences-5",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "recurrences",
+      "topic": "المعادلات التكرارية",
+      "question": "عدد مستويات <code>T(n)=2T(n/2)+n</code>؟",
+      "answer": "log₂(n)",
+      "explain": "لأننا بنقسم على 2 في كل مستوى."
+    },
+    {
+      "id": "quiz-combinatorics-1",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "combinatorics",
+      "topic": "العدّ والتوافيق",
+      "question": "<code>C(6,2)</code> = ؟",
+      "answer": "15",
+      "explain": "6×5/2 = 15."
+    },
+    {
+      "id": "quiz-combinatorics-2",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "combinatorics",
+      "topic": "العدّ والتوافيق",
+      "question": "<code>P(6,2)</code> = ؟",
+      "answer": "30",
+      "explain": "6×5 = 30."
+    },
+    {
+      "id": "quiz-combinatorics-3",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "combinatorics",
+      "topic": "العدّ والتوافيق",
+      "question": "عدد المجموعات الجزئية لمجموعة 6 عناصر؟",
+      "answer": "64",
+      "explain": "2⁶ = 64."
+    },
+    {
+      "id": "quiz-combinatorics-4",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "combinatorics",
+      "topic": "العدّ والتوافيق",
+      "question": "إمتى الترتيب مهم؟",
+      "answer": "لو ABC مختلف عن CBA",
+      "explain": "ده الفرق بين P وC."
+    },
+    {
+      "id": "quiz-combinatorics-5",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "combinatorics",
+      "topic": "العدّ والتوافيق",
+      "question": "<code>C(n,r)</code> = ؟",
+      "answer": "n! / (r! × (n-r)!)",
+      "explain": "ده القانون، ويساوي C(n, n-r)."
+    },
+    {
+      "id": "quiz-probability-1",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "probability",
+      "topic": "الاحتمال",
+      "question": "احتمال مجموع 7 بحجرين نرد؟",
+      "answer": "6/36 = 1/6",
+      "explain": "36 حالة، 6 منها بتدي 7."
+    },
+    {
+      "id": "quiz-probability-2",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "probability",
+      "topic": "الاحتمال",
+      "question": "احتمال صورة في عملتين مرتين متتاليتين؟",
+      "answer": "1/4",
+      "explain": "0.5 × 0.5 = 0.25."
+    },
+    {
+      "id": "quiz-probability-3",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "probability",
+      "topic": "الاحتمال",
+      "question": "<code>P(A) + P(not A)</code> = ؟",
+      "answer": "1",
+      "explain": "واحد بيكمل التاني."
+    },
+    {
+      "id": "quiz-probability-4",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "probability",
+      "topic": "الاحتمال",
+      "question": "<code>P(A or B)</code> لو مش متنافيين؟",
+      "answer": "P(A)+P(B)−P(A∩B)",
+      "explain": "لازم تطرح الجزء المشترك."
+    },
+    {
+      "id": "quiz-probability-5",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "probability",
+      "topic": "الاحتمال",
+      "question": "المحاكاة بـ 1 مليون محاولة، دقتها؟",
+      "answer": "بتزيد بـ 1/√n",
+      "explain": "عشان كده تضاعف الدقة محتاج 4 أضعاف المحاولات."
+    },
+    {
+      "id": "quiz-conditional-and-bayes-1",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "conditional-and-bayes",
+      "topic": "الاحتمال الشرطي وBayes",
+      "question": "مرض نادر (1 في 10,000)، اختبار دقته 99%. إيجابي، احتمال المرض؟",
+      "answer": "حوالي 1%",
+      "explain": "الـ Base Rate بيقلل الاحتمال بشدة."
+    },
+    {
+      "id": "quiz-conditional-and-bayes-2",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "conditional-and-bayes",
+      "topic": "الاحتمال الشرطي وBayes",
+      "question": "<code>P(A|B)</code> بتساوي إيه؟",
+      "answer": "P(B|A)×P(A)/P(B)",
+      "explain": "قانون Bayes."
+    },
+    {
+      "id": "quiz-conditional-and-bayes-3",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "conditional-and-bayes",
+      "topic": "الاحتمال الشرطي وBayes",
+      "question": "إيه الـ Prior؟",
+      "answer": "الاعتقاد قبل البيانات",
+      "explain": "والـ Posterior بعد."
+    },
+    {
+      "id": "quiz-conditional-and-bayes-4",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "conditional-and-bayes",
+      "topic": "الاحتمال الشرطي وBayes",
+      "question": "Precision هي إيه؟",
+      "answer": "P(فعلاً صح | توقع إيجابي)",
+      "explain": "التاني هو Recall."
+    },
+    {
+      "id": "quiz-conditional-and-bayes-5",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "conditional-and-bayes",
+      "topic": "الاحتمال الشرطي وBayes",
+      "question": "Naive Bayes بتفترض إيه؟",
+      "answer": "الخصائص مستقلة",
+      "explain": "افتراض مبسّط، وبشتغل كويس عملياً."
+    },
+    {
+      "id": "quiz-statistics-1",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "statistics",
+      "topic": "الإحصاء اللي بتستخدمه فعلاً",
+      "question": "[1,1,2,10] وسيطها؟",
+      "answer": "1.5",
+      "explain": "الوسط بين 1 و2."
+    },
+    {
+      "id": "quiz-statistics-2",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "statistics",
+      "topic": "الإحصاء اللي بتستخدمه فعلاً",
+      "question": "إيه أكتر مقياس بيتأثر بالقيم الشاذة؟",
+      "answer": "المتوسط",
+      "explain": "لأنه بيعتمد على مجموع القيم."
+    },
+    {
+      "id": "quiz-statistics-3",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "statistics",
+      "topic": "الإحصاء اللي بتستخدمه فعلاً",
+      "question": "الارتباط بين متغيرين = 0.9، معناه؟",
+      "answer": "علاقة خطية قوية، لكن مش بالضرورة سببية",
+      "explain": "ارتباط ≠ سببية."
+    },
+    {
+      "id": "quiz-statistics-4",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "statistics",
+      "topic": "الإحصاء اللي بتستخدمه فعلاً",
+      "question": "في التوزيع الطبيعي، كام % في حدود انحراف واحد؟",
+      "answer": "68%",
+      "explain": "و95% في حدود 2."
+    },
+    {
+      "id": "quiz-statistics-5",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "statistics",
+      "topic": "الإحصاء اللي بتستخدمه فعلاً",
+      "question": "p-value معناها إيه؟",
+      "answer": "احتمال النتيجة لو الفرضية الصفرية صح",
+      "explain": "مش احتمال صحة الفرضية."
+    },
+    {
+      "id": "quiz-number-theory-modular-1",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "number-theory-modular",
+      "topic": "نظرية الأعداد والـ Modular",
+      "question": "<code>-7 % 3</code> في بايثون؟",
+      "answer": "2",
+      "explain": "بايثون بيرجع قيمة في [0,3)."
+    },
+    {
+      "id": "quiz-number-theory-modular-2",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "number-theory-modular",
+      "topic": "نظرية الأعداد والـ Modular",
+      "question": "<code>gcd(48, 18)</code>؟",
+      "answer": "6",
+      "explain": "خوارزمية إقليدس بترجع 6."
+    },
+    {
+      "id": "quiz-number-theory-modular-3",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "number-theory-modular",
+      "topic": "نظرية الأعداد والـ Modular",
+      "question": "تعقيد خوارزمية إقليدس؟",
+      "answer": "O(log n)",
+      "explain": "بينقص بسرعة مع كل خطوة."
+    },
+    {
+      "id": "quiz-number-theory-modular-4",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "number-theory-modular",
+      "topic": "نظرية الأعداد والـ Modular",
+      "question": "الأس السريع بيحسب <code>a^b</code> في كام خطوة؟",
+      "answer": "O(log b)",
+      "explain": "بيقسم الأس على 2 كل مرة."
+    },
+    {
+      "id": "quiz-number-theory-modular-5",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "number-theory-modular",
+      "topic": "نظرية الأعداد والـ Modular",
+      "question": "RSA مبني على إيه؟",
+      "answer": "صعوبة تحليل الأعداد الكبيرة لعواملها",
+      "explain": "ضرب سهل، تحليل صعب."
+    },
+    {
+      "id": "quiz-matrices-1",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "matrices",
+      "topic": "المصفوفات",
+      "question": "<code>A×B</code> و<code>B×A</code>؟",
+      "answer": "غالباً مختلفين، مش ضروري يتساووا",
+      "explain": "الضرب مش تبادلي."
+    },
+    {
+      "id": "quiz-matrices-2",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "matrices",
+      "topic": "المصفوفات",
+      "question": "<code>det([1 2; 3 4])</code> = ؟",
+      "answer": "-2",
+      "explain": "1×4 − 2×3 = -2."
+    },
+    {
+      "id": "quiz-matrices-3",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "matrices",
+      "topic": "المصفوفات",
+      "question": "لو المحدد صفر، المصفوفة؟",
+      "answer": "مش قابلة للعكس",
+      "explain": "بتضغط البُعد."
+    },
+    {
+      "id": "quiz-matrices-4",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "matrices",
+      "topic": "المصفوفات",
+      "question": "ضرب مصفوفتين n×n بالطريقة العادية؟",
+      "answer": "O(n³)",
+      "explain": "3 حلقات متداخلة."
+    },
+    {
+      "id": "quiz-matrices-5",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "matrices",
+      "topic": "المصفوفات",
+      "question": "في الشبكة العصبية، الطبقة الواحدة بتعمل إيه؟",
+      "answer": "ضرب مصفوفة + انحياز",
+      "explain": "output = W×input + b."
+    },
+    {
+      "id": "quiz-vectors-and-transformations-1",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "vectors-and-transformations",
+      "topic": "المتجهات والتحويلات",
+      "question": "<code>(1,2)·(3,4)</code> = ؟",
+      "answer": "11",
+      "explain": "1×3 + 2×4 = 11."
+    },
+    {
+      "id": "quiz-vectors-and-transformations-2",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "vectors-and-transformations",
+      "topic": "المتجهات والتحويلات",
+      "question": "طول (3,4)؟",
+      "answer": "5",
+      "explain": "√(9+16) = 5."
+    },
+    {
+      "id": "quiz-vectors-and-transformations-3",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "vectors-and-transformations",
+      "topic": "المتجهات والتحويلات",
+      "question": "Cosine = 0 معناه؟",
+      "answer": "متعامدين",
+      "explain": "الزاوية 90 درجة."
+    },
+    {
+      "id": "quiz-vectors-and-transformations-4",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "vectors-and-transformations",
+      "topic": "المتجهات والتحويلات",
+      "question": "Cosine بين (1,1) و(100,100)؟",
+      "answer": "1",
+      "explain": "نفس الاتجاه بالظبط."
+    },
+    {
+      "id": "quiz-vectors-and-transformations-5",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "vectors-and-transformations",
+      "topic": "المتجهات والتحويلات",
+      "question": "ليه Cosine أنسب من Euclidean في البحث النصي؟",
+      "answer": "لأنه بيتجاهل طول النص ويركز على الاتجاه",
+      "explain": "طول الوثيقة مش مهم، المحتوى هو المهم."
+    },
+    {
+      "id": "quiz-graph-theory-1",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "graph-theory",
+      "topic": "نظرية الرسوم البيانية",
+      "question": "في شجرة بـ 7 عقد، كام ضلع؟",
+      "answer": "6",
+      "explain": "n − 1."
+    },
+    {
+      "id": "quiz-graph-theory-2",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "graph-theory",
+      "topic": "نظرية الرسوم البيانية",
+      "question": "مجموع الدرجات في Graph فيه 5 أضلاع (غير موجه)؟",
+      "answer": "10",
+      "explain": "2 × 5 = 10."
+    },
+    {
+      "id": "quiz-graph-theory-3",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "graph-theory",
+      "topic": "نظرية الرسوم البيانية",
+      "question": "Graph موجه فيه دورة، ينفع نبني منه ترتيب مهام؟",
+      "answer": "لأ، لأن التبعيات دائرية",
+      "explain": "لازم DAG."
+    },
+    {
+      "id": "quiz-graph-theory-4",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "graph-theory",
+      "topic": "نظرية الرسوم البيانية",
+      "question": "Adjacency List مساحتها؟",
+      "answer": "O(n+m)",
+      "explain": "حسب عدد العقد والأضلاع."
+    },
+    {
+      "id": "quiz-graph-theory-5",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "graph-theory",
+      "topic": "نظرية الرسوم البيانية",
+      "question": "Graph كامل فيه 10 عقد، كام ضلع (غير موجه)؟",
+      "answer": "45",
+      "explain": "10×9/2 = 45."
+    },
+    {
+      "id": "quiz-limits-and-derivatives-1",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "limits-and-derivatives",
+      "topic": "النهايات والمشتقات",
+      "question": "مشتقة <code>x³</code>؟",
+      "answer": "3x²",
+      "explain": "n·xⁿ⁻¹."
+    },
+    {
+      "id": "quiz-limits-and-derivatives-2",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "limits-and-derivatives",
+      "topic": "النهايات والمشتقات",
+      "question": "لما <code>f'(x)=0</code> في مشتقة تانية موجبة؟",
+      "answer": "قاع (Minimum)",
+      "explain": "منحنية لأعلى."
+    },
+    {
+      "id": "quiz-limits-and-derivatives-3",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "limits-and-derivatives",
+      "topic": "النهايات والمشتقات",
+      "question": "Gradient Descent بيعمل إيه؟",
+      "answer": "بيتحرك عكس اتجاه المشتقة لتقليل الدالة",
+      "explain": "الاتجاه المعاكس للميل."
+    },
+    {
+      "id": "quiz-limits-and-derivatives-4",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "limits-and-derivatives",
+      "topic": "النهايات والمشتقات",
+      "question": "معدل تعلم كبير جداً بيسبب؟",
+      "answer": "تجاوز القاع وعدم الاستقرار",
+      "explain": "بيتخطى القاع."
+    },
+    {
+      "id": "quiz-limits-and-derivatives-5",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "limits-and-derivatives",
+      "topic": "النهايات والمشتقات",
+      "question": "مشتقة الثابت؟",
+      "answer": "صفر",
+      "explain": "الثابت مبيتغيرش."
+    },
+    {
+      "id": "quiz-gradient-descent-1",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "gradient-descent",
+      "topic": "Gradient Descent بالإيد",
+      "question": "Gradient Descent بيتحرك في أنهي اتجاه؟",
+      "answer": "عكس اتجاه المشتقة",
+      "explain": "عشان نقلل الدالة."
+    },
+    {
+      "id": "quiz-gradient-descent-2",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "gradient-descent",
+      "topic": "Gradient Descent بالإيد",
+      "question": "α كبيرة جداً بتسبب؟",
+      "answer": "تأرجح أو عدم استقرار",
+      "explain": "بتتجاوز القاع."
+    },
+    {
+      "id": "quiz-gradient-descent-3",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "gradient-descent",
+      "topic": "Gradient Descent بالإيد",
+      "question": "Stochastic GD بتستخدم كام مثال؟",
+      "answer": "واحد",
+      "explain": "التالت هو Mini-batch."
+    },
+    {
+      "id": "quiz-gradient-descent-4",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "gradient-descent",
+      "topic": "Gradient Descent بالإيد",
+      "question": "عند القاع، المشتقة؟",
+      "answer": "صفر",
+      "explain": "فالتحديث بيقف."
+    },
+    {
+      "id": "quiz-gradient-descent-5",
+      "kind": "quiz",
+      "level": "L2",
+      "lesson": "gradient-descent",
+      "topic": "Gradient Descent بالإيد",
+      "question": "ليه Mini-batch شائع؟",
+      "answer": "توازن بين السرعة والاستقرار",
+      "explain": "وأيضاً بيستفيد من GPU."
+    },
+    {
+      "id": "quiz-arrays-1",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "arrays",
+      "topic": "المصفوفات والقوائم",
+      "question": "الوصول لعنصر بفهرس في مصفوفة تعقيده؟",
+      "answer": "O(1)",
+      "explain": "حساب العنوان مباشرة من البداية."
+    },
+    {
+      "id": "quiz-arrays-2",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "arrays",
+      "topic": "المصفوفات والقوائم",
+      "question": "<code>append</code> في آخر مصفوفة ديناميكية، تعقيده؟",
+      "answer": "O(1) amortized",
+      "explain": "فيه لحظات بتكبر فيها المصفوفة وتنسخ كل حاجة."
+    },
+    {
+      "id": "quiz-arrays-3",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "arrays",
+      "topic": "المصفوفات والقوائم",
+      "question": "ليه اللف على مصفوفة أسرع عملياً من اللف على Linked List؟",
+      "answer": "لأن عناصرها جنب بعض، فالـ Cache بيستفيد",
+      "explain": "الاتنين O(n) نظرياً، لكن المصفوفة بتجيب بلوك واحد متصل، والـ Cache بيستفيد. في بايثون المكسب أقل لأن العناصر مؤشرات، بس لسه أسرع لغياب التخصيص لكل عقدة."
+    },
+    {
+      "id": "quiz-arrays-4",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "arrays",
+      "topic": "المصفوفات والقوائم",
+      "question": "إضافة عنصر في أول مصفوفة بحجم n؟",
+      "answer": "O(n)",
+      "explain": "كل العناصر بتتزحزح مكان واحد."
+    },
+    {
+      "id": "quiz-arrays-5",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "arrays",
+      "topic": "المصفوفات والقوائم",
+      "question": "لو ضاعفت سعة المصفوفة كل مرة تمتلي، مجموع النسخ لحد n؟",
+      "answer": "حوالي 2n",
+      "explain": "1+2+4+...+n ≈ 2n، عشان كده المتوسط ثابت."
+    },
+    {
+      "id": "quiz-linked-list-1",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "linked-list",
+      "topic": "Linked List",
+      "question": "إضافة عنصر في أول Linked List تعقيدها؟",
+      "answer": "O(1)",
+      "explain": "مؤشرين وبس."
+    },
+    {
+      "id": "quiz-linked-list-2",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "linked-list",
+      "topic": "Linked List",
+      "question": "الوصول للعنصر رقم k في Linked List؟",
+      "answer": "O(k)",
+      "explain": "لازم تمشي من الأول."
+    },
+    {
+      "id": "quiz-linked-list-3",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "linked-list",
+      "topic": "Linked List",
+      "question": "الحذف من Linked List O(1) إمتى؟",
+      "answer": "لما يكون عندك مؤشر للعقدة اللي قبلها",
+      "explain": "وإلا لازم تدوّر الأول، وده O(n)."
+    },
+    {
+      "id": "quiz-linked-list-4",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "linked-list",
+      "topic": "Linked List",
+      "question": "ليه Linked List أبطأ عملياً من مصفوفة في اللف؟",
+      "answer": "لأن العقد مبعترة في الذاكرة، فالـ Cache بيضيع",
+      "explain": "القفزات في الذاكرة بتكلف."
+    },
+    {
+      "id": "quiz-linked-list-5",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "linked-list",
+      "topic": "Linked List",
+      "question": "في عكس القائمة، إيه أهم خطوة؟",
+      "answer": "حفظ next قبل تغيير المؤشر",
+      "explain": "من غير الحفظ ده، بتفقد باقي القائمة."
+    },
+    {
+      "id": "quiz-stack-1",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "stack",
+      "topic": "Stack",
+      "question": "Stack شغال بأي قاعدة؟",
+      "answer": "آخر واحد يدخل أول واحد يخرج",
+      "explain": "LIFO."
+    },
+    {
+      "id": "quiz-stack-2",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "stack",
+      "topic": "Stack",
+      "question": "<code>push</code> و<code>pop</code> في Stack تعقيدهم؟",
+      "answer": "O(1)",
+      "explain": "آخر العناصر بس هي اللي بتتحرك."
+    },
+    {
+      "id": "quiz-stack-3",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "stack",
+      "topic": "Stack",
+      "question": "أنهي حاجة مش تطبيق مباشر للـ Stack؟",
+      "answer": "ترتيب أولوية المهام (الأعلى أولاً)",
+      "explain": "ده Priority Queue / Heap."
+    },
+    {
+      "id": "quiz-stack-4",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "stack",
+      "topic": "Stack",
+      "question": "<code>stack.pop()</code> على Stack فاضي في بايثون؟",
+      "answer": "بيرمي IndexError",
+      "explain": "والأفضل تتحقق قبل."
+    },
+    {
+      "id": "quiz-stack-5",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "stack",
+      "topic": "Stack",
+      "question": "Stack Overflow بيحصل ليه؟",
+      "answer": "recursion عميق بيستهلك الـ Call Stack",
+      "explain": "الـ Call Stack ليه حد أقصى."
+    },
+    {
+      "id": "quiz-queue-1",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "queue",
+      "topic": "Queue",
+      "question": "Queue شغال بأي قاعدة؟",
+      "answer": "أول واحد يدخل أول واحد يخرج",
+      "explain": "FIFO."
+    },
+    {
+      "id": "quiz-queue-2",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "queue",
+      "topic": "Queue",
+      "question": "<code>list.pop(0)</code> تعقيده؟",
+      "answer": "O(n)",
+      "explain": "كل العناصر بتتزحزح."
+    },
+    {
+      "id": "quiz-queue-3",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "queue",
+      "topic": "Queue",
+      "question": "أنهي خوارزمية بتستخدم Queue بشكل أساسي؟",
+      "answer": "BFS",
+      "explain": "BFS بيمشي مستوى بمستوى."
+    },
+    {
+      "id": "quiz-queue-4",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "queue",
+      "topic": "Queue",
+      "question": "Queue بمصفوفة دائرية بتحل مشكلة إيه؟",
+      "answer": "التزحزح عند الحذف من الأول",
+      "explain": "المؤشرات بيلفوا على المصفوفة."
+    },
+    {
+      "id": "quiz-queue-5",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "queue",
+      "topic": "Queue",
+      "question": "الفرق بين Queue وPriority Queue؟",
+      "answer": "Priority Queue بتطلع الأعلى أولوية، مش الأقدم",
+      "explain": "زي طوارئ المستشفى."
+    },
+    {
+      "id": "quiz-hash-table-1",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "hash-table",
+      "topic": "Hash Table",
+      "question": "متوسط البحث في Hash Table؟",
+      "answer": "O(1)",
+      "explain": "حساب الفهرس مباشرة."
+    },
+    {
+      "id": "quiz-hash-table-2",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "hash-table",
+      "topic": "Hash Table",
+      "question": "التصادم بيحصل إمتى؟",
+      "answer": "لما مفتاحين ليهم نفس الفهرس",
+      "explain": "نفس السلة."
+    },
+    {
+      "id": "quiz-hash-table-3",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "hash-table",
+      "topic": "Hash Table",
+      "question": "Chaining بيعمل إيه؟",
+      "answer": "بيحط كل اللي في نفس السلة في قائمة",
+      "explain": "قائمة لكل سلة."
+    },
+    {
+      "id": "quiz-hash-table-4",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "hash-table",
+      "topic": "Hash Table",
+      "question": "Load Factor بيعلى ليه أهميته؟",
+      "answer": "بيزود التصادم لما يعدّي حد معين",
+      "explain": "عشان كده بيكبر ويوزّع من جديد."
+    },
+    {
+      "id": "quiz-hash-table-5",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "hash-table",
+      "topic": "Hash Table",
+      "question": "ليه <code>list</code> مش بتنفع تكون مفتاح في قاموس؟",
+      "answer": "لأنها قابلة للتغيير، فالهاش بيتغير",
+      "explain": "لو تغيّر المفتاح، الفهرس يتغيّر، والبحث يفشل."
+    },
+    {
+      "id": "quiz-trees-and-bst-1",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "trees-and-bst",
+      "topic": "الشجر وBinary Search Tree",
+      "question": "في BST، فين العنصر الأصغر من العقدة؟",
+      "answer": "الشمال",
+      "explain": "ده شرط BST."
+    },
+    {
+      "id": "quiz-trees-and-bst-2",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "trees-and-bst",
+      "topic": "الشجر وBinary Search Tree",
+      "question": "إضافة 1, 2, 3, 4, 5 على BST بالترتيب، الارتفاع؟",
+      "answer": "O(n)",
+      "explain": "بتتحول لخط."
+    },
+    {
+      "id": "quiz-trees-and-bst-3",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "trees-and-bst",
+      "topic": "الشجر وBinary Search Tree",
+      "question": "أنهي مرور بيدي العناصر مرتبة في BST؟",
+      "answer": "In-order",
+      "explain": "شمال، جذر، يمين."
+    },
+    {
+      "id": "quiz-trees-and-bst-4",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "trees-and-bst",
+      "topic": "الشجر وBinary Search Tree",
+      "question": "حذف عقدة ليها طفلين، إيه الحل؟",
+      "answer": "خد أصغر عنصر في اليمين أو أكبر في الشمال",
+      "explain": "الخلف (Successor) أو السابق (Predecessor)."
+    },
+    {
+      "id": "quiz-trees-and-bst-5",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "trees-and-bst",
+      "topic": "الشجر وBinary Search Tree",
+      "question": "ليه قواعد البيانات بتستخدم B-Tree؟",
+      "answer": "لأن ارتفاعها أقل، فقراءات قرص أقل",
+      "explain": "القرص أغلى بكتير من الحساب."
+    },
+    {
+      "id": "quiz-tree-traversals-1",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "tree-traversals",
+      "topic": "المرور على الشجرة",
+      "question": "In-order في BST بيطلع الترتيب إزاي؟",
+      "answer": "مرتب تصاعدي",
+      "explain": "شمال، جذر، يمين."
+    },
+    {
+      "id": "quiz-tree-traversals-2",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "tree-traversals",
+      "topic": "المرور على الشجرة",
+      "question": "Level-order بيستخدم إيه؟",
+      "answer": "Queue",
+      "explain": "عشان يمشي مستوى بمستوى."
+    },
+    {
+      "id": "quiz-tree-traversals-3",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "tree-traversals",
+      "topic": "المرور على الشجرة",
+      "question": "حساب حجم مجلد (من الأبناء للأب) بيستخدم أنهي مرور؟",
+      "answer": "Post-order",
+      "explain": "لازم تجمع الأبناء الأول."
+    },
+    {
+      "id": "quiz-tree-traversals-4",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "tree-traversals",
+      "topic": "المرور على الشجرة",
+      "question": "تعبير Postfix بيتقيّم بأي هيكل؟",
+      "answer": "Stack",
+      "explain": "زي الآلات الحاسبة القديمة."
+    },
+    {
+      "id": "quiz-tree-traversals-5",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "tree-traversals",
+      "topic": "المرور على الشجرة",
+      "question": "تعقيد المرور على شجرة فيها n عقدة؟",
+      "answer": "O(n)",
+      "explain": "كل عقدة بتتزار مرة."
+    },
+    {
+      "id": "quiz-heap-1",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "heap",
+      "topic": "Heap",
+      "question": "في Max-Heap، الجذر هو؟",
+      "answer": "أكبر عنصر",
+      "explain": "ده شرط الـ heap."
+    },
+    {
+      "id": "quiz-heap-2",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "heap",
+      "topic": "Heap",
+      "question": "<code>push</code> في Heap تعقيده؟",
+      "answer": "O(log n)",
+      "explain": "بيطلع لفوق في الارتفاع."
+    },
+    {
+      "id": "quiz-heap-3",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "heap",
+      "topic": "Heap",
+      "question": "بناء Heap من n عنصر تعقيده؟",
+      "answer": "O(n)",
+      "explain": "Heapify من النص."
+    },
+    {
+      "id": "quiz-heap-4",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "heap",
+      "topic": "Heap",
+      "question": "<code>heapq</code> في بايثون هي؟",
+      "answer": "Min-Heap",
+      "explain": "للـ Max، استخدم السالب."
+    },
+    {
+      "id": "quiz-heap-5",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "heap",
+      "topic": "Heap",
+      "question": "Heap مرتبة؟",
+      "answer": "لأ، فيها شرط الأب بس",
+      "explain": "الترتيب الكامل مش مطلوب."
+    },
+    {
+      "id": "quiz-graph-representation-1",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "graph-representation",
+      "topic": "تمثيل الـ Graph",
+      "question": "مساحة Adjacency List؟",
+      "answer": "O(n+m)",
+      "explain": "العقد والأضلاع بس."
+    },
+    {
+      "id": "quiz-graph-representation-2",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "graph-representation",
+      "topic": "تمثيل الـ Graph",
+      "question": "إمتى Matrix أفضل؟",
+      "answer": "Graph كثيف واستعلامات ضلع كتير",
+      "explain": "الضلع في O(1)."
+    },
+    {
+      "id": "quiz-graph-representation-3",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "graph-representation",
+      "topic": "تمثيل الـ Graph",
+      "question": "لف على جيران عقدة في List تعقيده؟",
+      "answer": "O(درجة العقدة)",
+      "explain": "بس اللي متوصلين بيها."
+    },
+    {
+      "id": "quiz-graph-representation-4",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "graph-representation",
+      "topic": "تمثيل الـ Graph",
+      "question": "BFS على Matrix تعقيده؟",
+      "answer": "O(n²)",
+      "explain": "لأنك بتلف على كل خلية."
+    },
+    {
+      "id": "quiz-graph-representation-5",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "graph-representation",
+      "topic": "تمثيل الـ Graph",
+      "question": "Edge List مناسبة لإيه؟",
+      "answer": "خوارزميات بتلف على كل الأضلاع زي Kruskal",
+      "explain": "وإقرا الـ Graph من ملف."
+    },
+    {
+      "id": "quiz-choosing-data-structure-1",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "choosing-data-structure",
+      "topic": "تختار أنهي هيكل؟",
+      "question": "محتاج بحث سريع بالمساواة بس، إيه الهيكل؟",
+      "answer": "Hash Table",
+      "explain": "O(1) متوسط."
+    },
+    {
+      "id": "quiz-choosing-data-structure-2",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "choosing-data-structure",
+      "topic": "تختار أنهي هيكل؟",
+      "question": "محتاج أعلى أولوية دايماً، إيه الهيكل؟",
+      "answer": "Heap",
+      "explain": "Priority Queue."
+    },
+    {
+      "id": "quiz-choosing-data-structure-3",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "choosing-data-structure",
+      "topic": "تختار أنهي هيكل؟",
+      "question": "محتاج بحث وترتيب ونطاقات مع بعض؟",
+      "answer": "BST متوازن",
+      "explain": "الترتيب مبني في الشجرة."
+    },
+    {
+      "id": "quiz-choosing-data-structure-4",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "choosing-data-structure",
+      "topic": "تختار أنهي هيكل؟",
+      "question": "LRU Cache بتحتاج إيه؟",
+      "answer": "Hash Table + Linked List",
+      "explain": "بحث سريع + ترتيب استخدام."
+    },
+    {
+      "id": "quiz-choosing-data-structure-5",
+      "kind": "quiz",
+      "level": "L3",
+      "lesson": "choosing-data-structure",
+      "topic": "تختار أنهي هيكل؟",
+      "question": "إمتى تستخدم حل بسيط بدل هيكل معقد؟",
+      "answer": "لما البيانات صغيرة والأداء كفاية",
+      "explain": "متبدأش بالمعقد من غير سبب."
+    },
+    {
+      "id": "quiz-big-o-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "big-o",
+      "topic": "Big O: لغة التكلفة",
+      "question": "حلقة بسيطة على n عنصر، تعقيدها؟",
+      "answer": "O(n)",
+      "explain": "كل عنصر مرة."
+    },
+    {
+      "id": "quiz-big-o-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "big-o",
+      "topic": "Big O: لغة التكلفة",
+      "question": "حلقتين متداخلتين على n، تعقيدهم؟",
+      "answer": "O(n²)",
+      "explain": "n × n."
+    },
+    {
+      "id": "quiz-big-o-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "big-o",
+      "topic": "Big O: لغة التكلفة",
+      "question": "<code>O(3n + 7)</code> بتتكتب إزاي؟",
+      "answer": "O(n)",
+      "explain": "الثوابت بتتشال."
+    },
+    {
+      "id": "quiz-big-o-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "big-o",
+      "topic": "Big O: لغة التكلفة",
+      "question": "حلقة بتقسم n على 2 كل مرة، تعقيدها؟",
+      "answer": "O(log n)",
+      "explain": "عدد الخطوات = اللوغاريتم."
+    },
+    {
+      "id": "quiz-big-o-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "big-o",
+      "topic": "Big O: لغة التكلفة",
+      "question": "<code>O(n² + n)</code> بتتكتب إزاي؟",
+      "answer": "O(n²)",
+      "explain": "الحد الأكبر بس."
+    },
+    {
+      "id": "quiz-linear-and-binary-search-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "linear-and-binary-search",
+      "topic": "البحث الخطي والثنائي",
+      "question": "شرط البحث الثنائي؟",
+      "answer": "البيانات مرتبة",
+      "explain": "من غير ترتيب، النتيجة غلط."
+    },
+    {
+      "id": "quiz-linear-and-binary-search-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "linear-and-binary-search",
+      "topic": "البحث الخطي والثنائي",
+      "question": "البحث الثنائي على مليون عنصر، كام خطوة تقريباً؟",
+      "answer": "20",
+      "explain": "log₂(مليون) ≈ 20."
+    },
+    {
+      "id": "quiz-linear-and-binary-search-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "linear-and-binary-search",
+      "topic": "البحث الخطي والثنائي",
+      "question": "<code>while low &lt; high</code> بدل <code>&lt;=</code>، بيعمل إيه؟",
+      "answer": "ممكن ما يفحصش العنصر الأخير",
+      "explain": "حالة حدية مشهورة."
+    },
+    {
+      "id": "quiz-linear-and-binary-search-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "linear-and-binary-search",
+      "topic": "البحث الخطي والثنائي",
+      "question": "لو بتبحث مرة واحدة على 100 عنصر، إيه الأنسب؟",
+      "answer": "البحث الخطي",
+      "explain": "الترتيب أغلى من البحث نفسه."
+    },
+    {
+      "id": "quiz-linear-and-binary-search-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "linear-and-binary-search",
+      "topic": "البحث الخطي والثنائي",
+      "question": "<code>mid = (low + high) // 2</code> مشكلة إيه؟",
+      "answer": "Overflow في لغات بأرقام محدودة",
+      "explain": "الحل: <code>low + (high - low) // 2</code>."
+    },
+    {
+      "id": "quiz-binary-search-on-answer-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "binary-search-on-answer",
+      "topic": "Binary Search on Answer",
+      "question": "شرط البحث الثنائي على الإجابة؟",
+      "answer": "التحقق رتيب (لو X كفاية، الأكبر كفاية)",
+      "explain": "الرتابة هي اللي بتسمح بالبحث."
+    },
+    {
+      "id": "quiz-binary-search-on-answer-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "binary-search-on-answer",
+      "topic": "Binary Search on Answer",
+      "question": "في قالب «أصغر قيمة كفاية»، لما <code>ok(mid)</code> صح، بتعمل إيه؟",
+      "answer": "hi = mid",
+      "explain": "عشان mid نفسه ممكن يكون الإجابة."
+    },
+    {
+      "id": "quiz-binary-search-on-answer-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "binary-search-on-answer",
+      "topic": "Binary Search on Answer",
+      "question": "تعقيد البحث الثنائي على الإجابة (بتحقق O(n))؟",
+      "answer": "O(n log range)",
+      "explain": "كل تحقق O(n)، وفيه log(range) تحقق."
+    },
+    {
+      "id": "quiz-binary-search-on-answer-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "binary-search-on-answer",
+      "topic": "Binary Search on Answer",
+      "question": "مسألة «أكبر مسافة بين بقرتين»، بتعمل بحث على إيه؟",
+      "answer": "المسافة نفسها",
+      "explain": "المسافة هي الإجابة اللي بنبحث عليها."
+    },
+    {
+      "id": "quiz-binary-search-on-answer-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "binary-search-on-answer",
+      "topic": "Binary Search on Answer",
+      "question": "ليه <code>mid = (lo + hi + 1) // 2</code> في قالب «أكبر قيمة كفاية»؟",
+      "answer": "عشان ما تعملش حلقة لانهائية لما hi = lo + 1",
+      "explain": "لو lo = mid، محتاج mid يقرّب لفوق."
+    },
+    {
+      "id": "quiz-elementary-sorts-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "elementary-sorts",
+      "topic": "Bubble وSelection وInsertion",
+      "question": "أنهي واحدة أسرع عملياً على البيانات الصغيرة؟",
+      "answer": "Insertion",
+      "explain": "ثوابتها أصغر وبتستفيد من الشبه مرتب."
+    },
+    {
+      "id": "quiz-elementary-sorts-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "elementary-sorts",
+      "topic": "Bubble وSelection وInsertion",
+      "question": "أنهي واحدة بتعمل أقل عدد تبديلات؟",
+      "answer": "Selection",
+      "explain": "n-1 تبديلة بالكتير."
+    },
+    {
+      "id": "quiz-elementary-sorts-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "elementary-sorts",
+      "topic": "Bubble وSelection وInsertion",
+      "question": "أسوأ حالة لكلهم؟",
+      "answer": "O(n²)",
+      "explain": "حلقتين متداخلتين."
+    },
+    {
+      "id": "quiz-elementary-sorts-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "elementary-sorts",
+      "topic": "Bubble وSelection وInsertion",
+      "question": "Insertion في أفضل حالة (مرتب)؟",
+      "answer": "O(n)",
+      "explain": "مقارنة واحدة لكل عنصر."
+    },
+    {
+      "id": "quiz-elementary-sorts-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "elementary-sorts",
+      "topic": "Bubble وSelection وInsertion",
+      "question": "الترتيب المستقر (Stable) معناه؟",
+      "answer": "بيحافظ على ترتيب المتساويين",
+      "explain": "مهم لما ترتب بأكثر من مفتاح."
+    },
+    {
+      "id": "quiz-merge-and-quick-sort-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "merge-and-quick-sort",
+      "topic": "Merge Sort وQuick Sort",
+      "question": "أسوأ حالة لـ Quick Sort؟",
+      "answer": "O(n²)",
+      "explain": "لما التقسيم يبقى غير متوازن."
+    },
+    {
+      "id": "quiz-merge-and-quick-sort-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "merge-and-quick-sort",
+      "topic": "Merge Sort وQuick Sort",
+      "question": "Merge Sort أسوأ حالة؟",
+      "answer": "O(n log n)",
+      "explain": "مضمون في كل الحالات."
+    },
+    {
+      "id": "quiz-merge-and-quick-sort-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "merge-and-quick-sort",
+      "topic": "Merge Sort وQuick Sort",
+      "question": "Merge Sort ذاكرته؟",
+      "answer": "O(n)",
+      "explain": "بيحتاج مصفوفة مساعدة للدمج."
+    },
+    {
+      "id": "quiz-merge-and-quick-sort-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "merge-and-quick-sort",
+      "topic": "Merge Sort وQuick Sort",
+      "question": "أنهي واحد مستقر؟",
+      "answer": "Merge",
+      "explain": "Quick مش مستقر."
+    },
+    {
+      "id": "quiz-merge-and-quick-sort-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "merge-and-quick-sort",
+      "topic": "Merge Sort وQuick Sort",
+      "question": "ليه Quick بيغلب عملياً في أغلب الحالات؟",
+      "answer": "لأنه In-place والـ Cache بيحبه",
+      "explain": "ذاكرة أقل وثوابت أصغر."
+    },
+    {
+      "id": "quiz-two-pointers-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "two-pointers",
+      "topic": "Two Pointers",
+      "question": "شرط مؤشرين من الطرفين؟",
+      "answer": "البيانات مرتبة",
+      "explain": "الترتيب هو اللي بيسمح بالاستبعاد."
+    },
+    {
+      "id": "quiz-two-pointers-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "two-pointers",
+      "topic": "Two Pointers",
+      "question": "مؤشرين على مسالة زوج، تعقيدها؟",
+      "answer": "O(n)",
+      "explain": "كل عنصر بيتزار مرة."
+    },
+    {
+      "id": "quiz-two-pointers-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "two-pointers",
+      "topic": "Two Pointers",
+      "question": "لو المجموع أصغر من target في مصفوفة مرتبة، بتعمل إيه؟",
+      "answer": "تقدّم left",
+      "explain": "محتاج رقم أكبر."
+    },
+    {
+      "id": "quiz-two-pointers-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "two-pointers",
+      "topic": "Two Pointers",
+      "question": "<code>move_zeros</code> بتستخدم أنهي نوع؟",
+      "answer": "من نفس الاتجاه (slow/fast)",
+      "explain": "slow بيحط، fast بيلف."
+    },
+    {
+      "id": "quiz-two-pointers-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "two-pointers",
+      "topic": "Two Pointers",
+      "question": "لو البيانات مش مرتبة، حلك إيه؟",
+      "answer": "ترتّب الأول أو تستخدم Hash",
+      "explain": "الترتيب شرط، أو بديل بـ Hash."
+    },
+    {
+      "id": "quiz-sliding-window-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "sliding-window",
+      "topic": "Sliding Window",
+      "question": "النافذة المنزلقة بتشتغل على إيه؟",
+      "answer": "جزء متصل من البيانات",
+      "explain": "Subarray أو Substring."
+    },
+    {
+      "id": "quiz-sliding-window-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "sliding-window",
+      "topic": "Sliding Window",
+      "question": "تعقيد النافذة المتغيرة؟",
+      "answer": "O(n)",
+      "explain": "كل مؤشر بيتحرك n مرة بالكتير."
+    },
+    {
+      "id": "quiz-sliding-window-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "sliding-window",
+      "topic": "Sliding Window",
+      "question": "في النافذة الثابتة، بتحدّث المجموع إزاي؟",
+      "answer": "تضيف الجديد وتشيل القديم",
+      "explain": "O(1) لكل حركة."
+    },
+    {
+      "id": "quiz-sliding-window-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "sliding-window",
+      "topic": "Sliding Window",
+      "question": "إمتى النافذة بتفشل؟",
+      "answer": "لما الأرقام سالبة والشرط مش رتيب",
+      "explain": "الرتابة بتتكسر."
+    },
+    {
+      "id": "quiz-sliding-window-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "sliding-window",
+      "topic": "Sliding Window",
+      "question": "<code>longest_unique_substring</code> بتحرك <code>left</code> لأين؟",
+      "answer": "بعد آخر ظهور للحرف",
+      "explain": "نقلة مباشرة بدل التحرك خطوة خطوة."
+    },
+    {
+      "id": "quiz-prefix-sums-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "prefix-sums",
+      "topic": "Prefix Sums",
+      "question": "استعلام مجموع نطاق بـ Prefix Sums تعقيده؟",
+      "answer": "O(1)",
+      "explain": "طرح واحد، بعد بناء مرة واحدة."
+    },
+    {
+      "id": "quiz-prefix-sums-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "prefix-sums",
+      "topic": "Prefix Sums",
+      "question": "<code>prefix[i]</code> معناها إيه؟",
+      "answer": "مجموع أول i عنصر",
+      "explain": "عشان كده بنستخدم r+1."
+    },
+    {
+      "id": "quiz-prefix-sums-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "prefix-sums",
+      "topic": "Prefix Sums",
+      "question": "مجموع <code>items[l..r]</code> = ؟",
+      "answer": "prefix[r+1] - prefix[l]",
+      "explain": "بنشيل أول l عنصر."
+    },
+    {
+      "id": "quiz-prefix-sums-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "prefix-sums",
+      "topic": "Prefix Sums",
+      "question": "ليه Prefix Sums مش مناسبة مع تعديلات؟",
+      "answer": "لأن كل تعديل بيلزم إعادة بناء O(n)",
+      "explain": "الحل: Fenwick أو Segment Tree."
+    },
+    {
+      "id": "quiz-prefix-sums-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "prefix-sums",
+      "topic": "Prefix Sums",
+      "question": "Difference Array بتستخدم لإيه؟",
+      "answer": "تعديل نطاق كامل في O(1)",
+      "explain": "تزوّد أو تنقص على نطاق، وبعدها Prefix."
+    },
+    {
+      "id": "quiz-divide-and-conquer-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "divide-and-conquer",
+      "topic": "Divide and Conquer",
+      "question": "الخطوات الثلاثة في Divide and Conquer؟",
+      "answer": "قسّم، حُل، ادمج",
+      "explain": "Divide, Conquer, Combine."
+    },
+    {
+      "id": "quiz-divide-and-conquer-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "divide-and-conquer",
+      "topic": "Divide and Conquer",
+      "question": "تعقيد Fast Exponentiation؟",
+      "answer": "O(log n)",
+      "explain": "الأس بيتقسم على 2."
+    },
+    {
+      "id": "quiz-divide-and-conquer-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "divide-and-conquer",
+      "topic": "Divide and Conquer",
+      "question": "الفرق الأساسي بين D&amp;C وDP؟",
+      "answer": "في D&amp;C الأجزاء مستقلة، وفي DP بتتقاطع",
+      "explain": "الاستقلال هو اللي بيفرق."
+    },
+    {
+      "id": "quiz-divide-and-conquer-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "divide-and-conquer",
+      "topic": "Divide and Conquer",
+      "question": "<code>T(n) = 2T(n/2) + O(n)</code> بتدي إيه؟",
+      "answer": "O(n log n)",
+      "explain": "دي معادلة Merge Sort."
+    },
+    {
+      "id": "quiz-divide-and-conquer-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "divide-and-conquer",
+      "topic": "Divide and Conquer",
+      "question": "ليه Quick Sort ممكن يرجع O(n²)؟",
+      "answer": "لأن التقسيم غير متوازن بمحور سيء",
+      "explain": "التوازن مهم للارتفاع."
+    },
+    {
+      "id": "quiz-greedy-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "greedy",
+      "topic": "Greedy",
+      "question": "في Activity Selection، الترتيب الصح؟",
+      "answer": "بوقت النهاية",
+      "explain": "الأسرع انتهاءً بيسيب وقت أطول."
+    },
+    {
+      "id": "quiz-greedy-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "greedy",
+      "topic": "Greedy",
+      "question": "أشهر مسألة Greedy بتفشل فيها؟",
+      "answer": "0/1 Knapsack",
+      "explain": "لازم DP."
+    },
+    {
+      "id": "quiz-greedy-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "greedy",
+      "topic": "Greedy",
+      "question": "شرط صحة Greedy؟",
+      "answer": "القرار المحلي بيوصل لحل أمثل عام",
+      "explain": "Greedy Choice Property."
+    },
+    {
+      "id": "quiz-greedy-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "greedy",
+      "topic": "Greedy",
+      "question": "Huffman بتستخدم أنهي هيكل؟",
+      "answer": "Heap",
+      "explain": "عشان تاخد أقل وزن كل مرة."
+    },
+    {
+      "id": "quiz-greedy-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "greedy",
+      "topic": "Greedy",
+      "question": "Coin Change [1,3,4] وعايز 6، Greedy بترجع كام عملة؟",
+      "answer": "3",
+      "explain": "4+1+1، والأفضل 3+3."
+    },
+    {
+      "id": "quiz-backtracking-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "backtracking",
+      "topic": "Backtracking",
+      "question": "الخطوة اللي بتميز Backtracking؟",
+      "answer": "الرجوع (Unchoose)",
+      "explain": "هي اللي بتسمح بتجربة غيرها."
+    },
+    {
+      "id": "quiz-backtracking-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "backtracking",
+      "topic": "Backtracking",
+      "question": "لو نسيت <code>path.pop()</code> بعد الـ recursion، يحصل إيه؟",
+      "answer": "الحلول بتطلع متسخة والحالة بتتلوّث",
+      "explain": "كل append لازم يقابله pop."
+    },
+    {
+      "id": "quiz-backtracking-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "backtracking",
+      "topic": "Backtracking",
+      "question": "التقليم (Pruning) بيعمل إيه؟",
+      "answer": "بيقصّ فروع كاملة من شجرة البحث",
+      "explain": "بيوقّف الطرق الميتة بدري."
+    },
+    {
+      "id": "quiz-backtracking-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "backtracking",
+      "topic": "Backtracking",
+      "question": "كل الترتيبات لـ 4 عناصر كام؟",
+      "answer": "24",
+      "explain": "4! = 24."
+    },
+    {
+      "id": "quiz-backtracking-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "backtracking",
+      "topic": "Backtracking",
+      "question": "N-Queens بيفحص التعارض إزاي بسرعة؟",
+      "answer": "ب3 مجموعات للأعمدة والأقطار",
+      "explain": "فحص O(1)."
+    },
+    {
+      "id": "quiz-dp-1d-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "dp-1d",
+      "topic": "Dynamic Programming: بعد واحد",
+      "question": "شرطين DP؟",
+      "answer": "مشاكل متقاطعة وبنية تحتية مثلى",
+      "explain": "اتنين لازم يتحققوا."
+    },
+    {
+      "id": "quiz-dp-1d-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "dp-1d",
+      "topic": "Dynamic Programming: بعد واحد",
+      "question": "Top-Down DP = ؟",
+      "answer": "recursion + memo",
+      "explain": "بتنادي من الكبير، وبتحفظ."
+    },
+    {
+      "id": "quiz-dp-1d-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "dp-1d",
+      "topic": "Dynamic Programming: بعد واحد",
+      "question": "Fibonacci بدون memo تعقيده؟",
+      "answer": "O(2ⁿ)",
+      "explain": "كل نداء بينادي نداءين."
+    },
+    {
+      "id": "quiz-dp-1d-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "dp-1d",
+      "topic": "Dynamic Programming: بعد واحد",
+      "question": "في Coin Change، <code>dp[x]</code> معناها إيه؟",
+      "answer": "أقل عدد عملات لـ x",
+      "explain": "بناخد min."
+    },
+    {
+      "id": "quiz-dp-1d-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "dp-1d",
+      "topic": "Dynamic Programming: بعد واحد",
+      "question": "تحسين مساحة DP من O(n) لـ O(1) بيتطلب إيه؟",
+      "answer": "إن الـ transition يعتمد على قيم قليلة بس",
+      "explain": "زي Fibonacci، محتاج قيمتين بس."
+    },
+    {
+      "id": "quiz-dp-2d-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "dp-2d",
+      "topic": "Dynamic Programming: بعدين",
+      "question": "في 0/1 Knapsack، <code>dp[i][w]</code> معناها؟",
+      "answer": "أعلى قيمة بأول i مادة وسعة w",
+      "explain": "بعدين: العنصر والسعة."
+    },
+    {
+      "id": "quiz-dp-2d-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "dp-2d",
+      "topic": "Dynamic Programming: بعدين",
+      "question": "ليه في Knapsack بـ صف واحد بلف من الكبير للصغير؟",
+      "answer": "عشان ما تاخدش نفس المادة مرتين",
+      "explain": "لو لفيت من الصغير، هتستخدم القيمة المعدّلة نفسها."
+    },
+    {
+      "id": "quiz-dp-2d-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "dp-2d",
+      "topic": "Dynamic Programming: بعدين",
+      "question": "Edit Distance بين \"cat\" و\"cut\"؟",
+      "answer": "1",
+      "explain": "استبدال واحد."
+    },
+    {
+      "id": "quiz-dp-2d-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "dp-2d",
+      "topic": "Dynamic Programming: بعدين",
+      "question": "تعقيد Edit Distance؟",
+      "answer": "O(n × m)",
+      "explain": "جدول بحجم نصين."
+    },
+    {
+      "id": "quiz-dp-2d-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "dp-2d",
+      "topic": "Dynamic Programming: بعدين",
+      "question": "Traceback على جدول DP بيعمل إيه؟",
+      "answer": "بيسترجع القرارات اللي وصلت للحل",
+      "explain": "من الآخر للأول."
+    },
+    {
+      "id": "quiz-bfs-and-dfs-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "bfs-and-dfs",
+      "topic": "BFS وDFS",
+      "question": "BFS بيستخدم أنهي هيكل؟",
+      "answer": "Queue",
+      "explain": "مستوى مستوى."
+    },
+    {
+      "id": "quiz-bfs-and-dfs-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "bfs-and-dfs",
+      "topic": "BFS وDFS",
+      "question": "مين بيضمن أقصر مسار في Graph بدون أوزان؟",
+      "answer": "BFS",
+      "explain": "لأنه بيمشي مستوى مستوى."
+    },
+    {
+      "id": "quiz-bfs-and-dfs-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "bfs-and-dfs",
+      "topic": "BFS وDFS",
+      "question": "تعقيد BFS وDFS؟",
+      "answer": "O(n + m)",
+      "explain": "كل عقدة وضلع مرة."
+    },
+    {
+      "id": "quiz-bfs-and-dfs-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "bfs-and-dfs",
+      "topic": "BFS وDFS",
+      "question": "ليه DFS على Graph محتاج visited؟",
+      "answer": "عشان يتجنب الدوائر",
+      "explain": "من غيرها هيلف للأبد."
+    },
+    {
+      "id": "quiz-bfs-and-dfs-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "bfs-and-dfs",
+      "topic": "BFS وDFS",
+      "question": "BFS على Graph بأوزان مختلفة؟",
+      "answer": "بيضمن أقصر عدد أضلاع بس",
+      "explain": "للأوزان: Dijkstra."
+    },
+    {
+      "id": "quiz-dijkstra-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "dijkstra",
+      "topic": "Dijkstra",
+      "question": "شرط Dijkstra الأساسي؟",
+      "answer": "كل الأوزان موجبة",
+      "explain": "السالب بيكسر البرهان."
+    },
+    {
+      "id": "quiz-dijkstra-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "dijkstra",
+      "topic": "Dijkstra",
+      "question": "Dijkstra بتستخدم أنهي هيكل؟",
+      "answer": "Min-Heap",
+      "explain": "عشان تاخد أقرب مسافة."
+    },
+    {
+      "id": "quiz-dijkstra-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "dijkstra",
+      "topic": "Dijkstra",
+      "question": "تعقيد Dijkstra بـ List وHeap؟",
+      "answer": "O((n + m) log n)",
+      "explain": "Heap + فحص أضلاع."
+    },
+    {
+      "id": "quiz-dijkstra-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "dijkstra",
+      "topic": "Dijkstra",
+      "question": "Relaxation بيعمل إيه؟",
+      "answer": "بيحدّث المسافة لو لقى طريق أرخص",
+      "explain": "أرخص، خد الجديد."
+    },
+    {
+      "id": "quiz-dijkstra-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "dijkstra",
+      "topic": "Dijkstra",
+      "question": "لو فيه وزن سالب، بديل Dijkstra؟",
+      "answer": "Bellman-Ford",
+      "explain": "بيتحمل السالب، وبيكشف الدوائر السالبة."
+    },
+    {
+      "id": "quiz-bellman-ford-floyd-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "bellman-ford-floyd",
+      "topic": "Bellman-Ford وFloyd-Warshall",
+      "question": "Bellman-Ford بيلف كام مرة؟",
+      "answer": "n - 1",
+      "explain": "أطول مسار بسيط = n-1 ضلع."
+    },
+    {
+      "id": "quiz-bellman-ford-floyd-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "bellman-ford-floyd",
+      "topic": "Bellman-Ford وFloyd-Warshall",
+      "question": "تعقيد Floyd-Warshall؟",
+      "answer": "O(n³)",
+      "explain": "3 حلقات متداخلة."
+    },
+    {
+      "id": "quiz-bellman-ford-floyd-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "bellman-ford-floyd",
+      "topic": "Bellman-Ford وFloyd-Warshall",
+      "question": "إزاي Bellman-Ford بتكشف الدايرة السالبة؟",
+      "answer": "لو لسه فيه تحسين بعد n-1 لفة",
+      "explain": "المسار بيلف."
+    },
+    {
+      "id": "quiz-bellman-ford-floyd-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "bellman-ford-floyd",
+      "topic": "Bellman-Ford وFloyd-Warshall",
+      "question": "علامة الدايرة السالبة في جدول Floyd؟",
+      "answer": "<code>dist[i][i] &lt; 0</code>",
+      "explain": "المسافة من العقدة لنفسها سالبة."
+    },
+    {
+      "id": "quiz-bellman-ford-floyd-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "bellman-ford-floyd",
+      "topic": "Bellman-Ford وFloyd-Warshall",
+      "question": "لو عايز أقصر مسار بين كل الأزواج في Graph صغير؟",
+      "answer": "Floyd-Warshall",
+      "explain": "3 حلقات، بسيطة، وبتشتغل مع السالب."
+    },
+    {
+      "id": "quiz-minimum-spanning-tree-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "minimum-spanning-tree",
+      "topic": "Minimum Spanning Tree",
+      "question": "Kruskal بتستخدم أنهي هيكل للدوائر؟",
+      "answer": "Union-Find",
+      "explain": "عشان تعرف المتوصلين."
+    },
+    {
+      "id": "quiz-minimum-spanning-tree-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "minimum-spanning-tree",
+      "topic": "Minimum Spanning Tree",
+      "question": "MST فيها كم ضلع؟",
+      "answer": "n - 1",
+      "explain": "شجرة دايماً n-1."
+    },
+    {
+      "id": "quiz-minimum-spanning-tree-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "minimum-spanning-tree",
+      "topic": "Minimum Spanning Tree",
+      "question": "Prim بتبدأ إزاي؟",
+      "answer": "بعقدة واحدة، وبتكبر",
+      "explain": "الشجرة بتكبر من عقدة."
+    },
+    {
+      "id": "quiz-minimum-spanning-tree-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "minimum-spanning-tree",
+      "topic": "Minimum Spanning Tree",
+      "question": "التعقيد Kruskal؟",
+      "answer": "O(m log m)",
+      "explain": "ترتيب الأضلاع."
+    },
+    {
+      "id": "quiz-minimum-spanning-tree-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "minimum-spanning-tree",
+      "topic": "Minimum Spanning Tree",
+      "question": "MST بتقلل إيه؟",
+      "answer": "مجموع أوزان الأضلاع",
+      "explain": "مش أقصر مسار."
+    },
+    {
+      "id": "quiz-topological-sort-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "topological-sort",
+      "topic": "Topological Sort",
+      "question": "Topological Sort بتشتغل على أنهي Graph؟",
+      "answer": "DAG",
+      "explain": "Directed Acyclic Graph."
+    },
+    {
+      "id": "quiz-topological-sort-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "topological-sort",
+      "topic": "Topological Sort",
+      "question": "Kahn بتستخدم إيه؟",
+      "answer": "in-degree + Queue",
+      "explain": "الأول in-degree صفر."
+    },
+    {
+      "id": "quiz-topological-sort-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "topological-sort",
+      "topic": "Topological Sort",
+      "question": "إزاي تعرف إن فيه دايرة في Kahn؟",
+      "answer": "لو عدد العقد في الترتيب أقل من n",
+      "explain": "العقد في الدايرة مابتدخلش."
+    },
+    {
+      "id": "quiz-topological-sort-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "topological-sort",
+      "topic": "Topological Sort",
+      "question": "في DFS، الدايرة بتتكشف إمتى؟",
+      "answer": "لو لقيت عقدة رمادية",
+      "explain": "الرمادي = في المسار الحالي."
+    },
+    {
+      "id": "quiz-topological-sort-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "topological-sort",
+      "topic": "Topological Sort",
+      "question": "تعقيد Topological Sort؟",
+      "answer": "O(n + m)",
+      "explain": "كل عقدة وضلع مرة."
+    },
+    {
+      "id": "quiz-union-find-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "union-find",
+      "topic": "Union Find",
+      "question": "Path Compression بيعمل إيه؟",
+      "answer": "بيخلي العقد تشاور على الجذر مباشرة",
+      "explain": "بيمنع الشجر من الطول."
+    },
+    {
+      "id": "quiz-union-find-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "union-find",
+      "topic": "Union Find",
+      "question": "إزاي تعرف إذا كان عنصرين في نفس المجموعة؟",
+      "answer": "<code>find(a) == find(b)</code>",
+      "explain": "الأب المباشر مش الجذر."
+    },
+    {
+      "id": "quiz-union-find-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "union-find",
+      "topic": "Union Find",
+      "question": "تعقيد find مع التحسينين؟",
+      "answer": "O(α(n)) ≈ O(1)",
+      "explain": "شبه ثابت."
+    },
+    {
+      "id": "quiz-union-find-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "union-find",
+      "topic": "Union Find",
+      "question": "Union-Find بيفيد في إيه؟",
+      "answer": "المجموعات المتصلة وكشف الدوائر",
+      "explain": "دمج ومجموعات."
+    },
+    {
+      "id": "quiz-union-find-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "union-find",
+      "topic": "Union Find",
+      "question": "union بيرجع False معناه؟",
+      "answer": "العنصرين بالفعل في نفس المجموعة",
+      "explain": "فده كشف دايرة في Graph غير موجه."
+    },
+    {
+      "id": "quiz-trie-and-string-matching-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "trie-and-string-matching",
+      "topic": "Trie ومطابقة النصوص",
+      "question": "بحث كلمة في Trie تعقيده؟",
+      "answer": "O(طول الكلمة)",
+      "explain": "مستقل عن عدد الكلمات."
+    },
+    {
+      "id": "quiz-trie-and-string-matching-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "trie-and-string-matching",
+      "topic": "Trie ومطابقة النصوص",
+      "question": "Trie بيفيد أكتر من Hash في إيه؟",
+      "answer": "البحث بالبادئة والترتيب",
+      "explain": "عشان بيحفظ الشكل."
+    },
+    {
+      "id": "quiz-trie-and-string-matching-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "trie-and-string-matching",
+      "topic": "Trie ومطابقة النصوص",
+      "question": "في Trie، <code>is_end</code> بتعني إيه؟",
+      "answer": "هنا كلمة كاملة",
+      "explain": "بتميّز الكلمة من البادئة."
+    },
+    {
+      "id": "quiz-trie-and-string-matching-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "trie-and-string-matching",
+      "topic": "Trie ومطابقة النصوص",
+      "question": "إضافة كلمة Trie، كم عقدة؟",
+      "answer": "على قد الحروف الجديدة",
+      "explain": "الحروف المشتركة بتتشارك العقد."
+    },
+    {
+      "id": "quiz-trie-and-string-matching-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "trie-and-string-matching",
+      "topic": "Trie ومطابقة النصوص",
+      "question": "مين أصلح للبحث العادي بدون بادئة؟",
+      "answer": "Hash Table",
+      "explain": "أرخص في المساحة."
+    },
+    {
+      "id": "quiz-segment-tree-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "segment-tree",
+      "topic": "Segment Tree",
+      "question": "Segment Tree بيحل إيه؟",
+      "answer": "استعلامات نطاق مع تعديلات",
+      "explain": "الاتنين O(log n)."
+    },
+    {
+      "id": "quiz-segment-tree-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "segment-tree",
+      "topic": "Segment Tree",
+      "question": "بناء Segment Tree تعقيده؟",
+      "answer": "O(n)",
+      "explain": "كل عقدة مرة."
+    },
+    {
+      "id": "quiz-segment-tree-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "segment-tree",
+      "topic": "Segment Tree",
+      "question": "Fenwick Tree أفضل إمتى؟",
+      "answer": "لو محتاج مجموع وتعديل بس",
+      "explain": "أخف وأقصر."
+    },
+    {
+      "id": "quiz-segment-tree-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "segment-tree",
+      "topic": "Segment Tree",
+      "question": "Lazy Propagation بتعمل إيه؟",
+      "answer": "بتأجّل تعديل النطاق لحد ما تحتاجه",
+      "explain": "تعديل نطاق O(log n)."
+    },
+    {
+      "id": "quiz-segment-tree-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "segment-tree",
+      "topic": "Segment Tree",
+      "question": "لو مفيش تعديلات، الأنسب؟",
+      "answer": "Prefix Sums",
+      "explain": "أبسط وأسرع."
+    },
+    {
+      "id": "quiz-p-vs-np-1",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "p-vs-np",
+      "topic": "P وNP بشكل مبسط",
+      "question": "NP-Complete معناها؟",
+      "answer": "أصعب مسائل NP، وحل واحدة بسرعة يحلهم كلهم",
+      "explain": "مش مستحيلة، بس صعبة."
+    },
+    {
+      "id": "quiz-p-vs-np-2",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "p-vs-np",
+      "topic": "P وNP بشكل مبسط",
+      "question": "P = NP معناها إيه؟",
+      "answer": "كل مسألة بنتأكد من حلها بسرعة، بنحلها بسرعة",
+      "explain": "الفرق بين التحقق والحل."
+    },
+    {
+      "id": "quiz-p-vs-np-3",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "p-vs-np",
+      "topic": "P وNP بشكل مبسط",
+      "question": "TSP هي؟",
+      "answer": "NP-Hard",
+      "explain": "الأمثل صعب، والتحقق سهل."
+    },
+    {
+      "id": "quiz-p-vs-np-4",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "p-vs-np",
+      "topic": "P وNP بشكل مبسط",
+      "question": "إزاي تتعامل مع NP-Complete في الشغل؟",
+      "answer": "Approximation أو Heuristics",
+      "explain": "حل قريب في وقت معقول."
+    },
+    {
+      "id": "quiz-p-vs-np-5",
+      "kind": "quiz",
+      "level": "L4",
+      "lesson": "p-vs-np",
+      "topic": "P وNP بشكل مبسط",
+      "question": "P = NP لسه؟",
+      "answer": "مسألة مفتوحة من 1971",
+      "explain": "مليون دولار لكل من يحلها."
+    },
+    {
+      "id": "quiz-operating-systems-1",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "operating-systems",
+      "topic": "نظام التشغيل والـ Kernel",
+      "question": "الـ Kernel بيشتغل في أنهي وضع؟",
+      "answer": "Kernel Mode",
+      "explain": "صلاحيات كاملة."
+    },
+    {
+      "id": "quiz-operating-systems-2",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "operating-systems",
+      "topic": "نظام التشغيل والـ Kernel",
+      "question": "إزاي البرنامج بيتكلم مع الـ Kernel؟",
+      "answer": "System Calls",
+      "explain": "واجهة محددة وآمنة."
+    },
+    {
+      "id": "quiz-operating-systems-3",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "operating-systems",
+      "topic": "نظام التشغيل والـ Kernel",
+      "question": "إدارة الذاكرة بتعمل إيه؟",
+      "answer": "بتوزّع وبتعزل ذاكرة كل عملية",
+      "explain": "كل عملية معزولة."
+    },
+    {
+      "id": "quiz-operating-systems-4",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "operating-systems",
+      "topic": "نظام التشغيل والـ Kernel",
+      "question": "Context Switch بيعمل إيه؟",
+      "answer": "بينقل المعالج من عملية لتانية",
+      "explain": "بيحفظ الحالة ويسترجع."
+    },
+    {
+      "id": "quiz-operating-systems-5",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "operating-systems",
+      "topic": "نظام التشغيل والـ Kernel",
+      "question": "ليه بنقلل System Calls؟",
+      "answer": "لأن كل واحد بيكلف تبديل وضع",
+      "explain": "الـ Buffered I/O بيقللهم."
+    },
+    {
+      "id": "quiz-processes-and-threads-1",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "processes-and-threads",
+      "topic": "العمليات والـ Threads",
+      "question": "الـ Threads في نفس العملية بيتشاركوا إيه؟",
+      "answer": "الذاكرة (Code، Data، Heap)",
+      "explain": "الـ Stack خاص لكل Thread."
+    },
+    {
+      "id": "quiz-processes-and-threads-2",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "processes-and-threads",
+      "topic": "العمليات والـ Threads",
+      "question": "Race Condition بتحصل إمتى؟",
+      "answer": "لما Threads تعدّل نفس المتغير بدون قفل",
+      "explain": "الترتيب بيغيّر النتيجة."
+    },
+    {
+      "id": "quiz-processes-and-threads-3",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "processes-and-threads",
+      "topic": "العمليات والـ Threads",
+      "question": "Deadlock بيحصل إمتى؟",
+      "answer": "لما Threads تستنى بعض للأبد",
+      "explain": "دورة انتظار."
+    },
+    {
+      "id": "quiz-processes-and-threads-4",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "processes-and-threads",
+      "topic": "العمليات والـ Threads",
+      "question": "GIL في بايثون بتأثر على إيه؟",
+      "answer": "CPU-bound",
+      "explain": "Thread واحد بس بينفذ."
+    },
+    {
+      "id": "quiz-processes-and-threads-5",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "processes-and-threads",
+      "topic": "العمليات والـ Threads",
+      "question": "حل Deadlock بسيط؟",
+      "answer": "ترتيب الأقفال بنفس الترتيب دايماً",
+      "explain": "متخلّيش دورة انتظار."
+    },
+    {
+      "id": "quiz-memory-1",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "memory",
+      "topic": "الذاكرة",
+      "question": "أسرع ذاكرة في الهرم؟",
+      "answer": "Registers وL1 Cache",
+      "explain": "قريبة من الـ CPU."
+    },
+    {
+      "id": "quiz-memory-2",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "memory",
+      "topic": "الذاكرة",
+      "question": "Virtual Memory بتعمل إيه؟",
+      "answer": "كل عملية بتشوف مساحة كاملة، والـ Kernel بتحوّل",
+      "explain": "عزل + مساحة أكبر."
+    },
+    {
+      "id": "quiz-memory-3",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "memory",
+      "topic": "الذاكرة",
+      "question": "Stack Overflow بيحصل إمتى؟",
+      "answer": "لما الـ Stack يكبر بزيادة (recursion عميق)",
+      "explain": "حد الـ Stack صغير."
+    },
+    {
+      "id": "quiz-memory-4",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "memory",
+      "topic": "الذاكرة",
+      "question": "Cache Locality بتحسن إيه؟",
+      "answer": "سرعة الوصول للذاكرة",
+      "explain": "الوصول المتتالي أسرع."
+    },
+    {
+      "id": "quiz-memory-5",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "memory",
+      "topic": "الذاكرة",
+      "question": "Memory Leak في لغة فيها GC؟",
+      "answer": "ممكن، لو احتفظت بمرجع مش محتاجه",
+      "explain": "الـ GC بيفكر إنه مستخدم."
+    },
+    {
+      "id": "quiz-networks-1",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "networks",
+      "topic": "الشبكات",
+      "question": "TCP بيضمن إيه؟",
+      "answer": "التوصيل والترتيب",
+      "explain": "بيرسل تاني الضايع."
+    },
+    {
+      "id": "quiz-networks-2",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "networks",
+      "topic": "الشبكات",
+      "question": "DNS بيعمل إيه؟",
+      "answer": "بيحوّل الاسم لعنوان IP",
+      "explain": "دفتر عناوين الإنترنت."
+    },
+    {
+      "id": "quiz-networks-3",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "networks",
+      "topic": "الشبكات",
+      "question": "UDP أنسب إمتى؟",
+      "answer": "البث والألعاب",
+      "explain": "السرعة أهم من الكمال."
+    },
+    {
+      "id": "quiz-networks-4",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "networks",
+      "topic": "الشبكات",
+      "question": "Port 443 بيستخدم لإيه؟",
+      "answer": "HTTPS",
+      "explain": "HTTP المشفر."
+    },
+    {
+      "id": "quiz-networks-5",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "networks",
+      "topic": "الشبكات",
+      "question": "الراوتر بيتعامل مع أنهي طبقة؟",
+      "answer": "IP",
+      "explain": "العناوين والتوجيه."
+    },
+    {
+      "id": "quiz-http-and-dns-1",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "http-and-dns",
+      "topic": "HTTP وDNS",
+      "question": "GET Idempotent؟",
+      "answer": "نعم",
+      "explain": "تكراره بيدي نفس النتيجة."
+    },
+    {
+      "id": "quiz-http-and-dns-2",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "http-and-dns",
+      "topic": "HTTP وDNS",
+      "question": "Status 404 معناه؟",
+      "answer": "غير موجود",
+      "explain": "4xx = خطأ العميل."
+    },
+    {
+      "id": "quiz-http-and-dns-3",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "http-and-dns",
+      "topic": "HTTP وDNS",
+      "question": "DNS بيحوّل إيه؟",
+      "answer": "اسم لعنوان IP",
+      "explain": "دفتر عناوين."
+    },
+    {
+      "id": "quiz-http-and-dns-4",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "http-and-dns",
+      "topic": "HTTP وDNS",
+      "question": "304 Not Modified معناه؟",
+      "answer": "النسخة اللي عندك لسه صح",
+      "explain": "توفير Bandwidth."
+    },
+    {
+      "id": "quiz-http-and-dns-5",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "http-and-dns",
+      "topic": "HTTP وDNS",
+      "question": "ليه HTTPS مهم؟",
+      "answer": "بيشفّر ويتحقق من السيرفر",
+      "explain": "أساس الأمان."
+    },
+    {
+      "id": "quiz-databases-1",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "databases",
+      "topic": "قواعد البيانات",
+      "question": "ACID الألف معناها؟",
+      "answer": "Atomicity",
+      "explain": "كل أو لا شيء."
+    },
+    {
+      "id": "quiz-databases-2",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "databases",
+      "topic": "قواعد البيانات",
+      "question": "الـ Index بيسرّع إيه؟",
+      "answer": "القراءة والبحث",
+      "explain": "بس بيبطأ الكتابة."
+    },
+    {
+      "id": "quiz-databases-3",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "databases",
+      "topic": "قواعد البيانات",
+      "question": "ROLLBACK بتعمل إيه؟",
+      "answer": "بترجّع التغييرات",
+      "explain": "زي ما مفيش حاجة حصلت."
+    },
+    {
+      "id": "quiz-databases-4",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "databases",
+      "topic": "قواعد البيانات",
+      "question": "Normalization بيعمل إيه؟",
+      "answer": "بيقلل التكرار",
+      "explain": "بس بيزود JOINs."
+    },
+    {
+      "id": "quiz-databases-5",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "databases",
+      "topic": "قواعد البيانات",
+      "question": "CAP Theorem بتقول؟",
+      "answer": "تختار اتنين من تلاتة",
+      "explain": "اتساق، توفر، تحمل التقسيم."
+    },
+    {
+      "id": "quiz-sql-1",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "sql",
+      "topic": "SQL عملي",
+      "question": "HAVING بيشتغل إمتى؟",
+      "answer": "بعد التجميع",
+      "explain": "عشان بيفلتر على المجاميع."
+    },
+    {
+      "id": "quiz-sql-2",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "sql",
+      "topic": "SQL عملي",
+      "question": "ليه <code>WHERE YEAR(col) = 2026</code> بيبطأ؟",
+      "answer": "لأن الدالة بتمنع استخدام الـ Index",
+      "explain": "الداتابيز بتحسبها لكل صف."
+    },
+    {
+      "id": "quiz-sql-3",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "sql",
+      "topic": "SQL عملي",
+      "question": "LEFT JOIN بيرجع إيه لو مفيش تطابق؟",
+      "answer": "كل صفوف اليسار مع NULL",
+      "explain": "بس اليمين بيبقى NULL."
+    },
+    {
+      "id": "quiz-sql-4",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "sql",
+      "topic": "SQL عملي",
+      "question": "ترتيب التنفيذ الحقيقي بيبدأ بإيه؟",
+      "answer": "FROM",
+      "explain": "بعدها JOIN وWHERE."
+    },
+    {
+      "id": "quiz-sql-5",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "sql",
+      "topic": "SQL عملي",
+      "question": "Pagination بـ OFFSET كبير بيبقى؟",
+      "answer": "بطيء لأن بيقرا ويتخطى",
+      "explain": "الأفضل <code>WHERE id &gt; last</code>."
+    },
+    {
+      "id": "quiz-computer-architecture-1",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "computer-architecture",
+      "topic": "معمارية الكمبيوتر",
+      "question": "Pipelining بيعمل إيه؟",
+      "answer": "بينفذ مراحل أوامر مختلفة في نفس الوقت",
+      "explain": "زي خط التجميع."
+    },
+    {
+      "id": "quiz-computer-architecture-2",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "computer-architecture",
+      "topic": "معمارية الكمبيوتر",
+      "question": "Binary للرقم 5؟",
+      "answer": "101",
+      "explain": "4 + 1."
+    },
+    {
+      "id": "quiz-computer-architecture-3",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "computer-architecture",
+      "topic": "معمارية الكمبيوتر",
+      "question": "Branch Misprediction بتكلف إيه؟",
+      "answer": "15-20 دورة",
+      "explain": "لازم تمسح الأوامر اللي بدأت."
+    },
+    {
+      "id": "quiz-computer-architecture-4",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "computer-architecture",
+      "topic": "معمارية الكمبيوتر",
+      "question": "Little Endian معناها؟",
+      "answer": "الأقل أهمية الأول",
+      "explain": "عكس Big Endian."
+    },
+    {
+      "id": "quiz-computer-architecture-5",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "computer-architecture",
+      "topic": "معمارية الكمبيوتر",
+      "question": "الأداء بيتحدد بـ؟",
+      "answer": "MHz + IPC + أنوية + Cache",
+      "explain": "التردد جزء من الصورة."
+    },
+    {
+      "id": "quiz-software-engineering-1",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "software-engineering",
+      "topic": "هندسة البرمجيات",
+      "question": "DRY معناها؟",
+      "answer": "متكررش نفس المنطق",
+      "explain": "كرر المنطق = صيانة أصعب."
+    },
+    {
+      "id": "quiz-software-engineering-2",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "software-engineering",
+      "topic": "هندسة البرمجيات",
+      "question": "CI معناها؟",
+      "answer": "دمج واختبار تلقائي مع كل push",
+      "explain": "Continuous Integration."
+    },
+    {
+      "id": "quiz-software-engineering-3",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "software-engineering",
+      "topic": "هندسة البرمجيات",
+      "question": "أغلى إصلاح باج بيحصل إمتى؟",
+      "answer": "في الإنتاج",
+      "explain": "لأنه بيوصل للمستخدمين."
+    },
+    {
+      "id": "quiz-software-engineering-4",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "software-engineering",
+      "topic": "هندسة البرمجيات",
+      "question": "YAGNI معناها؟",
+      "answer": "متبنيش حاجة مش محتاجها دلوقتي",
+      "explain": "البساطة الأول."
+    },
+    {
+      "id": "quiz-software-engineering-5",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "software-engineering",
+      "topic": "هندسة البرمجيات",
+      "question": "هرم الاختبار: أكتر حاجة إيه؟",
+      "answer": "Unit",
+      "explain": "سريع ورخيص."
+    },
+    {
+      "id": "quiz-security-basics-1",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "security-basics",
+      "topic": "أساسيات الأمان",
+      "question": "الباسورد بيتخزن إزاي؟",
+      "answer": "Hash مع Salt",
+      "explain": "اتجاه واحد."
+    },
+    {
+      "id": "quiz-security-basics-2",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "security-basics",
+      "topic": "أساسيات الأمان",
+      "question": "SQL Injection بتتمنع بإيه؟",
+      "answer": "Parameterized Queries",
+      "explain": "المدخل بيبقى قيمة مش كود."
+    },
+    {
+      "id": "quiz-security-basics-3",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "security-basics",
+      "topic": "أساسيات الأمان",
+      "question": "XSS بتستغل إيه؟",
+      "answer": "طباعة مدخلات المستخدم ككود في الصفحة",
+      "explain": "الحل Escape."
+    },
+    {
+      "id": "quiz-security-basics-4",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "security-basics",
+      "topic": "أساسيات الأمان",
+      "question": "Authentication vs Authorization؟",
+      "answer": "الأول مين إنت، التاني إيه المسموح",
+      "explain": "هوية، وبعدها صلاحية."
+    },
+    {
+      "id": "quiz-security-basics-5",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "security-basics",
+      "topic": "أساسيات الأمان",
+      "question": "التحقق من الصلاحية لازم يكون فين؟",
+      "answer": "في السيرفر",
+      "explain": "المتصفح بيتهيّأ، مش بيحمي."
+    },
+    {
+      "id": "quiz-ai-basics-1",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "ai-basics",
+      "topic": "أساسيات الـ AI",
+      "question": "Overfitting يعني؟",
+      "answer": "الموديل حفظ التدريب وفشل في الجديد",
+      "explain": "دقة تدريب عالية، اختبار واطي."
+    },
+    {
+      "id": "quiz-ai-basics-2",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "ai-basics",
+      "topic": "أساسيات الـ AI",
+      "question": "Gradient Descent بيعمل إيه؟",
+      "answer": "بيقلل الخسارة خطوة بخطوة",
+      "explain": "باتجاه المشتقة."
+    },
+    {
+      "id": "quiz-ai-basics-3",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "ai-basics",
+      "topic": "أساسيات الـ AI",
+      "question": "ليه بنقسّم البيانات لتدريب واختبار؟",
+      "answer": "عشان نقيّم على بيانات مشافهاش",
+      "explain": "التقييم لازم يكون عادل."
+    },
+    {
+      "id": "quiz-ai-basics-4",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "ai-basics",
+      "topic": "أساسيات الـ AI",
+      "question": "LLM بيعمل إيه أساساً؟",
+      "answer": "بيتوقع الكلمة الجاية",
+      "explain": "عشان كده بيخترع."
+    },
+    {
+      "id": "quiz-ai-basics-5",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "ai-basics",
+      "topic": "أساسيات الـ AI",
+      "question": "دقة 99% في التدريب و60% في الاختبار معناها؟",
+      "answer": "Overfitting",
+      "explain": "فيه فرق كبير بين الاتنين."
+    },
+    {
+      "id": "quiz-terry-davis-templeos-1",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "terry-davis-templeos",
+      "topic": "درس خاص: Terry Davis وTempleOS",
+      "question": "HolyC هي؟",
+      "answer": "لغة برمجة اتبنت مع النظام",
+      "explain": "اتكتبت عشان النظام."
+    },
+    {
+      "id": "quiz-terry-davis-templeos-2",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "terry-davis-templeos",
+      "topic": "درس خاص: Terry Davis وTempleOS",
+      "question": "قرار «كله Ring 0» معناه؟",
+      "answer": "مفيش عزل بين البرامج والنواة",
+      "explain": "بسّط التصميم، وقلل الأمان."
+    },
+    {
+      "id": "quiz-terry-davis-templeos-3",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "terry-davis-templeos",
+      "topic": "درس خاص: Terry Davis وTempleOS",
+      "question": "بناء مكتبة لوحده بدل استخدام مكتبة جاهزة بيدي؟",
+      "answer": "تحكم أكبر، ومسؤولية أكبر",
+      "explain": "مقايضة، مش مجانية."
+    },
+    {
+      "id": "quiz-terry-davis-templeos-4",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "terry-davis-templeos",
+      "topic": "درس خاص: Terry Davis وTempleOS",
+      "question": "إيه علاقة مرض Terry Davis بمستوى شغله الهندسي؟",
+      "answer": "مفيش علاقة مثبتة؛ الشغل بيتقيّم كشغل",
+      "explain": "الفصام مرض، مش تفسير للكود ولا شرط للنجاح."
+    },
+    {
+      "id": "quiz-terry-davis-templeos-5",
+      "kind": "quiz",
+      "level": "L5",
+      "lesson": "terry-davis-templeos",
+      "topic": "درس خاص: Terry Davis وTempleOS",
+      "question": "Bus factor معناه؟",
+      "answer": "عدد الناس اللي لو غابوا المشروع يقف",
+      "explain": "الأفضل يكون أكبر من 1."
+    },
+    {
+      "id": "quiz-git-basics-1",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "git-basics",
+      "topic": "Git من غير خوف",
+      "question": "git add بيعمل إيه؟",
+      "answer": "بيحط التعديلات في الـ Staging",
+      "explain": "الـ commit بعدها."
+    },
+    {
+      "id": "quiz-git-basics-2",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "git-basics",
+      "topic": "Git من غير خوف",
+      "question": "الـ Branch في Git هو؟",
+      "answer": "مؤشر لـ commit",
+      "explain": "عشان كده رخيص."
+    },
+    {
+      "id": "quiz-git-basics-3",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "git-basics",
+      "topic": "Git من غير خوف",
+      "question": "على فرع مشترك، الصح للرجوع؟",
+      "answer": "revert",
+      "explain": "بيضيف commit عكسي."
+    },
+    {
+      "id": "quiz-git-basics-4",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "git-basics",
+      "topic": "Git من غير خوف",
+      "question": "التعارض (Conflict) بيحصل إمتى؟",
+      "answer": "لما فرعين يعدّلوا نفس السطر",
+      "explain": "مش كل merge فيه تعارض."
+    },
+    {
+      "id": "quiz-git-basics-5",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "git-basics",
+      "topic": "Git من غير خوف",
+      "question": "reflog بيفيد في إيه؟",
+      "answer": "الرجوع بعد reset غلط",
+      "explain": "بيسجل كل حركة."
+    },
+    {
+      "id": "quiz-github-workflow-1",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "github-workflow",
+      "topic": "GitHub وشغل الفريق",
+      "question": "PR صغير أفضل ليه؟",
+      "answer": "بيتراجع أعمق وبأخطاء أقل",
+      "explain": "المراجعة بتبقى جدية."
+    },
+    {
+      "id": "quiz-github-workflow-2",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "github-workflow",
+      "topic": "GitHub وشغل الفريق",
+      "question": "Draft PR بيفيد في إيه؟",
+      "answer": "جمع رأي بدري من غير دمج",
+      "explain": "بيقلل المفاجآت."
+    },
+    {
+      "id": "quiz-github-workflow-3",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "github-workflow",
+      "topic": "GitHub وشغل الفريق",
+      "question": "Protected Branch بيمنع إيه؟",
+      "answer": "push مباشر بدون مراجعة",
+      "explain": "بيحمي الفرع الرئيسي."
+    },
+    {
+      "id": "quiz-github-workflow-4",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "github-workflow",
+      "topic": "GitHub وشغل الفريق",
+      "question": "الـ CI بيعمل إيه؟",
+      "answer": "بيشغّل اختبارات آلية مع كل push",
+      "explain": "Continuous Integration."
+    },
+    {
+      "id": "quiz-github-workflow-5",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "github-workflow",
+      "topic": "GitHub وشغل الفريق",
+      "question": "متخلطش refactor مع ميزة في PR ليه؟",
+      "answer": "المراجعة بتبقى صعبة",
+      "explain": "هدف واحد لكل PR."
+    },
+    {
+      "id": "quiz-linux-1",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "linux",
+      "topic": "Linux للطالب",
+      "question": "chmod 755 معناه؟",
+      "answer": "المالك كامل، والباقي قراية وتنفيذ",
+      "explain": "7=rwx، 5=r-x."
+    },
+    {
+      "id": "quiz-linux-2",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "linux",
+      "topic": "Linux للطالب",
+      "question": "الـ Pipe <code>|</code> بيعمل إيه؟",
+      "answer": "بيوصل إخراج أمر لإدخال أمر تاني",
+      "explain": "زي سلسلة أدوات."
+    },
+    {
+      "id": "quiz-linux-3",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "linux",
+      "topic": "Linux للطالب",
+      "question": "<code>&gt;</code> و<code>&gt;&gt;</code> الفرق بينهم؟",
+      "answer": "<code>&gt;</code> بيمسح ويكتب، <code>&gt;&gt;</code> بيضيف",
+      "explain": "الكتابة مقابل الإضافة."
+    },
+    {
+      "id": "quiz-linux-4",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "linux",
+      "topic": "Linux للطالب",
+      "question": "<code>.gitignore</code> مكانه؟",
+      "answer": "في جذر الريبو",
+      "explain": "بيتقرأ من مكانه."
+    },
+    {
+      "id": "quiz-linux-5",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "linux",
+      "topic": "Linux للطالب",
+      "question": "Exit code 0 معناه؟",
+      "answer": "نجاح",
+      "explain": "غير كده = خطأ."
+    },
+    {
+      "id": "quiz-testing-and-debugging-1",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "testing-and-debugging",
+      "topic": "الاختبار والتنقيح",
+      "question": "Testing vs Debugging؟",
+      "answer": "الأول بيلاقي المشكلة، التاني بسببها",
+      "explain": "اكتشاف مقابل إصلاح."
+    },
+    {
+      "id": "quiz-testing-and-debugging-2",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "testing-and-debugging",
+      "topic": "الاختبار والتنقيح",
+      "question": "أهم حالة اختبار لمتوسط؟",
+      "answer": "قائمة فاضية",
+      "explain": "الـ Edge Case الأشهر."
+    },
+    {
+      "id": "quiz-testing-and-debugging-3",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "testing-and-debugging",
+      "topic": "الاختبار والتنقيح",
+      "question": "git bisect بيعمل إيه؟",
+      "answer": "بحث ثنائي عن commit الباج",
+      "explain": "log n تجارب."
+    },
+    {
+      "id": "quiz-testing-and-debugging-4",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "testing-and-debugging",
+      "topic": "الاختبار والتنقيح",
+      "question": "Flaky Test معناها؟",
+      "answer": "بينجح ويفشل من غير تغيير",
+      "explain": "بتعلّم الفريق يتجاهل الفشل."
+    },
+    {
+      "id": "quiz-testing-and-debugging-5",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "testing-and-debugging",
+      "topic": "الاختبار والتنقيح",
+      "question": "إصلاح الأعراض معناه؟",
+      "answer": "بيخفي المشكلة والسبب بيرجع",
+      "explain": "اسأل «ليه» خمس مرات."
+    },
+    {
+      "id": "quiz-capstone-project-1",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "capstone-project",
+      "topic": "مشروع من الأول للآخر",
+      "question": "MVP معناه؟",
+      "answer": "أصغر نسخة شغالة",
+      "explain": "بتعمل الوظيفة الأساسية."
+    },
+    {
+      "id": "quiz-capstone-project-2",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "capstone-project",
+      "topic": "مشروع من الأول للآخر",
+      "question": "تعريف «خلصت» مهم ليه؟",
+      "answer": "بيمنع المشروع من التمدد للأبد",
+      "explain": "حد واضح بيحميك."
+    },
+    {
+      "id": "quiz-capstone-project-3",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "capstone-project",
+      "topic": "مشروع من الأول للآخر",
+      "question": "Scope Creep معناه؟",
+      "answer": "زيادة الميزات باستمرار",
+      "explain": "بيقتل المشاريع."
+    },
+    {
+      "id": "quiz-capstone-project-4",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "capstone-project",
+      "topic": "مشروع من الأول للآخر",
+      "question": "README لازم فيه إيه؟",
+      "answer": "المشكلة، التشغيل، والقرارات",
+      "explain": "حد تاني لازم يفهم."
+    },
+    {
+      "id": "quiz-capstone-project-5",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "capstone-project",
+      "topic": "مشروع من الأول للآخر",
+      "question": "أهم خطوة بتفرق في البورتفوليو؟",
+      "answer": "النشر + README واضح",
+      "explain": "حد يقدر يجربه فوراً."
+    },
+    {
+      "id": "quiz-cv-1",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "cv",
+      "topic": "CV بيعدّي الفلتر",
+      "question": "أقوى صياغة في الـ CV؟",
+      "answer": "قللت زمن الرد من 400ms لـ 40ms",
+      "explain": "رقم + إنجاز."
+    },
+    {
+      "id": "quiz-cv-2",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "cv",
+      "topic": "CV بيعدّي الفلتر",
+      "question": "طول الـ CV المناسب لحد 5 سنين؟",
+      "answer": "صفحة واحدة",
+      "explain": "التركيز أهم."
+    },
+    {
+      "id": "quiz-cv-3",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "cv",
+      "topic": "CV بيعدّي الفلتر",
+      "question": "ATS بيدوّر على إيه؟",
+      "answer": "الكلمات المفتاحية في نص نظيف",
+      "explain": "بيقرا نص."
+    },
+    {
+      "id": "quiz-cv-4",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "cv",
+      "topic": "CV بيعدّي الفلتر",
+      "question": "مهارة مش متقنها تكتبها؟",
+      "answer": "لأ، هتتسأل عنها",
+      "explain": "الصدق أقوى."
+    },
+    {
+      "id": "quiz-cv-5",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "cv",
+      "topic": "CV بيعدّي الفلتر",
+      "question": "أقوى إنجاز يتحط فين؟",
+      "answer": "أول الصفحة",
+      "explain": "فيه 7 ثواني بس."
+    },
+    {
+      "id": "quiz-linkedin-1",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "linkedin",
+      "topic": "LinkedIn مش بروفايل فاضي",
+      "question": "أهم قسم لطالب في LinkedIn؟",
+      "answer": "المشاريع",
+      "explain": "دليل الشغل."
+    },
+    {
+      "id": "quiz-linkedin-2",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "linkedin",
+      "topic": "LinkedIn مش بروفايل فاضي",
+      "question": "المسمى الوظيفي لازم فيه إيه؟",
+      "answer": "كلمات بحث لتخصصك",
+      "explain": "بيظهر في البحث."
+    },
+    {
+      "id": "quiz-linkedin-3",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "linkedin",
+      "topic": "LinkedIn مش بروفايل فاضي",
+      "question": "أفضل منشور؟",
+      "answer": "مشروع مع مشكلة وحل",
+      "explain": "بيدي دليل."
+    },
+    {
+      "id": "quiz-linkedin-4",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "linkedin",
+      "topic": "LinkedIn مش بروفايل فاضي",
+      "question": "بناء شبكة من صفر يبدأ بإيه؟",
+      "answer": "زمايل ومجتمعات تقنية",
+      "explain": "تفاعل حقيقي."
+    },
+    {
+      "id": "quiz-linkedin-5",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "linkedin",
+      "topic": "LinkedIn مش بروفايل فاضي",
+      "question": "بروفايل مزخرف بدون مشاريع؟",
+      "answer": "مش كفاية",
+      "explain": "المحتوى هو الدليل."
+    },
+    {
+      "id": "quiz-interviews-1",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "interviews",
+      "topic": "الانترفيو خطوة بخطوة",
+      "question": "«كلمني عن نفسك» الهيكل الصح؟",
+      "answer": "حاضر، ماضي، مستقبل",
+      "explain": "دقيقتين كفاية."
+    },
+    {
+      "id": "quiz-interviews-2",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "interviews",
+      "topic": "الانترفيو خطوة بخطوة",
+      "question": "لو مش عارف إجابة؟",
+      "answer": "قول اللي تعرفه واشرح إزاي تتأكد",
+      "explain": "الصدق + التفكير."
+    },
+    {
+      "id": "quiz-interviews-3",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "interviews",
+      "topic": "الانترفيو خطوة بخطوة",
+      "question": "STAR بتقيس إيه؟",
+      "answer": "تعاملك مع مواقف حقيقية",
+      "explain": "موقف، مهمة، فعل، نتيجة."
+    },
+    {
+      "id": "quiz-interviews-4",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "interviews",
+      "topic": "الانترفيو خطوة بخطوة",
+      "question": "التفكير بصوت عالي ليه مهم؟",
+      "answer": "بيخلي المحاور يقيّم تفكيرك",
+      "explain": "مش عايز إجابة صامتة."
+    },
+    {
+      "id": "quiz-interviews-5",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "interviews",
+      "topic": "الانترفيو خطوة بخطوة",
+      "question": "أسئلتك إنت لازم تكون؟",
+      "answer": "عن الشغل والفريق والتقنيات",
+      "explain": "بيوضح اهتمامك."
+    },
+    {
+      "id": "quiz-internships-1",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "internships",
+      "topic": "التدريب الصيفي",
+      "question": "التقديم على التدريب الصيفي بيبدأ إمتى؟",
+      "answer": "قبل الصيف بـ 3-4 شهور",
+      "explain": "البرامج بتفتح بدري."
+    },
+    {
+      "id": "quiz-internships-2",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "internships",
+      "topic": "التدريب الصيفي",
+      "question": "أقوى قناة للتقديم؟",
+      "answer": "Referral من حد جوه",
+      "explain": "بيقلل المخاطرة."
+    },
+    {
+      "id": "quiz-internships-3",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "internships",
+      "topic": "التدريب الصيفي",
+      "question": "أول أسبوع في التدريب تعمل إيه؟",
+      "answer": "تفهم الكود والعملية، وتاخد مهمة صغيرة",
+      "explain": "الأساس قبل السرعة."
+    },
+    {
+      "id": "quiz-internships-4",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "internships",
+      "topic": "التدريب الصيفي",
+      "question": "إمتى تسأل عن مساعدة؟",
+      "answer": "بعد 20-30 دقيقة محاولة، بسؤال محدد",
+      "explain": "وفر وقت الفريق."
+    },
+    {
+      "id": "quiz-internships-5",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "internships",
+      "topic": "التدريب الصيفي",
+      "question": "علامة تدريب مش مفيد؟",
+      "answer": "شغل روتيني بدون تعلم",
+      "explain": "ده عمالة، مش تدريب."
+    },
+    {
+      "id": "quiz-ecpc-road-1",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "ecpc-road",
+      "topic": "طريق ECPC",
+      "question": "في المسابقة، تبدأ بأنهي مسألة؟",
+      "answer": "الأسهل",
+      "explain": "المجموع بعدد المسائل."
+    },
+    {
+      "id": "quiz-ecpc-road-2",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "ecpc-road",
+      "topic": "طريق ECPC",
+      "question": "فريق المسابقة؟",
+      "answer": "3 أشخاص، كمبيوتر واحد",
+      "explain": "قاعدة ICPC."
+    },
+    {
+      "id": "quiz-ecpc-road-3",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "ecpc-road",
+      "topic": "طريق ECPC",
+      "question": "العقوبة في المسابقة؟",
+      "answer": "+20 دقيقة لكل محاولة غلط",
+      "explain": "بتحسب في التصنيف."
+    },
+    {
+      "id": "quiz-ecpc-road-4",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "ecpc-road",
+      "topic": "طريق ECPC",
+      "question": "Stress test بيفيد في إيه؟",
+      "answer": "مقارنة الحل السريع بالبريء",
+      "explain": "بيلاقي الباجات."
+    },
+    {
+      "id": "quiz-ecpc-road-5",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "ecpc-road",
+      "topic": "طريق ECPC",
+      "question": "إمتى توقف تدريب المسابقات؟",
+      "answer": "لما يضر الدراسة أو الصحة",
+      "explain": "التوازن مهم."
+    },
+    {
+      "id": "quiz-time-and-burnout-1",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "time-and-burnout",
+      "topic": "تنظيم الوقت والـ Burnout",
+      "question": "الإنتاجية ≠؟",
+      "answer": "الانشغال",
+      "explain": "ممكن تبقى مشغول وماتنجزش."
+    },
+    {
+      "id": "quiz-time-and-burnout-2",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "time-and-burnout",
+      "topic": "تنظيم الوقت والـ Burnout",
+      "question": "قانون باركنسون بيقول؟",
+      "answer": "العمل بيتمدد ليملأ الوقت المتاح",
+      "explain": "حدد وقت."
+    },
+    {
+      "id": "quiz-time-and-burnout-3",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "time-and-burnout",
+      "topic": "تنظيم الوقت والـ Burnout",
+      "question": "Context Switching بيكلف؟",
+      "answer": "10-20 دقيقة للرجوع للتركيز",
+      "explain": "قلل التبديل."
+    },
+    {
+      "id": "quiz-time-and-burnout-4",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "time-and-burnout",
+      "topic": "تنظيم الوقت والـ Burnout",
+      "question": "علامات Burnout بتشمل؟",
+      "answer": "إرهاق وتجنب مهام وانخفاض إنجاز",
+      "explain": "وقفة ودعم."
+    },
+    {
+      "id": "quiz-time-and-burnout-5",
+      "kind": "quiz",
+      "level": "L6",
+      "lesson": "time-and-burnout",
+      "topic": "تنظيم الوقت والـ Burnout",
+      "question": "الراحة في الشغل؟",
+      "answer": "جزء من الشغل",
+      "explain": "بتثبت التعلم."
+    }
+  ]
+}

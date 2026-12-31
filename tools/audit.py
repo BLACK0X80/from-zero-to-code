@@ -11,7 +11,7 @@ import sys
 import tempfile
 import threading
 import time
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -348,6 +348,32 @@ def check_parsons():
     spec.loader.exec_module(module)
     for error in module.check_all():
         fail("parsons", error)
+
+
+def check_review():
+    path = ROOT / "tools" / "review.py"
+    if not path.exists():
+        fail("review", "tools/review.py is missing")
+        return
+    spec = importlib.util.spec_from_file_location("review_tools", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    for error in module.check_all():
+        fail("review", error)
+    cards_path = ROOT / "assets" / "review" / "cards.json"
+    if not cards_path.exists():
+        return
+    data = json.loads(cards_path.read_text(encoding="utf-8"))
+    lessons = {p.stem for p in (ROOT / "content" / "lessons").glob("*/*.md") if p.name != "_index.md"}
+    for card in data.get("cards", []):
+        if card.get("kind") == "quiz" and card.get("lesson") not in lessons:
+            fail("review", f"{card.get('id')}: lesson {card.get('lesson')!r} not found in content/lessons")
+    layout_path = ROOT / "layouts" / "review" / "list.html"
+    if not layout_path.exists() or "data-review-app" not in layout_path.read_text(encoding="utf-8"):
+        fail("review", "layouts/review/list.html is missing data-review-app")
+    config = (ROOT / "hugo.toml").read_text(encoding="utf-8")
+    if 'url = "/review/"' not in config:
+        fail("review", "hugo.toml nav does not link to /review/")
 
 
 def check_links():
@@ -884,6 +910,359 @@ def check_parsons_pages():
     )
 
 
+def check_review_pages():
+    if not PUBLIC.exists():
+        fail("review-ui", "public/ is missing, run hugo --minify first")
+        return
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        fail("review-ui", "playwright is not installed: python -m pip install playwright && python -m playwright install chromium")
+        return
+    target = PUBLIC / "review" / "index.html"
+    if not target.exists():
+        fail("review-ui", "public/review/index.html is missing")
+        return
+    data = json.loads((ROOT / "assets" / "review" / "cards.json").read_text(encoding="utf-8"))
+    total = data["counts"]["total"]
+    cards = data["cards"]
+    first_id = cards[0]["id"]
+    second_id = cards[1]["id"]
+    loops_ids = {card["id"] for card in cards if card["kind"] == "quiz" and card["lesson"] == "loops"}
+    if len(loops_ids) != 5:
+        fail("review-ui", f"expected 5 loops quiz cards, found {len(loops_ids)}")
+    handler = functools.partial(BaseHandler, directory=str(PUBLIC))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    url = f"http://127.0.0.1:{port}{BASE}/review/"
+    today = date.today()
+    due_box2 = (today + timedelta(days=2)).isoformat()
+    temp_dir = Path(tempfile.mkdtemp())
+
+    def overflow_of(page):
+        return page.evaluate(
+            "() => ({ width: document.documentElement.clientWidth,"
+            " scroll: document.documentElement.scrollWidth })"
+        )
+
+    def digits(page, selector):
+        text = page.locator(selector).text_content() or ""
+        found = re.search(r"\d+", text)
+        return int(found.group(0)) if found else -1
+
+    def wait_review(page):
+        page.wait_for_selector("[data-review-app]:not([hidden])", timeout=8000)
+        page.wait_for_selector("[data-review-card]:not([hidden])", timeout=8000)
+
+    def reveal_answer(page):
+        page.focus("[data-review-think]")
+        page.keyboard.press("Enter")
+        page.wait_for_timeout(40)
+        if page.get_attribute("[data-review-card]", "data-review-phase") != "think":
+            return False
+        focused = page.evaluate("() => !!(document.activeElement && document.activeElement.hasAttribute('data-review-reveal'))")
+        if not focused:
+            return False
+        page.keyboard.press("Enter")
+        page.wait_for_timeout(40)
+        if page.get_attribute("[data-review-card]", "data-review-phase") != "answer":
+            return False
+        return page.evaluate("() => !!(document.activeElement && document.activeElement.hasAttribute('data-review-known'))")
+
+    try:
+        with sync_playwright() as driver:
+            browser = driver.chromium.launch()
+            context = browser.new_context(viewport={"width": 360, "height": 800})
+            page = context.new_page()
+            errors = []
+            page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            page.goto(url, wait_until="load")
+            page.evaluate("() => localStorage.clear()")
+            page.reload(wait_until="load")
+            wait_review(page)
+            if page.eval_on_selector_all("h1", "nodes => nodes.length") != 1:
+                fail("review-ui", "review page at 360px does not have exactly one h1")
+            if page.get_attribute("[data-review-card]", "data-review-card-id") != first_id:
+                fail("review-ui", "first deck card is not the first glossary card")
+            if digits(page, '[data-review-stat="total"]') != total:
+                fail("review-ui", "total stat does not match cards.json")
+            if digits(page, '[data-review-stat="reviewed"]') != 0:
+                fail("review-ui", "reviewed stat is not 0 on a fresh profile")
+            if digits(page, '[data-review-stat="due"]') != total:
+                fail("review-ui", "due stat is not total on a fresh profile")
+            if digits(page, '[data-review-box="1"]') != total:
+                fail("review-ui", "box 1 is not total on a fresh profile")
+            if not (page.locator("[data-review-question]").text_content() or "").strip():
+                fail("review-ui", "question text is empty")
+            if page.locator("[data-review-answer]").is_visible():
+                fail("review-ui", "answer is visible before reveal")
+            if page.locator("[data-review-think-panel]").is_visible():
+                fail("review-ui", "think panel should be hidden at question phase")
+            if not reveal_answer(page):
+                fail("review-ui", "keyboard flow question -> think -> answer failed")
+            if not (page.locator("[data-review-answer-text]").text_content() or "").strip():
+                fail("review-ui", "answer text is empty after reveal")
+            info = overflow_of(page)
+            if info["scroll"] > info["width"] + 1:
+                fail("review-ui", f"answer view overflows at 360px: {info}")
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(60)
+            if page.get_attribute("[data-review-card]", "data-review-phase") != "question":
+                fail("review-ui", "known did not return card to question phase")
+            if page.get_attribute("[data-review-card]", "data-review-card-id") != second_id:
+                fail("review-ui", "known did not advance to the next card")
+            focused = page.evaluate("() => !!(document.activeElement && document.activeElement.hasAttribute('data-review-think'))")
+            if not focused:
+                fail("review-ui", "focus did not return to think after grading")
+            state = page.evaluate("() => JSON.parse(localStorage.getItem('sifr.v1.review') || 'null')")
+            record = (state or {}).get("cards", {}).get(first_id)
+            if not record or record.get("box") != 2 or record.get("right") != 1 or record.get("seen") != 1 or record.get("wrong") != 0:
+                fail("review-ui", f"known did not save box 2/right 1 for {first_id}: {record!r}")
+            elif record.get("due") != due_box2:
+                fail("review-ui", f"box 2 due date {record.get('due')!r} != {due_box2!r}")
+            if (state or {}).get("version") != 1:
+                fail("review-ui", "saved review state has no version 1")
+            if digits(page, '[data-review-stat="reviewed"]') != 1 or digits(page, '[data-review-box="2"]') != 1 or digits(page, '[data-review-box="1"]') != total - 1:
+                fail("review-ui", "stats did not update after known")
+            if page.get_attribute("[data-review-card]", "data-review-card-id") != second_id:
+                fail("review-ui", "second card is not the expected one")
+            if not reveal_answer(page):
+                fail("review-ui", "keyboard reveal failed on second card")
+            page.keyboard.press("Tab")
+            page.wait_for_timeout(30)
+            focused = page.evaluate("() => !!(document.activeElement && document.activeElement.hasAttribute('data-review-again'))")
+            if not focused:
+                fail("review-ui", "Tab from known did not focus again")
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(60)
+            state = page.evaluate("() => JSON.parse(localStorage.getItem('sifr.v1.review') || 'null')")
+            record = (state or {}).get("cards", {}).get(second_id)
+            if not record or record.get("box") != 1 or record.get("wrong") != 1 or record.get("right") != 0 or record.get("seen") != 1:
+                fail("review-ui", f"again did not reset to box 1: {record!r}")
+            elif record.get("due") != today.isoformat():
+                fail("review-ui", f"again due date {record.get('due')!r} != today")
+            if digits(page, "[data-review-counter]") != total - 1:
+                fail("review-ui", "again card was not requeued in the session queue")
+            after_again = page.get_attribute("[data-review-card]", "data-review-card-id")
+            if after_again == second_id:
+                fail("review-ui", "again card was repeated immediately instead of after a gap")
+            for step in range(2):
+                if not reveal_answer(page):
+                    fail("review-ui", f"keyboard reveal failed on requeue step {step + 1}")
+                    break
+                page.keyboard.press("Enter")
+                page.wait_for_timeout(60)
+            if page.get_attribute("[data-review-card]", "data-review-card-id") != second_id:
+                actual = page.get_attribute("[data-review-card]", "data-review-card-id")
+                fail("review-ui", f"again card did not return after two cards (got {actual!r})")
+            if digits(page, '[data-review-stat="reviewed"]') != 4:
+                fail("review-ui", "reviewed stat is not 4 after four gradings")
+            with page.expect_download(timeout=5000) as download_info:
+                page.focus("[data-review-export]")
+                page.keyboard.press("Enter")
+            download = download_info.value
+            if not re.match(r"^sifr-review-\d{4}-\d{2}-\d{2}\.json$", download.suggested_filename):
+                fail("review-ui", f"export filename looks wrong: {download.suggested_filename}")
+            exported = json.loads(Path(download.path()).read_text(encoding="utf-8"))
+            if exported.get("app") != "sifr-review" or exported.get("version") != 1:
+                fail("review-ui", "export payload is missing app or version")
+            if len(exported.get("cards", {})) != 4:
+                fail("review-ui", f"export payload has {len(exported.get('cards', {}))} cards, expected 4")
+            if not (page.locator("[data-review-io-status]").text_content() or "").strip():
+                fail("review-ui", "export did not report status")
+            valid_path = temp_dir / "valid.json"
+            imported_payload = {
+                "app": "sifr-review",
+                "version": 1,
+                "exported": today.isoformat(),
+                "cards": {first_id: {"box": 3, "due": "2026-01-01", "seen": 4, "right": 3, "wrong": 1}},
+            }
+            valid_path.write_text(json.dumps(imported_payload), encoding="utf-8")
+            page.set_input_files("[data-review-import]", str(valid_path))
+            page.wait_for_function(
+                "() => { const s = JSON.parse(localStorage.getItem('sifr.v1.review') || '{}');"
+                " const keys = Object.keys(s.cards || {});"
+                " return keys.length === 1 && s.cards['" + first_id + "'] && s.cards['" + first_id + "'].box === 3; }",
+                timeout=5000,
+            )
+            if digits(page, '[data-review-stat="reviewed"]') != 1 or digits(page, '[data-review-box="3"]') != 1 or digits(page, '[data-review-box="1"]') != total - 1:
+                fail("review-ui", "stats did not update after valid import")
+            if digits(page, '[data-review-stat="due"]') != total:
+                fail("review-ui", "due stat wrong after importing a past-due card")
+            labels = json.loads(page.get_attribute("[data-review-app]", "data-labels") or "{}")
+            bad_label = labels.get("importBad", "")
+            bad_path = temp_dir / "bad.json"
+            bad_path.write_text(
+                json.dumps({"version": 1, "cards": {"not-a-card": {"box": 2, "due": "2026-01-01", "seen": 1, "right": 1, "wrong": 0}}}),
+                encoding="utf-8",
+            )
+            page.set_input_files("[data-review-import]", str(bad_path))
+            page.wait_for_function(
+                "(text) => document.querySelector('[data-review-io-status]').textContent === text",
+                arg=bad_label,
+                timeout=5000,
+            )
+            state_after_bad = page.evaluate("() => JSON.parse(localStorage.getItem('sifr.v1.review') || 'null')")
+            if not state_after_bad or len(state_after_bad.get("cards", {})) != 1 or state_after_bad["cards"].get(first_id, {}).get("box") != 3:
+                fail("review-ui", "invalid import changed saved progress")
+            broken_path = temp_dir / "broken.json"
+            broken_path.write_text("{not json", encoding="utf-8")
+            page.evaluate("() => { document.querySelector('[data-review-io-status]').textContent = ''; }")
+            page.set_input_files("[data-review-import]", str(broken_path))
+            page.wait_for_function(
+                "(text) => document.querySelector('[data-review-io-status]').textContent === text",
+                arg=bad_label,
+                timeout=5000,
+            )
+            state_after_broken = page.evaluate("() => JSON.parse(localStorage.getItem('sifr.v1.review') || 'null')")
+            if not state_after_broken or len(state_after_broken.get("cards", {})) != 1:
+                fail("review-ui", "broken import changed saved progress")
+            page.evaluate("() => { localStorage.setItem('sifr.v1.progress', JSON.stringify({ done: { loops: true }, xp: 50, badges: {} })); }")
+            page.focus('[data-review-mode="daily"]')
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(80)
+            if page.get_attribute('[data-review-mode="daily"]', "aria-pressed") != "true":
+                fail("review-ui", "daily mode button did not become pressed")
+            if page.get_attribute('[data-review-mode="deck"]', "aria-pressed") != "false":
+                fail("review-ui", "deck mode button stayed pressed in daily mode")
+            daily_first = page.get_attribute("[data-review-card]", "data-review-card-id")
+            if daily_first not in loops_ids:
+                fail("review-ui", f"daily challenge served {daily_first!r}, not a loops quiz card")
+            if page.get_attribute("[data-review-card]", "data-review-card-lesson") != "loops":
+                fail("review-ui", "daily card is not marked with the loops lesson")
+            if digits(page, "[data-review-counter]") != 5:
+                fail("review-ui", "daily challenge did not queue 5 cards")
+            if not (page.locator("[data-review-mode-note]").text_content() or "").strip():
+                fail("review-ui", "daily mode note is empty")
+            page.reload(wait_until="load")
+            wait_review(page)
+            page.focus('[data-review-mode="daily"]')
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(80)
+            if page.get_attribute("[data-review-card]", "data-review-card-id") != daily_first:
+                fail("review-ui", "daily challenge is not deterministic for the same day")
+            for index in range(5):
+                if not reveal_answer(page):
+                    fail("review-ui", f"keyboard reveal failed in daily card {index + 1}")
+                    break
+                page.keyboard.press("Enter")
+                page.wait_for_timeout(60)
+            if page.get_attribute("[data-review-app]", "data-review-state") != "daily-done" or page.locator("[data-review-empty]").is_hidden():
+                fail("review-ui", "daily challenge did not show the done state after 5 cards")
+            if not (page.locator("[data-review-empty-text]").text_content() or "").strip():
+                fail("review-ui", "daily done message is empty")
+            page.evaluate("() => localStorage.removeItem('sifr.v1.progress')")
+            page.reload(wait_until="load")
+            wait_review(page)
+            page.focus('[data-review-mode="daily"]')
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(80)
+            if page.get_attribute("[data-review-app]", "data-review-state") != "daily-empty" or page.locator("[data-review-empty]").is_hidden():
+                fail("review-ui", "daily challenge without completed lessons did not show the empty state")
+            if not (page.locator("[data-review-empty-text]").text_content() or "").strip():
+                fail("review-ui", "daily empty message is empty")
+            empty_links = page.eval_on_selector_all(
+                "[data-review-empty] a",
+                "nodes => nodes.map(node => node.getAttribute('href') || '')",
+            )
+            if not any(link.endswith("/lessons/") for link in empty_links) or not any(link.endswith("/dashboard/") for link in empty_links):
+                fail("review-ui", f"daily empty state links incomplete: {empty_links}")
+            info = overflow_of(page)
+            if info["scroll"] > info["width"] + 1:
+                fail("review-ui", f"empty view overflows at 360px: {info}")
+            if errors:
+                fail("review-ui", f"console errors at 360px: {'; '.join(errors[:3])}")
+            context.close()
+
+            wide = browser.new_context(viewport={"width": 1280, "height": 900})
+            wide_page = wide.new_page()
+            wide_errors = []
+            wide_page.on("console", lambda msg: wide_errors.append(msg.text) if msg.type == "error" else None)
+            wide_page.on("pageerror", lambda exc: wide_errors.append(str(exc)))
+            wide_page.goto(url, wait_until="load")
+            wide_page.evaluate("() => localStorage.clear()")
+            wide_page.reload(wait_until="load")
+            wait_review(wide_page)
+            wide_info = overflow_of(wide_page)
+            if wide_info["scroll"] > wide_info["width"] + 1:
+                fail("review-ui", f"review page overflows at 1280px: {wide_info}")
+            if wide_page.eval_on_selector_all("h1", "nodes => nodes.length") != 1:
+                fail("review-ui", "review page at 1280px does not have exactly one h1")
+            if not reveal_answer(wide_page):
+                fail("review-ui", "keyboard reveal failed at 1280px")
+            if wide_errors:
+                fail("review-ui", f"console errors at 1280px: {'; '.join(wide_errors[:3])}")
+            wide.close()
+
+            plain = browser.new_context(viewport={"width": 360, "height": 800}, java_script_enabled=False)
+            nojs = plain.new_page()
+            nojs.goto(url, wait_until="load")
+            fallback = nojs.query_selector(".review-fallback")
+            if not fallback or not fallback.is_visible():
+                fail("review-ui", "no-javascript fallback is not visible")
+            else:
+                text = fallback.text_content() or ""
+                for expected in (str(total), str(data["counts"]["glossary"]), str(data["counts"]["quiz"])):
+                    if expected not in text:
+                        fail("review-ui", f"no-javascript fallback text is missing {expected}")
+                nojs_links = nojs.eval_on_selector_all(
+                    ".review-fallback a",
+                    "nodes => nodes.map(node => node.getAttribute('href') || '')",
+                )
+                for suffix in ("/glossary/", "/lessons/", "/dashboard/"):
+                    if not any(link.endswith(suffix) for link in nojs_links):
+                        fail("review-ui", f"no-javascript fallback missing link {suffix}")
+            app = nojs.query_selector("[data-review-app]")
+            if app and app.is_visible():
+                fail("review-ui", "review app is visible without javascript")
+            if nojs.eval_on_selector_all("h1", "nodes => nodes.length") != 1:
+                fail("review-ui", "review page without javascript does not have one h1")
+            nojs_info = overflow_of(nojs)
+            if nojs_info["scroll"] > nojs_info["width"] + 1:
+                fail("review-ui", f"review page overflows at 360px without javascript: {nojs_info}")
+            plain.close()
+
+            blocked = browser.new_context(viewport={"width": 360, "height": 800})
+            blocked.add_init_script("Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });")
+            blocked_page = blocked.new_page()
+            blocked_errors = []
+            blocked_page.on("console", lambda msg: blocked_errors.append(msg.text) if msg.type == "error" else None)
+            blocked_page.on("pageerror", lambda exc: blocked_errors.append(str(exc)))
+            blocked_page.goto(url, wait_until="load")
+            wait_review(blocked_page)
+            if blocked_page.locator("[data-review-storage]").is_hidden():
+                fail("review-ui", "storage warning is hidden when localStorage is blocked")
+            first_blocked = blocked_page.get_attribute("[data-review-card]", "data-review-card-id")
+            if not reveal_answer(blocked_page):
+                fail("review-ui", "keyboard reveal failed without localStorage")
+            blocked_page.keyboard.press("Enter")
+            blocked_page.wait_for_timeout(60)
+            if blocked_page.get_attribute("[data-review-card]", "data-review-card-id") == first_blocked:
+                fail("review-ui", "in-memory grading did not advance without localStorage")
+            if digits(blocked_page, '[data-review-stat="reviewed"]') != 1:
+                fail("review-ui", "in-memory stats did not update without localStorage")
+            if blocked_errors:
+                fail("review-ui", f"console errors with blocked localStorage: {'; '.join(blocked_errors[:3])}")
+            blocked.close()
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+        try:
+            for item in temp_dir.iterdir():
+                item.unlink()
+            temp_dir.rmdir()
+        except OSError:
+            pass
+    print(
+        f"review page checked: {total} cards, keyboard at 360px and 1280px, "
+        "Leitner boxes, daily challenge, export/import, no-javascript fallback, blocked localStorage"
+    )
+
+
 def check_asset_budget():
     if not PUBLIC.exists():
         fail("budget", "public/ is missing, run hugo --minify first")
@@ -917,7 +1296,7 @@ def check_asset_budget():
             elif target.suffix == ".js":
                 js.add(target)
         relative = page.relative_to(PUBLIC).as_posix()
-        heavy = 'data-game=' in html or "data-python-engine" in html or "data-parsons" in html
+        heavy = 'data-game=' in html or "data-python-engine" in html or "data-parsons" in html or "data-review-app" in html
         js_limit = BUDGET_JS_INTERACTIVE if heavy else BUDGET_JS_PAGE
         js_size = sum(gzip_kb(path) for path in js)
         css_size = sum(gzip_kb(path) for path in css)
@@ -968,6 +1347,8 @@ def main():
             check_traces()
         with Stage("parsons"):
             check_parsons()
+        with Stage("review"):
+            check_review()
     if stage in ("all", "built"):
         with Stage("budget"):
             check_asset_budget()
@@ -982,6 +1363,8 @@ def main():
             check_trace_pages()
         with Stage("parsons-ui"):
             check_parsons_pages()
+        with Stage("review-ui"):
+            check_review_pages()
 
     grouped = {}
     for check, message in problems:
